@@ -209,7 +209,7 @@ def test_okx_does_not_use_current_open_candle():
 
 def test_okx_unsupported_count_explicit():
     import tools.market_data as md
-    r=collect('SOL',count=300,clock=lambda:E,providers=[md.OKX()],
+    r=collect('SOL',count=300,clock=lambda:1700000000,providers=[md.OKX()],
               opener=lambda *args,**kwargs: (_ for _ in ()).throw(AssertionError('no call')))
     assert r['coverage']['excluded']==['okx']
     assert r['sources'][0]['reason']=='UNSUPPORTED_INTERVAL_OR_COUNT'
