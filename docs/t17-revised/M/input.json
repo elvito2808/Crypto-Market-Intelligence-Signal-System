@@ -1,0 +1,80 @@
+{
+  "asset": "ZEL-USDT",
+  "market": "SPOT",
+  "interval": "4h",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "as_of": "2026-12-18T12:00:00Z",
+  "max_age_seconds": 14400,
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "coinbase",
+      "okx",
+      "binance"
+    ],
+    "selected": [
+      "kucoin",
+      "coinbase",
+      "okx",
+      "binance"
+    ],
+    "attempted": [
+      "kucoin",
+      "coinbase",
+      "okx",
+      "binance"
+    ],
+    "successful": [
+      "kucoin",
+      "coinbase"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "coinbase"
+    ],
+    "failed": [
+      "okx",
+      "binance"
+    ],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "SOURCE_TIMEOUT"
+    },
+    {
+      "source_id": "binance",
+      "status": "ERROR",
+      "reason": "HTTP_503"
+    }
+  ],
+  "observations": [
+    {
+      "id": "memo",
+      "domain": "fundamental",
+      "source_id": "kucoin",
+      "observed_at": "2026-12-18T10:00:00Z",
+      "status": "OK"
+    },
+    {
+      "id": "feed",
+      "domain": "news",
+      "source_id": "coinbase",
+      "observed_at": "2026-12-18T11:00:00Z",
+      "status": "UNVERIFIED"
+    }
+  ],
+  "note": "All times UTC 2026. A post published Dec 18 08:15 alleges a 31% unlock tomorrow. An unsigned issuer memo published Dec 18 09:20 claims a conditional 3% on Dec 19 06:00. No links."
+}

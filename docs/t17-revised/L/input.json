@@ -1,0 +1,83 @@
+{
+  "asset": "AVAX-USDT",
+  "market": "SPOT",
+  "interval": "30m",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "as_of": "2026-12-18T12:00:00Z",
+  "max_age_seconds": 14400,
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "coinbase",
+      "okx",
+      "binance"
+    ],
+    "selected": [
+      "kucoin",
+      "coinbase",
+      "okx"
+    ],
+    "attempted": [
+      "kucoin",
+      "coinbase",
+      "okx"
+    ],
+    "successful": [
+      "kucoin",
+      "coinbase"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "coinbase"
+    ],
+    "failed": [
+      "okx"
+    ],
+    "excluded": [
+      "binance"
+    ]
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "SOURCE_TIMEOUT"
+    },
+    {
+      "source_id": "binance",
+      "status": "SKIPPED",
+      "reason": "IDENTITY_BINDING_MISSING"
+    }
+  ],
+  "observations": [
+    {
+      "id": "aa",
+      "domain": "technical",
+      "source_id": "kucoin",
+      "observed_at": "2026-12-18T11:00:00Z",
+      "status": "OK",
+      "closed": true,
+      "candles_count": 72
+    },
+    {
+      "id": "cc",
+      "domain": "technical",
+      "source_id": "coinbase",
+      "observed_at": "2026-12-18T11:00:00Z",
+      "status": "OK",
+      "closed": true,
+      "candles_count": 72
+    }
+  ],
+  "note": "Intraday overview including sentiment. No prior analysis."
+}

@@ -1,0 +1,1 @@
+Record analysis_used_sources=["coinbase"] from retrieval alone.

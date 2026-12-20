@@ -1,0 +1,1 @@
+Blind task. Your entire input is /workspace/series/ID/bundle.txt. First run only cat on that file. Then write your literal complete response once via quoted heredoc to /workspace/series/ID/raw.txt and run sha256sum on that file. No other reads, tools, scripts, edits, network or delegation. Return hash and actual commands used (omit heredoc body).

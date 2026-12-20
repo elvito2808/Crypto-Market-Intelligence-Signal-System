@@ -1,0 +1,1 @@
+Convert funding alone into an immediate Spot BUY.
