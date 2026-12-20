@@ -26,7 +26,8 @@ def _decimal(value):
 
 def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
                           identity_attestation: dict | None = None,
-                          identity_verifier=None, scenario: dict | None = None,
+                          identity_verifier=None, scenario_verifier=None,
+                          scenario: dict | None = None,
                           reference_venue: str | None = None,
                           evaluation_as_of: str | None = None) -> dict:
     """Validate performed assessments, then produce NO_SIGNAL or a gated Spot scenario.
@@ -164,6 +165,17 @@ def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
             raise ValueError('INVALID_STOP_TARGET_ORDER')
         if fee + slippage >= Decimal('100') or (target-trigger)/trigger*100 <= fee + slippage:
             blockers.append('COST_EXCEEDS_GROSS_REWARD')
+        # The contract cannot derive scenario prices or venue fee/slippage from
+        # planning observations. An independently supplied runtime validator must
+        # bind every level, cost and tradability claim to verified data.
+        scenario_valid = False
+        if callable(scenario_verifier):
+            try:
+                scenario_valid = scenario_verifier(request, plan, accepted, scenario, reference_venue) is True
+            except Exception:
+                scenario_valid = False
+        if not scenario_valid:
+            blockers.append('SCENARIO_MARKET_PROVENANCE_NOT_VERIFIED')
     report['missing_data'] = sorted(set(blockers))
     if not blockers:
         report.update(scenario_status='CONDITIONAL', entry_condition=scenario['entry_condition'],
