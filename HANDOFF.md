@@ -1,5 +1,8 @@
 # HANDOFF — CMISS
 
+## M-05 authenticated offline replay increment — 2026-12-20
+Added `tools/m05_replay.py` and six negative cases in `tests/test_m05_replay.py`. Runtime-configured HMAC trust keys bind snapshot to request, expiry, identity, venue and deterministic indicator interpretation; replay always suppresses production signals. HMAC proves producer authentication only, not market truth. No production trust keys or independent identity evidence supplied. Technical/liquidity adapter is partial; remaining domains explicitly insufficient. New tests authored but NOT executed; local git network DNS unavailable, no full regression or positive replay verified. M-05 IN PROGRESS; M-04 CLOSED; M-06 NOT STARTED. No live market calls, costs or orders.
+
 ## CURRENT HANDOFF — 2026-12-20 UTC (authoritative over historical entries)
 - **M-04 ACCEPTED/CLOSED**, T-17 closed; keep historical reviewer-family/host-isolation limits as unverified, not as M-05 blockers. AAF fixed at `04e86fcba71291d4d1d14edb77787f9f9b35404c`.
 - **M-05 IN PROGRESS**, second offline increment saved: `tools/m05_assessments.py` and `tests/test_m05_assessments.py`; original NO_SIGNAL interface untouched. Eight evidence-linked domain assessments; actual analysis source accounting; per-source/domain conflict and uncertainty; timestamp/expiry guard; non-executable conditional Spot BUY only when a trusted runtime identity verifier attests the input, plus safety checks. Absence of either trusted identity verifier or trusted market-scenario verifier means NO_SIGNAL. No verified live identity, price-level provenance verifier or production assessment generator yet.
