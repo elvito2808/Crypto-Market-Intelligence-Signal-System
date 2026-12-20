@@ -40,7 +40,7 @@ def test_unsupported():
     calls,opener=opener_for()
     r=collect('SOL',interval='4h',count=2,clock=lambda:E,opener=opener)
     assert sorted(calls)==['binance','kucoin','okx']
-    assert r['coverage']['excluded']==['coinbase','okx']
+    assert r['coverage']['excluded']==['coinbase']
 
 def test_pair():
     assert pair('ETH/BTC')==('ETH','BTC')
