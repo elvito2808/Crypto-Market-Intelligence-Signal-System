@@ -141,3 +141,28 @@ def test_missing_source_exclusion_reason_rejected():
     req=case(1); req['source_outcomes'][2]['reason']=None
     with pytest.raises(ValueError,match='INCONSISTENT_SOURCE_OUTCOME'):
         build_conservative_plan(req)
+
+@pytest.mark.parametrize('domain',DOMAINS)
+def test_each_domain_requires_explicit_usable_evidence(domain):
+    req=case(1)
+    req['observations']=[observed(domain=domain, eid='domain_obs')]
+    plan=build_conservative_plan(req)
+    assert validate_plan(req,plan)==[]
+    chosen=next(x for x in plan['domains'] if x['domain']==domain)
+    assert chosen['state']=='SELECT'
+    assert chosen['evidence_ids']==['domain_obs']
+    assert all(x['state']=='DEFER' for x in plan['domains'] if x['domain']!=domain)
+
+
+def test_model_cannot_relabel_source_observation_into_another_domain():
+    req=case(1); plan=build_conservative_plan(req)
+    news=next(x for x in plan['domains'] if x['domain']=='news')
+    news.update(state='SELECT',evidence_ids=['e1'])
+    assert 'EVIDENCE_UNSUPPORTED:news' in validate_plan(req,plan)
+
+
+def test_source_outcomes_required_to_preserve_failures():
+    req=case(1)
+    del req['source_outcomes']
+    with pytest.raises(ValueError,match='SOURCE_OUTCOMES_REQUIRED'):
+        build_conservative_plan(req)
