@@ -3,6 +3,8 @@ import argparse
 import json
 import re
 import time
+import threading
+from queue import Queue, Empty
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Protocol
@@ -102,23 +104,40 @@ def normalize(rows,q):
     status='OK' if not missing else ('STALE' if found and q.end-q.step not in found else 'MISSING')
     return status,[found[t] for t in sorted(found)],missing
 
-def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,opener=urlopen):
+def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,opener=urlopen,deadline_seconds=12):
+    """Attempt every eligible venue concurrently; return at a monotonic overall deadline.
+
+    Workers are daemon threads so a stuck DNS/socket/provider cannot prevent return.
+    Expired outcomes are never silently counted as valid evidence. No retries.
+    """
     base,quote=pair(asset)
     if interval not in INTERVALS or type(count) is not int or not 1<=count<=300: raise ValueError('INVALID_INTERVAL_OR_COUNT')
+    if isinstance(deadline_seconds,bool) or not isinstance(deadline_seconds,(int,float)) or not 0<deadline_seconds<=120 or not __import__('math').isfinite(deadline_seconds):
+        raise ValueError('INVALID_DEADLINE')
     now=int(clock()); step=INTERVALS[interval]; end=now//step*step
     q=Query(base,quote,interval,end-count*step,end,now)
     providers=tuple(providers)
     if len({p.name for p in providers})!=len(providers): raise ValueError('DUPLICATE_PROVIDER')
     results=[]
-    for p in providers:
-        item=dict(source_id=p.name,source_locator=p.endpoint,attempted=False,response_valid=False,status='SKIPPED',reason=None,candles=[],missing_intervals=[])
+    eligible=[]
+    for i,p in enumerate(providers):
+        item=dict(source_id=p.name,source_locator=p.endpoint,attempted=False,response_valid=False,status='SKIPPED',reason=None,candles=[],missing_intervals=[],retrieved_at=None)
         results.append(item)
         if interval not in p.intervals or count>p.limit:
-            item['reason']='UNSUPPORTED_INTERVAL_OR_COUNT'; continue
+            item['reason']='UNSUPPORTED_INTERVAL_OR_COUNT'
+            continue
         item['attempted']=True
+        eligible.append((i,p))
+
+    done=Queue()
+    deadline_at=time.monotonic()+deadline_seconds
+
+    def worker(index,provider):
+        item=dict(results[index])
         try:
-            status,candles,missing=normalize(p.rows(q,opener),q)
-            item.update(status=status,candles=candles,missing_intervals=missing,response_valid=True,reason=None if status=='OK' else 'INCOMPLETE_WINDOW')
+            status,candles,missing=normalize(provider.rows(q,opener),q)
+            item.update(status=status,candles=candles,missing_intervals=missing,response_valid=True,
+                        reason=None if status=='OK' else 'INCOMPLETE_WINDOW')
         except HTTPError as e:
             item.update(status='ERROR',reason='HTTP_'+str(e.code))
         except (OSError,ValueError,TypeError,ArithmeticError) as e:
@@ -126,6 +145,31 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
         except Exception as e:
             item.update(status='ERROR',reason='PROVIDER_FAILURE:'+type(e).__name__)
         item['retrieved_at']=utc(int(clock()))
+        done.put((index,item,time.monotonic()))
+
+    # Bounded by number of registered eligible providers; no executor shutdown wait.
+    for index,p in eligible:
+        threading.Thread(target=worker,args=(index,p),daemon=True,name='market-data-'+p.name).start()
+    pending={i for i,_ in eligible}
+    while pending:
+        remaining=deadline_at-time.monotonic()
+        if remaining<=0: break
+        try:
+            index,item,completed_at=done.get(timeout=remaining)
+        except Empty:
+            break
+        if index in pending and completed_at<=deadline_at:
+            results[index]=item
+            pending.remove(index)
+    # A worker may finish while the main thread is scheduling its last wakeup.
+    while pending:
+        try: index,item,completed_at=done.get_nowait()
+        except Empty: break
+        if index in pending and completed_at<=deadline_at:
+            results[index]=item
+            pending.remove(index)
+    for index in pending:
+        results[index].update(status='ERROR',reason='OVERALL_DEADLINE_EXCEEDED')
     usable=[x for x in results if x['status']=='OK']
     names=lambda xs:[x['source_id'] for x in xs]
     coverage=dict(registered=names(results),selected=names([x for x in results if x['attempted']]),attempted=names([x for x in results if x['attempted']]),successful=names([x for x in results if x['response_valid']]),used_for_comparison=names(usable),failed=names([x for x in results if x['attempted'] and x['status']!='OK']),excluded=names([x for x in results if not x['attempted']]))
@@ -136,7 +180,7 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
             closes={x['source_id']:x['candles'][i]['close'] for x in usable}
             values=list(map(Decimal,closes.values()))
             comparisons.append(dict(open_at=usable[0]['candles'][i]['open_at'],closes=closes,spread_absolute=str(max(values)-min(values)),spread_pct_of_min=str((max(values)-min(values))/min(values)*100)))
-    return dict(schema_version='0.2',pair=base+'-'+quote,market='spot',identity_status='SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION',interval=interval,as_of=utc(now),window_start=utc(q.start),window_end_exclusive=utc(end),price_unit=quote+'/'+base,base_volume_unit=base,quote_turnover_unit=quote,coverage=coverage,mode='MULTI_SOURCE' if len(usable)>1 else 'SINGLE_SOURCE' if usable else 'NO_DATA',sources=results,comparisons=comparisons,analysis_used_sources=None)
+    return dict(schema_version='0.2',pair=base+'-'+quote,market='spot',identity_status='SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION',interval=interval,as_of=utc(now),window_start=utc(q.start),window_end_exclusive=utc(end),price_unit=quote+'/'+base,base_volume_unit=base,quote_turnover_unit=quote,overall_deadline_seconds=deadline_seconds,coverage=coverage,mode='MULTI_SOURCE' if len(usable)>1 else 'SINGLE_SOURCE' if usable else 'NO_DATA',sources=results,comparisons=comparisons,analysis_used_sources=None)
 
 def main():
     p=argparse.ArgumentParser()
