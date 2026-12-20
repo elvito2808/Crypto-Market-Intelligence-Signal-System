@@ -24,7 +24,7 @@ def test_integration():
     _,opener=opener_for(('coinbase',))
     data=collect('SOL',count=2,clock=lambda:E,opener=opener)
     result=calculate(data)
-    assert result['source_ids']==['kucoin','binance']
+    assert result['source_ids']==['kucoin','binance','okx']
     assert result['sources'][0]['metrics']['rsi14']==[None,None]
     assert result['sources'][2]['metrics'] is None
     assert result['return_correlations'][0]['value'] is None
