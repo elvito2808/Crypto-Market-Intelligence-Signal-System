@@ -126,7 +126,7 @@ class AssessmentTests(unittest.TestCase):
         self.assertIn('COST_EXCEEDS_GROSS_REWARD',r['missing_data'])
 
     def test_no_independent_corroboration_blocks(self):
-        req=fixture();req['coverage']['successful']=['a'];req['coverage']['failed']=['b']
+        req=fixture();req['coverage']['successful']=['a'];req['coverage']['failed']=['b'];req['coverage']['used_for_comparison']=['a']
         req['source_outcomes'][1]={'source_id':'b','status':'ERROR','reason':'TIMEOUT'}
         rows=assessments()
         for row in rows:
