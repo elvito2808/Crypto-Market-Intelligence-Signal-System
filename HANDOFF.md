@@ -1,5 +1,5 @@
 # HANDOFF — CMISS
-آخرین به‌روزرسانی: 2026-12-20 | وظیفه اصلی T-01 | نقطه ادامه T-09: دریافت شواهد رسمی متادیتای SOL-USDT توسط مالک، سپس پذیرش هویت/رفتار M-04
+آخرین به‌روزرسانی: 2026-12-20 | وظیفه اصلی T-01 | نقطه ادامه T-10: آزمون strict با متادیتای جزئی مالک، سپس ارزیابی هویت/رفتار M-04
 
 ## شروع و مرجع حاکم
 مخزن https://github.com/elvito2808/Crypto-Market-Intelligence-Signal-System (main). چارچوب AAF v0.2 فقط در commit 04e86fcba71291d4d1d14edb77787f9f9b35404c از https://github.com/elvito2808/Adaptive-Agent-Framework . ابتدا README و AGENTS چارچوب و فایل‌های الزامی آن در همین نسخه، سپس AGENTS.md این مخزن، این فایل، .project/status.md و docs/architecture.md را بخوان. تاریخچه status مرجع جزئیات تصمیم‌ها و شواهد است؛ بندهای قدیمی pending در معماری یا status وضعیت جاری نیستند. شناسه‌های SCP حفظ شوند.
@@ -73,3 +73,8 @@ T-08: دروازه متادیتای هویت و پایه مهارت‌های M-0
 
 ## T-09 — Windows confirmation and next action
 مالک در ترمینال Windows پس از تغییرات T-08 اجرای `python -m pytest -q` را گزارش کرد: `75 passed in 0.67s`. این شواهد مستقیم مالک است، نه اجرای عامل؛ هش HEAD محلی در این پیام مستقل ارائه نشده. پذیرش رگرسیون آفلاین Windows برای ابزارهای جدید M-03 و قراردادهای ساختاری M-04 ثبت شد. هویت پروژه/قرارداد، اصالت و دسترسی متادیتا از منابع زنده و ارزیابی رفتار واقعی مهارت‌ها هنوز تأیید نشده است. گام بعدی فقط توسط مالک (خواندنی، بدون کلید و معامله): `python -m tools.instrument_metadata --identity-file docs/identity-sol-example.json --output instrument-metadata.json`. خروجی ترمینال شامل outcomes و کد خروج کافی است؛ فایل instrument-metadata.json را در GitHub ثبت نکند. بعد از دریافت نتیجه، وضعیت strict identity و M-04 ارزیابی شود.
+
+## T-10 — نتیجه متادیتای خواندنی مالک (2026-12-20)
+- مالک پس از `git pull origin main` (fast-forward 97cc291..1d30ead) دستور `python -m tools.instrument_metadata --identity-file docs/identity-sol-example.json --output instrument-metadata.json` را اجرا کرد. خروجی status=PARTIAL و کد خروج 0 است؛ صفر بودن کد فقط یعنی حداقل یک snapshot مطابق ذخیره شده است، نه موفقیت تمام منابع.
+- kucoin: attempted=true، MATCHED_UNVERIFIED_PROVENANCE، 2026-12-20T14:32:04Z؛ binance: attempted=true، ERROR/URLError. علت دقیق خطای Binance معلوم نیست، و خطای شبکه به معنی عدم وجود بازار نیست؛ تست پیشین کندل‌های Binance در T-07 موفق بود. تنها تطبیق ساختاری داده KuCoin تأیید شده، اصالت و هویت پروژه/شبکه/قرارداد هنوز مستقل تأیید نشده است. فایل instrument-metadata.json محلی است و نباید بی‌دلیل commit شود. آزمایش آنلاین را مالک انجام داده و عامل هیچ تماس آنلاین با API نداشته است.
+- گام بعد فقط مالک: `python -m tools.market_data SOL --interval 1h --count 2 --deadline 12 --identity-file docs/identity-sol-example.json --metadata-file instrument-metadata.json --require-metadata`؛ سپس `$LASTEXITCODE`. اگر snapshot تازه مانده باشد، kucoin واجد شرایط تلاش، binance فاقد متادیتا حذف با IDENTITY_METADATA_MISSING، coinbase/okx فاقد نگاشت حذف با IDENTITY_BINDING_MISSING؛ موفقیت احتمالی فقط SINGLE_SOURCE خواهد بود، نه تأیید چندمنبعی. با خطا/گذشت 24 ساعت احتمال NO_DATA وجود دارد. خروجی coverage و reason و identity_status برای ادامه کافی است. پس از آن ارزیابی مدارک هویت و پذیرش رفتاری M-04؛ M-03 هنوز باز.
