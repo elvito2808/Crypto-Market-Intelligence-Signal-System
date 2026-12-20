@@ -1,0 +1,623 @@
+{
+  "schema_version": "m05-assessed-v0.2",
+  "asset": "SOL-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-20T21:01:39.684274Z",
+  "horizon": "intraday",
+  "reference_venue": "kucoin",
+  "source_coverage": {
+    "registered": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "selected": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "attempted": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "successful": [
+      "kucoin"
+    ],
+    "used_for_comparison": [],
+    "failed": [
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "excluded": [],
+    "analysis_used_sources": [
+      "kucoin"
+    ]
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "binance",
+      "status": "ERROR",
+      "reason": "HTTP_451"
+    },
+    {
+      "source_id": "coinbase",
+      "status": "ERROR",
+      "reason": "HTTP_403"
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "HTTP_403"
+    }
+  ],
+  "evidence_refs": [
+    {
+      "domain": "technical",
+      "observation_id": "kucoin-closed-bars"
+    }
+  ],
+  "domain_assessments": [
+    {
+      "domain": "technical",
+      "status": "ASSESSED",
+      "direction": "mixed",
+      "applicability": "applicable",
+      "relevance": "high",
+      "evidence_ids": [
+        "kucoin-closed-bars"
+      ],
+      "rationale": "kucoin-closed-bars: 1h close=60.05 previous=60.29 EMA20=60.01842029064192706426549999590383 MACD histogram=-0.0269142406187036444545958509594606 RSI14=52.01748889133658769717674646340588 ATR14=0.5387130980247720130657999234519257 / 30m close=60.05 previous=60.43 EMA20=60.16995447780344963735613244162854 MACD histogram=-0.0139111720279289903222025950494721 RSI14=48.59742187622010219914025865362619 ATR14=0.4034178737989701137323246364938929",
+      "limitations": [
+        "Offline producer evidence, no independent market truth."
+      ],
+      "source_directions": {
+        "kucoin-closed-bars": "mixed"
+      },
+      "uncertainty": "moderate",
+      "observations": [
+        {
+          "id": "kucoin-closed-bars",
+          "source_id": "kucoin",
+          "domain": "technical",
+          "asset": "SOL-USDT",
+          "instrument": "SOL-USDT",
+          "market": "SPOT",
+          "status": "OK",
+          "interval": "1h",
+          "canonical_asset_id": "coingecko:solana",
+          "unit": "USDT/SOL",
+          "horizon": "intraday",
+          "applicability": "applicable",
+          "relevance": "high",
+          "observed_at": "2026-12-20T21:00:00Z",
+          "candles_count": 64,
+          "closed": true,
+          "quality_flags": [],
+          "unresolved_conflicts": [],
+          "confirmation": {
+            "source_locator": "https://api.kucoin.com/api/v1/market/candles?symbol=SOL-USDT&type=30min&startAt=1797685200&endAt=1797800399",
+            "retrieved_at": "2026-12-20T21:00:37.555240Z",
+            "available_at": "2026-12-20T21:00:37.555240Z",
+            "sha256": "27c67672dc516fa13b01a022ca0fedd2225b9966abcc4885bebd1ebcf55fa625"
+          },
+          "source_locator": "https://api.kucoin.com/api/v1/market/candles?symbol=SOL-USDT&type=1hour&startAt=1797570000&endAt=1797800399",
+          "retrieved_at": "2026-12-20T21:00:37.183930Z",
+          "available_at": "2026-12-20T21:00:37.183930Z",
+          "sha256": "6912a3546914804ade8ea937bc2ba55025d924d5fa823cf2a8240356f2caa8d0"
+        }
+      ],
+      "producer": "local-archive-adapter",
+      "horizon": "intraday",
+      "conflicts": [
+        "MIXED_VIEW:technical"
+      ]
+    },
+    {
+      "domain": "fundamental",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "unknown",
+      "relevance": "unknown",
+      "evidence_ids": [],
+      "rationale": "Different supply snapshots. No complete dated unlock schedule or verified revenue attribution.",
+      "limitations": [
+        "Offline producer evidence, no independent market truth.",
+        "Partial evidence excluded from scenario synthesis."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "observations": [],
+      "producer": "local-archive-adapter",
+      "horizon": "intraday",
+      "conflicts": [],
+      "partial_facts": {
+        "total_lamports": 639616626163035408,
+        "circulating_lamports": 595913311470482977,
+        "snapshot_at": "2026-12-20T21:01:25Z",
+        "aggregator_as_of": "2026-12-20T20:58:58.000Z",
+        "aggregator_supply_sol": "639616642.7545079"
+      },
+      "candidate_sources": [
+        {
+          "name": "solana",
+          "http": 200,
+          "source_locator": "https://api.coingecko.com/api/v3/coins/solana",
+          "retrieved_at": "2026-12-20T21:00:12.147335Z",
+          "available_at": "2026-12-20T21:00:12.147335Z",
+          "sha256": "6204db818386e48f270e027cb524c5d730395063ccb659532adf0923295377e0"
+        },
+        {
+          "name": "supply_final",
+          "http": 200,
+          "source_locator": "https://api.mainnet-beta.solana.com",
+          "retrieved_at": "2026-12-20T21:01:32.521666Z",
+          "available_at": "2026-12-20T21:01:32.521666Z",
+          "sha256": "89ed1ab62e676c441fdf72b9bd7206756e7f58d0c180b83af42ea1b6c718ba1b"
+        },
+        {
+          "name": "inflation",
+          "http": 200,
+          "source_locator": "https://solana.com/staking",
+          "retrieved_at": "2026-12-20T21:00:56.650360Z",
+          "available_at": "2026-12-20T21:00:56.650360Z",
+          "sha256": "87f871da20ca608c542994765822e4d526d4f593da48e834cf2adbe2616a4a20"
+        },
+        {
+          "name": "fees",
+          "http": 200,
+          "source_locator": "https://api.llama.fi/summary/fees/solana",
+          "retrieved_at": "2026-12-20T21:00:37.368533Z",
+          "available_at": "2026-12-20T21:00:37.368533Z",
+          "sha256": "68f698de1ceea0fcf48df6123652f03147b74dcee6eeac58189d34f43ef95207"
+        }
+      ]
+    },
+    {
+      "domain": "on_chain",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "unknown",
+      "relevance": "unknown",
+      "evidence_ids": [],
+      "rationale": "Finalized balances and TVL do not establish directional flows.",
+      "limitations": [
+        "Offline producer evidence, no independent market truth.",
+        "Partial evidence excluded from scenario synthesis."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "observations": [],
+      "producer": "local-archive-adapter",
+      "horizon": "intraday",
+      "conflicts": [],
+      "partial_facts": {
+        "finalized_slot": 483943709,
+        "block_time": "2026-12-20T21:01:25Z",
+        "solana_usdt": "3839902485.399795",
+        "tvl_snapshot": {
+          "date": 1797724800,
+          "tvl": 4063043984
+        }
+      },
+      "candidate_sources": [
+        {
+          "name": "supply_final",
+          "http": 200,
+          "source_locator": "https://api.mainnet-beta.solana.com",
+          "retrieved_at": "2026-12-20T21:01:32.521666Z",
+          "available_at": "2026-12-20T21:01:32.521666Z",
+          "sha256": "89ed1ab62e676c441fdf72b9bd7206756e7f58d0c180b83af42ea1b6c718ba1b"
+        },
+        {
+          "name": "mint_final",
+          "http": 200,
+          "source_locator": "https://api.mainnet-beta.solana.com",
+          "retrieved_at": "2026-12-20T21:01:25.625045Z",
+          "available_at": "2026-12-20T21:01:25.625045Z",
+          "sha256": "3b580212efe9f4e9697ccf24ae96ff07308c50ead9c61a80f3a0885a096a218d"
+        },
+        {
+          "name": "epoch_final",
+          "http": 200,
+          "source_locator": "https://api.mainnet-beta.solana.com",
+          "retrieved_at": "2026-12-20T21:01:25.625425Z",
+          "available_at": "2026-12-20T21:01:25.625425Z",
+          "sha256": "714c617edffe6172b992852a07b4dc44db4f6ece1935d488211260104363ec54"
+        },
+        {
+          "name": "slot_time",
+          "http": 200,
+          "source_locator": "https://api.mainnet-beta.solana.com",
+          "retrieved_at": "2026-12-20T21:01:39.684274Z",
+          "available_at": "2026-12-20T21:01:39.684274Z",
+          "sha256": "6e5fd2d0c5f21c452f9336d6a39899727e0d17c10df238cc757a844844c2086c"
+        },
+        {
+          "name": "chain",
+          "http": 200,
+          "source_locator": "https://api.llama.fi/v2/historicalChainTvl/Solana",
+          "retrieved_at": "2026-12-20T21:00:12.128766Z",
+          "available_at": "2026-12-20T21:00:12.128766Z",
+          "sha256": "d78fc1feeb8337a8caf1e53437ca283747438610d36b996cb120af19bd8d95a4"
+        }
+      ]
+    },
+    {
+      "domain": "derivatives",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "unknown",
+      "relevance": "unknown",
+      "evidence_ids": [],
+      "rationale": "Missing liquidation coverage and verified volume units. Future settlement excluded.",
+      "limitations": [
+        "Offline producer evidence, no independent market truth.",
+        "Partial evidence excluded from scenario synthesis."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "observations": [],
+      "producer": "local-archive-adapter",
+      "horizon": "intraday",
+      "conflicts": [],
+      "partial_facts": {
+        "contract": "SOLUSDTM",
+        "open_interest_raw": "9144807",
+        "volume_24h_raw": "396527.8",
+        "multiplier": "0.1",
+        "settled_rate": "1.0E-4",
+        "settled_at": "2026-12-20T16:00:00Z"
+      },
+      "candidate_sources": [
+        {
+          "name": "perp",
+          "http": 200,
+          "source_locator": "https://api-futures.kucoin.com/api/v1/contracts/SOLUSDTM",
+          "retrieved_at": "2026-12-20T21:00:36.194193Z",
+          "available_at": "2026-12-20T21:00:36.194193Z",
+          "sha256": "ff588f7273f5015e4fa1c01fc9953e7b7a62a336c7f998f431c204737d333308"
+        },
+        {
+          "name": "funding",
+          "http": 200,
+          "source_locator": "https://api-futures.kucoin.com/api/v1/funding-rate/SOLUSDTM/current",
+          "retrieved_at": "2026-12-20T21:00:36.451779Z",
+          "available_at": "2026-12-20T21:00:36.451779Z",
+          "sha256": "d5a89287e950f981e578ab8795abb1d5b6254cb92138ba3ac79a98a09419a430"
+        },
+        {
+          "name": "settled",
+          "http": 200,
+          "source_locator": "https://api-futures.kucoin.com/api/v1/contract/funding-rates?symbol=SOLUSDTM&from=1797714000000&to=1797800400000",
+          "retrieved_at": "2026-12-20T21:00:56.825135Z",
+          "available_at": "2026-12-20T21:00:56.825135Z",
+          "sha256": "14af2b6f3a40931d2e17c5062ef50e0971002ef5532d2e8968ca56a0d128155b"
+        }
+      ]
+    },
+    {
+      "domain": "liquidity",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "unknown",
+      "relevance": "unknown",
+      "evidence_ids": [],
+      "rationale": "Historical book only. No validated size, fee tier or slippage model. Other books blocked.",
+      "limitations": [
+        "Offline producer evidence, no independent market truth.",
+        "Partial evidence excluded from scenario synthesis."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "observations": [],
+      "producer": "local-archive-adapter",
+      "horizon": "intraday",
+      "conflicts": [],
+      "partial_facts": {
+        "observed_at": "2026-12-20T21:00:12.637000Z",
+        "best_bid": [
+          "60",
+          "23.282"
+        ],
+        "best_ask": [
+          "60.01",
+          "31.212"
+        ],
+        "spread_usdt": "0.01",
+        "sequence": "22192706992"
+      },
+      "candidate_sources": [
+        {
+          "name": "book_kucoin",
+          "http": 200,
+          "source_locator": "https://api.kucoin.com/api/v1/market/orderbook/level2_20?symbol=SOL-USDT",
+          "retrieved_at": "2026-12-20T21:00:12.726397Z",
+          "available_at": "2026-12-20T21:00:12.726397Z",
+          "sha256": "5d34ffb032ebc9779f16b2e4bf0cc327ec8675390b80e0dbf1bc071b434f868a"
+        },
+        {
+          "name": "book_binance",
+          "http": 451,
+          "source_locator": "https://api.binance.com/api/v3/depth?symbol=SOLUSDT&limit=20",
+          "retrieved_at": "2026-12-20T21:00:12.700706Z",
+          "available_at": "2026-12-20T21:00:12.700706Z",
+          "sha256": "79c1db471a4cdc1c8565b5dfc52e0ed2d29962738ee4d28597696fcd0920e348"
+        },
+        {
+          "name": "book_coinbase",
+          "http": 403,
+          "source_locator": "https://api.exchange.coinbase.com/products/SOL-USDT/book?level=2",
+          "retrieved_at": "2026-12-20T21:00:12.797699Z",
+          "available_at": "2026-12-20T21:00:12.797699Z",
+          "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c"
+        },
+        {
+          "name": "book_okx",
+          "http": 403,
+          "source_locator": "https://www.okx.com/api/v5/market/books?instId=SOL-USDT&sz=20",
+          "retrieved_at": "2026-12-20T21:00:12.891392Z",
+          "available_at": "2026-12-20T21:00:12.891392Z",
+          "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c"
+        }
+      ]
+    },
+    {
+      "domain": "news",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "unknown",
+      "relevance": "unknown",
+      "evidence_ids": [],
+      "rationale": "Dated Solana feed outside intraday window. No matching independent event evidence.",
+      "limitations": [
+        "Offline producer evidence, no independent market truth.",
+        "Partial evidence excluded from scenario synthesis."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "observations": [],
+      "producer": "local-archive-adapter",
+      "horizon": "intraday",
+      "conflicts": [],
+      "partial_facts": {
+        "latest_official_publication": "2026-12-17T15:35:00Z"
+      },
+      "candidate_sources": [
+        {
+          "name": "news",
+          "http": 200,
+          "source_locator": "https://solana.com/news/rss.xml",
+          "retrieved_at": "2026-12-20T21:00:12.343894Z",
+          "available_at": "2026-12-20T21:00:12.343894Z",
+          "sha256": "c83ef26b50f395ce7d0703f9abaff9b40d016d00fdf7c942e01d3953b9f1fbd8"
+        },
+        {
+          "name": "secondary",
+          "http": 200,
+          "source_locator": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+          "retrieved_at": "2026-12-20T21:00:12.683982Z",
+          "available_at": "2026-12-20T21:00:12.683982Z",
+          "sha256": "0e9dec64d053a3a76738e710efa0508823e8b228696eec6a545b1226ed8aa60c"
+        },
+        {
+          "name": "status",
+          "http": 200,
+          "source_locator": "https://status.solana.com/api/v2/incidents.json",
+          "retrieved_at": "2026-12-20T21:00:56.272394Z",
+          "available_at": "2026-12-20T21:00:56.272394Z",
+          "sha256": "f02c56201e1fbecea22e6923ed32d1a2dcd734e441792662404947ef83e46474"
+        }
+      ]
+    },
+    {
+      "domain": "macro",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "unknown",
+      "relevance": "unknown",
+      "evidence_ids": [],
+      "rationale": "Older releases. No identified intraday transmission to SOL versus alternative causes.",
+      "limitations": [
+        "Offline producer evidence, no independent market truth.",
+        "Partial evidence excluded from scenario synthesis."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "observations": [],
+      "producer": "local-archive-adapter",
+      "horizon": "intraday",
+      "conflicts": [],
+      "partial_facts": {
+        "effr_effective_date": "2026-12-17",
+        "effr_pct": "4.14",
+        "cpi_release": "2026-12-10T13:30:00Z",
+        "cpi_november_2026_yoy_pct": "3.7"
+      },
+      "candidate_sources": [
+        {
+          "name": "bank",
+          "http": 200,
+          "source_locator": "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/10.json",
+          "retrieved_at": "2026-12-20T21:00:37.208533Z",
+          "available_at": "2026-12-20T21:00:37.208533Z",
+          "sha256": "4854b8971aff15126794c5dc559b2c8456590bb203ff0d19864ef0006c4e8971"
+        },
+        {
+          "name": "policy",
+          "http": 200,
+          "source_locator": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFF",
+          "retrieved_at": "2026-12-20T21:00:36.632057Z",
+          "available_at": "2026-12-20T21:00:36.632057Z",
+          "sha256": "46ea2f53a82fc116e2f6617f47cd3c258aeac568da9b5c5dcbfc787b61ddfacc"
+        },
+        {
+          "name": "treasury",
+          "http": 200,
+          "source_locator": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?sort=-record_date&page%5Bsize%5D=10",
+          "retrieved_at": "2026-12-20T21:00:36.817619Z",
+          "available_at": "2026-12-20T21:00:36.817619Z",
+          "sha256": "92d61c06980be8fbc4788a47d28700b6d2977e94cc4a557ad8ca41dcdfd86169"
+        },
+        {
+          "name": "macro_schedule",
+          "http": 200,
+          "source_locator": "https://www.bls.gov/schedule/news_release/cpi.htm",
+          "retrieved_at": "2026-12-20T21:01:26.131907Z",
+          "available_at": "2026-12-20T21:01:26.131907Z",
+          "sha256": "03d8ae706002d30efe72ab92b71902a4a58d3f5b17a7fcc5b06eafc2a1ee752f"
+        },
+        {
+          "name": "cpi",
+          "http": 200,
+          "source_locator": "https://www.bls.gov/news.release/cpi.nr0.htm",
+          "retrieved_at": "2026-12-20T21:01:26.109428Z",
+          "available_at": "2026-12-20T21:01:26.109428Z",
+          "sha256": "c831c8a061839f609b571c688cbd267491a23b4f3b5e30a3ad16f4e9abd1353d"
+        }
+      ]
+    },
+    {
+      "domain": "regime",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "unknown",
+      "relevance": "unknown",
+      "evidence_ids": [],
+      "rationale": "Overlapping short samples on one venue. Co-movement alone gives no direction or regime stability.",
+      "limitations": [
+        "Offline producer evidence, no independent market truth.",
+        "Partial evidence excluded from scenario synthesis."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "observations": [],
+      "producer": "local-archive-adapter",
+      "horizon": "intraday",
+      "conflicts": [],
+      "partial_facts": {
+        "pair": "BTC-USDT",
+        "samples": 63,
+        "correlations": {
+          "1h": "0.8306941783904821451649761075",
+          "30m": "0.8719358209689654398963756141"
+        }
+      },
+      "candidate_sources": [
+        {
+          "name": "SOL1hour",
+          "http": 200,
+          "source_locator": "https://api.kucoin.com/api/v1/market/candles?symbol=SOL-USDT&type=1hour&startAt=1797570000&endAt=1797800399",
+          "retrieved_at": "2026-12-20T21:00:37.183930Z",
+          "available_at": "2026-12-20T21:00:37.183930Z",
+          "sha256": "6912a3546914804ade8ea937bc2ba55025d924d5fa823cf2a8240356f2caa8d0"
+        },
+        {
+          "name": "SOL30min",
+          "http": 200,
+          "source_locator": "https://api.kucoin.com/api/v1/market/candles?symbol=SOL-USDT&type=30min&startAt=1797685200&endAt=1797800399",
+          "retrieved_at": "2026-12-20T21:00:37.555240Z",
+          "available_at": "2026-12-20T21:00:37.555240Z",
+          "sha256": "27c67672dc516fa13b01a022ca0fedd2225b9966abcc4885bebd1ebcf55fa625"
+        },
+        {
+          "name": "BTC1hour",
+          "http": 200,
+          "source_locator": "https://api.kucoin.com/api/v1/market/candles?symbol=BTC-USDT&type=1hour&startAt=1797570000&endAt=1797800399",
+          "retrieved_at": "2026-12-20T21:00:37.565774Z",
+          "available_at": "2026-12-20T21:00:37.565774Z",
+          "sha256": "b5ebbb14aa17a1418d678d4b90dca5d168925f6f6fdbb29987d4d46690c8ff12"
+        },
+        {
+          "name": "BTC30min",
+          "http": 200,
+          "source_locator": "https://api.kucoin.com/api/v1/market/candles?symbol=BTC-USDT&type=30min&startAt=1797685200&endAt=1797800399",
+          "retrieved_at": "2026-12-20T21:00:37.718659Z",
+          "available_at": "2026-12-20T21:00:37.718659Z",
+          "sha256": "1611ce00621b0f3a51450f3c470b6464a85c3dbd48f40aaca7b092e57b8a7ed7"
+        },
+        {
+          "name": "btc_symbol",
+          "http": 200,
+          "source_locator": "https://api.kucoin.com/api/v2/symbols/BTC-USDT",
+          "retrieved_at": "2026-12-20T21:01:26.062062Z",
+          "available_at": "2026-12-20T21:01:26.062062Z",
+          "sha256": "5c25cd1f1b5a3b866a90d039c17e6c2ef97c9edf2663c8f8bdda85ae504f6545"
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    "MIXED_VIEW:technical"
+  ],
+  "missing_data": [
+    "CONDITIONAL_SCENARIO_NOT_SUPPLIED",
+    "UNRESOLVED_ASSESSMENT:technical",
+    "MISSING:fundamental",
+    "MISSING:on_chain",
+    "MISSING:derivatives",
+    "MISSING:liquidity",
+    "MISSING:news",
+    "MISSING:macro",
+    "MISSING:regime",
+    "OFFLINE_REPLAY_NOT_PRODUCTION_AUTHORIZED",
+    "EXTERNAL_PRODUCER_NOT_VERIFIED"
+  ],
+  "scenario_status": "NO_SIGNAL",
+  "entry_condition": null,
+  "invalidation": null,
+  "stop": null,
+  "targets": null,
+  "risk_assumptions": null,
+  "expiry": null,
+  "limitations": [
+    "NO_SIGNAL is not a bearish recommendation.",
+    "Single-source analysis; no independent venue corroboration. Other selected sources were attempted.",
+    "Runtime registry match only. No independent proof of market truth."
+  ],
+  "evaluated_at": "2026-12-20T21:01:39.684274Z",
+  "production_authorized": false,
+  "analysis_used_sources": [
+    "kucoin"
+  ],
+  "evidence_quality": {
+    "distinct_used_sources": 1,
+    "single_source": true,
+    "identity_attested": true
+  },
+  "request_id": "archived-sol-701f3ccb838b246ff950790c6d67854f23c33d7c5c56239c6c84f2e06a0af166",
+  "producer": "local-archive-adapter",
+  "snapshot_digest": "3c5c16cfc792970d11ab9d40a30df5ae40fee2c69a7a399424464a98e430592a",
+  "source_counts": {
+    "registered": 4,
+    "selected": 4,
+    "attempted": 4,
+    "successful": 1,
+    "used_for_comparison": 0,
+    "failed": 3,
+    "excluded": 0,
+    "analysis_used_sources": 1
+  },
+  "replay_scenario_status": "NO_SIGNAL",
+  "offline_hypothesis": null,
+  "capture_pin": "701f3ccb838b246ff950790c6d67854f23c33d7c5c56239c6c84f2e06a0af166",
+  "external_producer_verified": false,
+  "benchmark_diagnostic": {
+    "pair": "BTC-USDT",
+    "samples": 63,
+    "correlations": {
+      "1h": "0.8306941783904821451649761075",
+      "30m": "0.8719358209689654398963756141"
+    }
+  },
+  "identity_scope": "Archived symbol, network and spot metadata only. No live verification."
+}

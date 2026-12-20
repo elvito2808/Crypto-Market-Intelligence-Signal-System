@@ -109,13 +109,27 @@ def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_v
     levels = technical(data, primary, proof, request)
     secondary = payload['confirmation']
     require(0 < INTERVALS[secondary['interval']] < step, 'DUPLICATE_INTERVAL')
-    other = technical(secondary, primary, proof, request)
-    books = {k: book_metrics(r) for k, r in index('liquidity').items()}
+    confirmation = {}
+    for venue, row in primary.items():
+        # Legacy joint snapshots share one locator and retrieval timestamp.
+        details = row.get('confirmation', row)
+        require(text(details['source_locator'])
+                and _time(row['observed_at']) <= _time(details['available_at'])
+                <= _time(details['retrieved_at']) <= as_of, 'CONFIRMATION_LINEAGE')
+        confirmation[venue] = dict(row, source_locator=details['source_locator'],
+                                   retrieved_at=details['retrieved_at'])
+    other = technical(secondary, confirmation, proof, request)
+    # A missing usable book blocks every hypothesis but need not erase valid technical work.
+    books = {}
+    if grouped['liquidity']:
+        books = {k: book_metrics(r) for k, r in index('liquidity').items()}
     ref_close, ref_atr = levels[reference_venue][1:3]
     for v in venues:
-        require(levels[v][1] == other[v][1] and abs(levels[v][1]-ref_close) <= ref_atr
-                and abs(books[v][0]-levels[v][1]) <= levels[v][2]
-                and books[v][2] == books[reference_venue][2], 'MARKET_DISAGREEMENT')
+        require(levels[v][1] == other[v][1] and abs(levels[v][1]-ref_close) <= ref_atr,
+                'MARKET_DISAGREEMENT')
+        if books:
+            require(abs(books[v][0]-levels[v][1]) <= levels[v][2]
+                    and books[v][2] == books[reference_venue][2], 'MARKET_DISAGREEMENT')
     rows = []
     for domain, records in grouped.items():
         views, reasons, limits = {}, [], ['Offline producer evidence, no independent market truth.']
