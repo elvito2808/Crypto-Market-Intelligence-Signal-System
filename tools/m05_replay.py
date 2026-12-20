@@ -8,7 +8,7 @@ import json
 from datetime import timedelta
 from tools.m04_contract import DOMAINS, _time, validate_plan
 from tools.m05_assessments import build_assessed_report
-from decimal import Context, localcontext
+from decimal import Context, Decimal, localcontext
 from threading import Lock
 from pathlib import Path
 from tools.market_data import INTERVALS
@@ -20,8 +20,54 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
 
 
+def reconcile(primary, confirmation, step, period):
+    """Check containment on partial overlaps and equality on complete ones."""
+    groups = {}
+    for c in confirmation:
+        start = int(_time(c['open_at']).timestamp())
+        bucket = start//step*step
+        if start+period <= bucket+step:
+            groups.setdefault(bucket, []).append(c)
+    for bar in primary:
+        chunk = groups.get(int(_time(bar['open_at']).timestamp()), [])
+        if not chunk:
+            continue
+        high = max(Decimal(c['high']) for c in chunk)
+        low = min(Decimal(c['low']) for c in chunk)
+        volume = sum(Decimal(c['base_volume']) for c in chunk)
+        ceiling, floor, total = (Decimal(bar[k]) for k in ('high','low','base_volume'))
+        require(high <= ceiling and low >= floor and volume <= total, 'MARKET_DISAGREEMENT')
+        if chunk[0]['open_at'] == bar['open_at']:
+            require(Decimal(chunk[0]['open']) == Decimal(bar['open']), 'MARKET_DISAGREEMENT')
+        if chunk[-1]['close_at'] == bar['close_at']:
+            require(Decimal(chunk[-1]['close']) == Decimal(bar['close']), 'MARKET_DISAGREEMENT')
+        if len(chunk)*period == step:
+            require((high, low, volume) == (ceiling, floor, total), 'MARKET_DISAGREEMENT')
+
+
+def check_regime(row, changes, benchmarks, cutoff, step):
+    """Runtime benchmark closes must support each claimed same-venue return."""
+    analysis = row['analysis']
+    key = (row['source_id'], analysis['benchmark'], row['interval'])
+    require(benchmarks and key in benchmarks, 'MISSING_BENCHMARK')
+    ref = benchmarks[key]
+    received = _time(ref['available_at'])
+    require(text(ref['source_locator']) and received <= cutoff, 'BENCHMARK_LINEAGE')
+    closes = {_time(t): Decimal(p) for t,p in ref['closes'].items()}
+    require(len(closes) == len(ref['closes']) and all(
+        t <= received and p.is_finite() and p > 0 for t,p in closes.items()), 'INVALID_BENCHMARK')
+    for timestamp, value, benchmark in analysis['returns']:
+        t = _time(timestamp)
+        prior = t-timedelta(seconds=step)
+        require(t in changes and t in closes and prior in closes and
+                abs(Decimal(value)-changes[t]) <= Decimal('1e-20') and
+                abs(Decimal(benchmark)-(closes[t]/closes[prior]-1)*100) <= Decimal('1e-20'),
+                'REGIME_PRICE_CONFLICT')
+
+
 def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_venue,
-         registry=None, ledger=None, exclusions=None, context_sources=None):
+         registry=None, ledger=None, exclusions=None, context_sources=None,
+         benchmarks=None, venue_exclusions=None):
     """Only authenticated, request-bound snapshots enter the deterministic adapter."""
     if validate_plan(request, plan):
         raise ValueError('M04_PLAN_REJECTED')
@@ -62,6 +108,12 @@ def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_v
             'UNTRUSTED_IDENTITY')
     base, quote = request['asset'].split('-')
     bindings = validate_identity(base, quote, proof)['venues']
+    require(set(bindings) <= set(request['coverage']['registered']), 'OMITTED_VENUE')
+    for outcome in request['source_outcomes']:
+        if outcome['status'] == 'SKIPPED':
+            scope = (payload['request_digest'], payload['plan_digest'], outcome['source_id'])
+            require(venue_exclusions and venue_exclusions.get(scope) == outcome['reason'],
+                    'UNAPPROVED_VENUE_EXCLUSION')
     expiry = _time(payload['expires_at'])
     age = request.get('max_age_seconds', 86400)
     step = INTERVALS[request['interval']]
@@ -92,6 +144,9 @@ def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_v
         source = obs['source_id']
         domain = obs['domain']
         ttl = request['freshness_seconds'][domain]
+        if domain == 'liquidity':
+            require(timedelta(0) <= now - _time(obs['observed_at']) <= timedelta(seconds=15),
+                    'STALE_BOOK')
         require(type(ttl) is int and 0 < ttl <= age and
                 _time(obs['observed_at']) <= _time(obs['available_at'])
                 <= _time(obs['retrieved_at']) <= as_of and
@@ -138,6 +193,15 @@ def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_v
         confirmation[venue] = dict(row, source_locator=details['source_locator'],
                                    retrieved_at=details['retrieved_at'])
     other = technical(secondary, confirmation, proof, request)
+    for venue in venues:
+        candles = next(s['candles'] for s in data['sources'] if s['source_id'] == venue)
+        shorter = next(s['candles'] for s in secondary['sources'] if s['source_id'] == venue)
+        reconcile(candles, shorter, step, INTERVALS[secondary['interval']])
+        changes = {_time(b['close_at']): (Decimal(b['close'])/Decimal(a['close'])-1)*100
+                   for a, b in zip(candles, candles[1:])}
+        for row in grouped['regime']:
+            if row['source_id'] == venue:
+                check_regime(row, changes, benchmarks, as_of, step)
     # A missing usable book blocks every hypothesis but need not erase valid technical work.
     books = {}
     if grouped['liquidity']:

@@ -1,0 +1,53 @@
+{
+  "first": "701f3ccb838b246ff950790c6d67854f23c33d7c5c56239c6c84f2e06a0af166",
+  "retained": 45,
+  "matching_local_duplicates": 45,
+  "second": {
+    "manifest": "8ef53e57058b32178f0f1d6f05def6f977de3e28bb939153bb612550c29353a8",
+    "facts": "2d6e8e03687c94ceafb5194e3a079b11e0c710f8d87a191b116d8c43f3019d64"
+  },
+  "batches": [
+    {
+      "cutoff": "2026-12-20T21:01:39.684274Z",
+      "server_lag_over_60s": {
+        "secondary": 100303
+      },
+      "server_ahead": [],
+      "missing_server_date": [],
+      "http": {
+        "403": 13,
+        "200": 33,
+        "451": 2,
+        "308": 4,
+        "404": 1
+      },
+      "raw_verified": 53,
+      "manifest_only": [],
+      "excluded_late": [],
+      "eligible_by_time": 53
+    },
+    {
+      "cutoff": "2026-12-20T21:12:52.418334Z",
+      "server_lag_over_60s": {
+        "secondary": 101031
+      },
+      "server_ahead": [],
+      "missing_server_date": [],
+      "http": {
+        "200": 38,
+        "451": 1,
+        "403": 6,
+        "404": 1
+      },
+      "raw_verified": 46,
+      "manifest_only": [],
+      "excluded_late": [
+        "funding_history",
+        "gap",
+        "issuance"
+      ],
+      "eligible_by_time": 43
+    }
+  ],
+  "protocol": "d7be087785dc6a947767974a8586298cf5888af6e59709e6986bfe4a90d15699"
+}

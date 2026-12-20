@@ -26,6 +26,14 @@ def series(venues, identity, step):
         candles.append(dict(open_at=at((i-64)*step), close_at=at((i-63)*step),
                             open=str(price), high=str(price+2), low=str(price-2),
                             close=str(price), base_volume='50', closed=True))
+    if step == 180:
+        # Twenty three-minute bars roll into each hourly candle.
+        for i, bar in enumerate(candles):
+            hour, slot = divmod(i + 16, 20)
+            price = 100 + (60 + hour)**2//100
+            close = Decimal(price) - Decimal(19-slot)/10
+            bar.update(open=str(price if slot == 0 else close), close=str(close),
+                       high=str(price+2), low=str(price-2), base_volume='2.5')
     return dict(schema_version='0.2', market='spot', pair='SOL-USDT', as_of=at(),
                 interval='1h' if step == 3600 else '3m', price_unit='USDT/SOL',
                 base_volume_unit='SOL', window_start=at(-64*step), window_end_exclusive=at(),
@@ -45,7 +53,7 @@ def fixture(single=False):
     proof.update(derivative_contracts=dict.fromkeys(proof['venues'], 'SOLUSDT-PERP'), asset='SOL-USDT', canonical_id=proof['canonical_asset_id'], market='SPOT',
                  venue='kucoin', tradable=True, network='solana', contract='native', metadata=metadata)
     venues = ['kucoin'] if single else ['kucoin', 'binance']
-    all_sources = ['kucoin', 'binance']
+    all_sources = list(proof['venues'])
     coverage = dict(registered=all_sources, selected=all_sources, attempted=all_sources,
                     successful=venues, failed=all_sources[len(venues):], excluded=[],
                     used_for_comparison=venues if not single else [])
@@ -69,7 +77,8 @@ def fixture(single=False):
         macro=dict(calendar='fixture:calendar', transmission='rate sensitivity', release='2',
                    competing_explanation='sector move', period_end=at(), released_at=at()),
         regime=dict(return_unit='percent', benchmark='BTC-USDT', instability='short sample', missing_markets=[],
-                    returns=[[at(-3600*i), str(i), str(i)] for i in reversed(range(20))]))
+                    returns=[[at(-3600*i), str(Decimal(100)*((63-i)**2//100-(62-i)**2//100) /
+                                     (100+(62-i)**2//100)), str(Decimal(100)/(119-i))] for i in reversed(range(20))]))
     for d in DOMAINS:
         for v in venues:
             row = dict(id=d+'_'+v, domain=d, source_id=v, source_locator='fixture://'+v+'/'+d,
@@ -89,7 +98,9 @@ def fixture(single=False):
             observations.append(row)
     payload = dict(identity=deepcopy(proof), producer='test', expires_at=at(300),
                    market_data=series(venues, proof, 3600), confirmation=series(venues, proof, 180))
-    return req, payload, dict(trusted_keys={'test': KEY}, evaluation_as_of=at(),
+    benchmarks = {(v,'BTC-USDT','1h'): dict(available_at=at(), source_locator='fixture://'+v+'/btc',
+                   closes={at(-3600*i):str(120-i) for i in range(21)}) for v in venues}
+    return req, payload, dict(benchmarks=benchmarks, trusted_keys={'test': KEY}, evaluation_as_of=at(),
                               reference_venue='kucoin', registry={req['asset']: proof}, ledger=ReplayLedger())
 
 

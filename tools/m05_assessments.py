@@ -186,7 +186,8 @@ def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
         # market validator; this contract does not claim actionable execution.
         if not (stop < trigger < target):
             raise ValueError('INVALID_STOP_TARGET_ORDER')
-        if fee + slippage >= Decimal('100') or (target-trigger)/trigger*100 <= fee + slippage:
+        spread = _decimal(scenario['spread']) if 'spread' in scenario else Decimal(0)
+        if target-trigger <= spread + (target+trigger)*(fee+slippage)/100:
             blockers.append('COST_EXCEEDS_GROSS_REWARD')
         # The contract cannot derive scenario prices or venue fee/slippage from
         # planning observations. An independently supplied runtime validator must

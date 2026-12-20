@@ -1,0 +1,1959 @@
+{
+  "system": {
+    "records": [
+      {
+        "at": "2026-12-20T21:01:39.684274Z",
+        "domains": {
+          "technical": [
+            "ASSESSED",
+            "mixed",
+            "kucoin-closed-bars: 1h close=60.05 previous=60.29 EMA20=60.01842029064192706426549999590383 MACD histogram=-0.0269142406187036444545958509594606 RSI14=52.01748889133658769717674646340588 ATR14=0.5387130980247720130657999234519257 / 30m close=60.05 previous=60.43 EMA20=60.16995447780344963735613244162854 MACD histogram=-0.0139111720279289903222025950494721 RSI14=48.59742187622010219914025865362619 ATR14=0.4034178737989701137323246364938929"
+          ],
+          "fundamental": [
+            "INSUFFICIENT",
+            "unknown",
+            "Different supply snapshots. No complete dated unlock schedule or verified revenue attribution."
+          ],
+          "on_chain": [
+            "INSUFFICIENT",
+            "unknown",
+            "Finalized balances and TVL do not establish directional flows."
+          ],
+          "derivatives": [
+            "INSUFFICIENT",
+            "unknown",
+            "Missing liquidation coverage and verified volume units. Future settlement excluded."
+          ],
+          "liquidity": [
+            "INSUFFICIENT",
+            "unknown",
+            "Historical book only. No validated size, fee tier or slippage model. Other books blocked."
+          ],
+          "news": [
+            "INSUFFICIENT",
+            "unknown",
+            "Dated Solana feed outside intraday window. No matching independent event evidence."
+          ],
+          "macro": [
+            "INSUFFICIENT",
+            "unknown",
+            "Older releases. No identified intraday transmission to SOL versus alternative causes."
+          ],
+          "regime": [
+            "INSUFFICIENT",
+            "unknown",
+            "Overlapping short samples on one venue. Co-movement alone gives no direction or regime stability."
+          ]
+        },
+        "coverage": {
+          "registered": [
+            "kucoin",
+            "binance",
+            "coinbase",
+            "okx"
+          ],
+          "selected": [
+            "kucoin",
+            "binance",
+            "coinbase",
+            "okx"
+          ],
+          "attempted": [
+            "kucoin",
+            "binance",
+            "coinbase",
+            "okx"
+          ],
+          "successful": [
+            "kucoin"
+          ],
+          "used_for_comparison": [],
+          "failed": [
+            "binance",
+            "coinbase",
+            "okx"
+          ],
+          "excluded": [],
+          "analysis_used_sources": [
+            "kucoin"
+          ]
+        },
+        "outcomes": [
+          {
+            "source_id": "kucoin",
+            "status": "OK",
+            "reason": null
+          },
+          {
+            "source_id": "binance",
+            "status": "ERROR",
+            "reason": "HTTP_451"
+          },
+          {
+            "source_id": "coinbase",
+            "status": "ERROR",
+            "reason": "HTTP_403"
+          },
+          {
+            "source_id": "okx",
+            "status": "ERROR",
+            "reason": "HTTP_403"
+          }
+        ],
+        "reasons": [
+          "CONDITIONAL_SCENARIO_NOT_SUPPLIED",
+          "UNRESOLVED_ASSESSMENT:technical",
+          "MISSING:fundamental",
+          "MISSING:on_chain",
+          "MISSING:derivatives",
+          "MISSING:liquidity",
+          "MISSING:news",
+          "MISSING:macro",
+          "MISSING:regime",
+          "OFFLINE_REPLAY_NOT_PRODUCTION_AUTHORIZED",
+          "EXTERNAL_PRODUCER_NOT_VERIFIED"
+        ],
+        "scenario": null,
+        "decision": "NO_SIGNAL",
+        "subsequent": null
+      },
+      {
+        "at": "2026-12-20T21:12:52.418334Z",
+        "domains": {
+          "technical": [
+            "INSUFFICIENT",
+            "unknown",
+            "Missing confirmation bar. No interpolation."
+          ],
+          "fundamental": [
+            "INSUFFICIENT",
+            "unknown",
+            "No complete unlock evidence."
+          ],
+          "on_chain": [
+            "INSUFFICIENT",
+            "unknown",
+            "Daily stock change cannot identify exchange transfers or sales."
+          ],
+          "derivatives": [
+            "INSUFFICIENT",
+            "unknown",
+            "Settlement response null. Liquidation coverage and units unresolved."
+          ],
+          "liquidity": [
+            "INSUFFICIENT",
+            "unknown",
+            "Displayed depth only. Fee is a public assumption. Historical capacity checked, no future fill or persistence assumed."
+          ],
+          "news": [
+            "INSUFFICIENT",
+            "unknown",
+            "No timely corroborated event in limited feeds. Coverage incomplete."
+          ],
+          "macro": [
+            "INSUFFICIENT",
+            "unknown",
+            "Slow context only. No causal inference for this bar."
+          ],
+          "regime": [
+            "INSUFFICIENT",
+            "unknown",
+            "Single venue, short samples. No directional inference."
+          ]
+        },
+        "coverage": {
+          "registered": [
+            "kucoin",
+            "binance",
+            "coinbase",
+            "okx"
+          ],
+          "selected": [
+            "kucoin",
+            "binance",
+            "coinbase",
+            "okx"
+          ],
+          "attempted": [
+            "kucoin",
+            "binance",
+            "coinbase",
+            "okx"
+          ],
+          "successful": [
+            "kucoin"
+          ],
+          "used_for_comparison": [],
+          "failed": [
+            "binance",
+            "coinbase",
+            "okx"
+          ],
+          "excluded": [],
+          "analysis_used_sources": []
+        },
+        "outcomes": [
+          {
+            "source_id": "kucoin",
+            "status": "OK",
+            "reason": null
+          },
+          {
+            "source_id": "binance",
+            "status": "ERROR",
+            "reason": "HTTP_451"
+          },
+          {
+            "source_id": "coinbase",
+            "status": "ERROR",
+            "reason": "HTTP_403"
+          },
+          {
+            "source_id": "okx",
+            "status": "ERROR",
+            "reason": "HTTP_403"
+          }
+        ],
+        "reasons": [
+          "CANONICAL_IDENTITY_NOT_VERIFIED",
+          "CONDITIONAL_SCENARIO_NOT_SUPPLIED",
+          "DOMAIN_NOT_ASSESSED:technical",
+          "NO_ANALYSIS_SOURCE",
+          "INCOMPLETE_CONFIRMATION",
+          "NO_INDEPENDENT_PRODUCER"
+        ],
+        "scenario": null,
+        "decision": "NO_SIGNAL",
+        "subsequent": null
+      }
+    ],
+    "decisions": 2,
+    "no_signal_rate": 1,
+    "conditional_rate": 0,
+    "cash": 0,
+    "resolved_trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "outcomes": {},
+    "win_rate": null,
+    "mean_gain": null,
+    "mean_loss": null,
+    "expectancy": null,
+    "profit_factor": null,
+    "wilson95": null,
+    "activation": null,
+    "exposure": "0",
+    "net_return": null,
+    "max_drawdown": null,
+    "buy_hold": null
+  },
+  "retrospective_only": {
+    "1h": {
+      "received_at": "2026-12-20T21:00:37.183930Z",
+      "start": "2026-12-18T05:00:00Z",
+      "slots": 64,
+      "available": 64,
+      "states": {
+        "ABSTAIN": 29,
+        "CANDIDATE": 1
+      },
+      "sensitive": {
+        "rsi45": 1,
+        "rsi55": 1
+      },
+      "paired": 15,
+      "confirmed": 1,
+      "costs": {
+        "0": {
+          "resolved_trades": 1,
+          "wins": 0,
+          "losses": 1,
+          "outcomes": {
+            "STOPPED": 1
+          },
+          "win_rate": null,
+          "mean_gain": null,
+          "mean_loss": null,
+          "expectancy": null,
+          "profit_factor": null,
+          "wilson95": null,
+          "activation": "1",
+          "exposure": "0.03333333333333333333333333333333333333333",
+          "net_return": "-0.0105524137222908344842854518210805647604",
+          "max_drawdown": "0.0105524137222908344842854518210805647604",
+          "buy_hold": "-0.008774561693681773073106185908038372477671"
+        },
+        "5": {
+          "resolved_trades": 1,
+          "wins": 0,
+          "losses": 1,
+          "outcomes": {
+            "STOPPED": 1
+          },
+          "win_rate": null,
+          "mean_gain": null,
+          "mean_loss": null,
+          "expectancy": null,
+          "profit_factor": null,
+          "wilson95": null,
+          "activation": "1",
+          "exposure": "0.03333333333333333333333333333333333333333",
+          "net_return": "-0.0115481332349423405731321557991480920052",
+          "max_drawdown": "0.0115481332349423405731321557991480920052",
+          "buy_hold": "-0.009771171022163413827323850479655970889845"
+        },
+        "10": {
+          "resolved_trades": 1,
+          "wins": 0,
+          "losses": 1,
+          "outcomes": {
+            "STOPPED": 1
+          },
+          "win_rate": null,
+          "mean_gain": null,
+          "mean_loss": null,
+          "expectancy": null,
+          "profit_factor": null,
+          "wilson95": null,
+          "activation": "1",
+          "exposure": "0.03333333333333333333333333333333333333333",
+          "net_return": "-0.0125438527475938466619788597772156192501",
+          "max_drawdown": "0.0125438527475938466619788597772156192501",
+          "buy_hold": "-0.01076778035064505458154151505127356930202"
+        }
+      },
+      "events": [
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "69.86546126457830140548221852922369",
+          "ema20": "59.27480314584949041842808394796208",
+          "histogram": "-0.214057577115600159128201897759194",
+          "at": "2026-12-19T15:00:00Z",
+          "expiry": "2026-12-19T16:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "67.66355076026167324199805377548610",
+          "ema20": "59.37529808434001514048255214339426",
+          "histogram": "-0.223382916965865349298129827882635",
+          "at": "2026-12-19T16:00:00Z",
+          "expiry": "2026-12-19T17:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "65.44238517633102695644236826619244",
+          "ema20": "59.45384112392668036519849955830909",
+          "histogram": "-0.238984041663449549193314147892804",
+          "at": "2026-12-19T17:00:00Z",
+          "expiry": "2026-12-19T18:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "55.74121948682457277869139547279656",
+          "ema20": "59.46395149307652033041769007656537",
+          "histogram": "-0.289703185559449342313941097443075",
+          "at": "2026-12-19T18:00:00Z",
+          "expiry": "2026-12-19T19:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "57.84429960058953125707890916548480",
+          "ema20": "59.49214658897399458466362435498772",
+          "histogram": "-0.305507712439829405640626992147612",
+          "at": "2026-12-19T19:00:00Z",
+          "expiry": "2026-12-19T20:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "58.99829909758475442625945585252039",
+          "ema20": "59.52813262811932843374327917832222",
+          "histogram": "-0.303647210237624861433436664281362",
+          "at": "2026-12-19T20:00:00Z",
+          "expiry": "2026-12-19T21:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "58.68374948217508307371725770553663",
+          "ema20": "59.55878666353653524957725258991058",
+          "histogram": "-0.298416363517362910009188740220642",
+          "at": "2026-12-19T21:00:00Z",
+          "expiry": "2026-12-19T22:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "64.49384020626298574408677001850270",
+          "ema20": "59.64080698129496046390322853372862",
+          "histogram": "-0.253014686867945118101881384956954",
+          "at": "2026-12-19T22:00:00Z",
+          "expiry": "2026-12-19T23:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "60.93226714443961544658802038665545",
+          "ema20": "59.69406345926686899115054010194494",
+          "histogram": "-0.2346540259348824440587901988221392",
+          "at": "2026-12-19T23:00:00Z",
+          "expiry": "2026-12-20T00:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "61.86017912410458611613833135656368",
+          "ema20": "59.75081932028907194437429818747399",
+          "histogram": "-0.2138863461927558759338568556336874",
+          "at": "2026-12-20T00:00:00Z",
+          "expiry": "2026-12-20T01:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "60.31735803606737995126070377170269",
+          "ema20": "59.79359843264249366395769836009551",
+          "histogram": "-0.2036983590213041438623320978536699",
+          "at": "2026-12-20T01:00:00Z",
+          "expiry": "2026-12-20T02:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "57.73294719353230825997136348669897",
+          "ema20": "59.81801762953368474358077470675308",
+          "histogram": "-0.2040403793777331311263517237053439",
+          "at": "2026-12-20T02:00:00Z",
+          "expiry": "2026-12-20T03:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "50.03681789947111866090778761633967",
+          "ema20": "59.79249214100666714895403425849088",
+          "histogram": "-0.2328356082187013730435357994269311",
+          "at": "2026-12-20T03:00:00Z",
+          "expiry": "2026-12-20T04:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "48.64025922471315103484782468366360",
+          "ema20": "59.75987384186317503952984051958699",
+          "histogram": "-0.2518975184538287581914468362270409",
+          "at": "2026-12-20T04:00:00Z",
+          "expiry": "2026-12-20T05:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "46.54185507766587957783958127279505",
+          "ema20": "59.71607633311430122624128427962632",
+          "histogram": "-0.2664762741123909143293442288424407",
+          "at": "2026-12-20T05:00:00Z",
+          "expiry": "2026-12-20T06:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "47.03401358756187476733406703907270",
+          "ema20": "59.67930715853198682374211434823334",
+          "histogram": "-0.2653863000551359571150940740851126",
+          "at": "2026-12-20T06:00:00Z",
+          "expiry": "2026-12-20T07:00:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "50.31787416227968955113529505046459",
+          "ema20": "59.66508742914798807862381774363969",
+          "histogram": "-0.2430787360979653802700110622516101",
+          "at": "2026-12-20T07:00:00Z",
+          "expiry": "2026-12-20T08:00:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "52.98607062783078089014848511725700",
+          "ema20": "59.66841243589579873780250176805496",
+          "histogram": "-0.2100023015138777948521368538687601",
+          "at": "2026-12-20T08:00:00Z",
+          "expiry": "2026-12-20T09:00:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "53.61727449657921192641147174675086",
+          "ema20": "59.67523029914381790563083493300211",
+          "histogram": "-0.1797277273776943902029039922388801",
+          "at": "2026-12-20T09:00:00Z",
+          "expiry": "2026-12-20T10:00:00Z",
+          "forward_observed": true,
+          "confirmation": "CANDIDATE"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "52.11038278571892183844014732445086",
+          "ema20": "59.67377979446345429557075541557334",
+          "histogram": "-0.1600448321040253414012057680615761",
+          "at": "2026-12-20T10:00:00Z",
+          "expiry": "2026-12-20T11:00:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "51.52557105592412026175190958452938",
+          "ema20": "59.66961029022883960075449299504255",
+          "histogram": "-0.1444767481041609892128633927446049",
+          "at": "2026-12-20T11:00:00Z",
+          "expiry": "2026-12-20T12:00:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "56.12156758314988047458772657023080",
+          "ema20": "59.69059978639752154353977937646707",
+          "histogram": "-0.1134674385411946670639326862051559",
+          "at": "2026-12-20T12:00:00Z",
+          "expiry": "2026-12-20T13:00:00Z",
+          "forward_observed": true,
+          "confirmation": "CANDIDATE"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "58.56253914755057447239180766302560",
+          "ema20": "59.72387599721680520605980038823211",
+          "histogram": "-0.0811667549646761830989328799005167",
+          "at": "2026-12-20T13:00:00Z",
+          "expiry": "2026-12-20T14:00:00Z",
+          "forward_observed": true,
+          "confirmation": "CANDIDATE"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "72.58027998261731683690235304133416",
+          "ema20": "59.87588780700568090072077177982905",
+          "histogram": "0.0225490371849057665101078147695306",
+          "trigger": "61.32",
+          "stop": "60.8148698120867669797136440293242424",
+          "target": "62.3302603758264660405727119413515152",
+          "at": "2026-12-20T14:00:00Z",
+          "expiry": "2026-12-20T15:00:00Z",
+          "forward_observed": true,
+          "confirmation": "CANDIDATE",
+          "outcome": "STOPPED",
+          "entry": "61.34",
+          "exit": "60.8148698120867669797136440293242424",
+          "net": "-0.01154813323494234057313215579914809200522"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "52.65012579013202264795347186444817",
+          "ema20": "59.88675563490990176731879351508343",
+          "histogram": "-0.0010260137402310019558527429631435",
+          "at": "2026-12-20T15:00:00Z",
+          "expiry": "2026-12-20T16:00:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "52.96387156370848479025878327825191",
+          "ema20": "59.89944557444229207519319413269453",
+          "histogram": "-0.0163542946608760799236991100176028",
+          "at": "2026-12-20T16:00:00Z",
+          "expiry": "2026-12-20T17:00:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "53.29713469009024745325845192586565",
+          "ema20": "59.91378409116207378231765183434267",
+          "histogram": "-0.0256728513488808667002849232514822",
+          "at": "2026-12-20T17:00:00Z",
+          "expiry": "2026-12-20T18:00:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "54.45552476473640621189213301560616",
+          "ema20": "59.93628084438473342209692308821480",
+          "histogram": "-0.0262103850872581411346293440562098",
+          "at": "2026-12-20T18:00:00Z",
+          "expiry": "2026-12-20T19:00:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "57.93844110877679845095352757794445",
+          "ema20": "59.98615885920523500094483517505149",
+          "histogram": "-0.0077545171795556404185670778168798",
+          "at": "2026-12-20T19:00:00Z",
+          "expiry": "2026-12-20T20:00:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "55.43485701641767438956737134146692",
+          "ema20": "60.01509611070949833418818420599897",
+          "histogram": "-0.0089762446952734558499441873235758",
+          "at": "2026-12-20T20:00:00Z",
+          "expiry": "2026-12-20T21:00:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        }
+      ]
+    },
+    "30m": {
+      "received_at": "2026-12-20T21:00:37.555240Z",
+      "start": "2026-12-19T13:00:00Z",
+      "slots": 64,
+      "available": 64,
+      "states": {
+        "ABSTAIN": 22,
+        "CANDIDATE": 8
+      },
+      "sensitive": {
+        "rsi45": 11,
+        "rsi55": 6
+      },
+      "paired": null,
+      "confirmed": null,
+      "costs": {
+        "0": {
+          "resolved_trades": 7,
+          "wins": 0,
+          "losses": 7,
+          "outcomes": {
+            "EXPIRED": 6,
+            "INDETERMINATE": 1,
+            "STOPPED": 1
+          },
+          "win_rate": "0",
+          "mean_gain": null,
+          "mean_loss": "-0.003241919326559333957727455106687143971696",
+          "expectancy": "-0.003241919326559333957727455106687143971696",
+          "profit_factor": "0E+41",
+          "wilson95": [
+            "0",
+            "0.3543388429752066115702479338842975206612"
+          ],
+          "activation": null,
+          "exposure": null,
+          "net_return": null,
+          "max_drawdown": null,
+          "buy_hold": "0.009952982810920121334681496461071789686552"
+        },
+        "5": {
+          "resolved_trades": 7,
+          "wins": 0,
+          "losses": 7,
+          "outcomes": {
+            "EXPIRED": 6,
+            "INDETERMINATE": 1,
+            "STOPPED": 1
+          },
+          "win_rate": "0",
+          "mean_gain": null,
+          "mean_loss": "-0.00424129774531480976655742134537248574148",
+          "expectancy": "-0.00424129774531480976655742134537248574148",
+          "profit_factor": "0E+41",
+          "wilson95": [
+            "0",
+            "0.3543388429752066115702479338842975206612"
+          ],
+          "activation": null,
+          "exposure": null,
+          "net_return": null,
+          "max_drawdown": null,
+          "buy_hold": "0.008947000337040781934614088304684866868891"
+        },
+        "10": {
+          "resolved_trades": 7,
+          "wins": 0,
+          "losses": 7,
+          "outcomes": {
+            "EXPIRED": 6,
+            "INDETERMINATE": 1,
+            "STOPPED": 1
+          },
+          "win_rate": "0",
+          "mean_gain": null,
+          "mean_loss": "-0.005240676164070285575387387584057827511264",
+          "expectancy": "-0.005240676164070285575387387584057827511264",
+          "profit_factor": "0E+41",
+          "wilson95": [
+            "0",
+            "0.3543388429752066115702479338842975206612"
+          ],
+          "activation": null,
+          "exposure": null,
+          "net_return": null,
+          "max_drawdown": null,
+          "buy_hold": "0.007941017863161442534546680148297944051230"
+        }
+      },
+      "events": [
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "38.78060728907706276275879684118392",
+          "ema20": "59.68920826420747417671709063371504",
+          "histogram": "-0.0985951981383542062855617406600589",
+          "at": "2026-12-20T06:00:00Z",
+          "expiry": "2026-12-20T06:30:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "44.86299738593821505868912269226070",
+          "ema20": "59.67595033428295282655355819240885",
+          "histogram": "-0.0661416637035960026716738455884471",
+          "at": "2026-12-20T06:30:00Z",
+          "expiry": "2026-12-20T07:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "44.43082045171176219540798534802278",
+          "ema20": "59.66205030244648112878655265027467",
+          "histogram": "-0.0424567312102077522819886787603497",
+          "at": "2026-12-20T07:00:00Z",
+          "expiry": "2026-12-20T07:30:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "45.00139143770846001437608673404250",
+          "ema20": "59.65137884507062578318783335024851",
+          "histogram": "-0.0228599178051715455238397408217198",
+          "at": "2026-12-20T07:30:00Z",
+          "expiry": "2026-12-20T08:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": true,
+          "rsi55": false,
+          "rsi14": "49.21323467560371637819689879539761",
+          "ema20": "59.65600943125437570859851588832008",
+          "histogram": "0.0014956430874829559155945560311682",
+          "at": "2026-12-20T08:00:00Z",
+          "expiry": "2026-12-20T08:30:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": true,
+          "rsi55": false,
+          "rsi14": "49.76562356173799628173829918567597",
+          "ema20": "59.66210377113491135539865723228960",
+          "histogram": "0.0192574307960382996304268934943666",
+          "at": "2026-12-20T08:30:00Z",
+          "expiry": "2026-12-20T09:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": false,
+          "rsi14": "50.34722118273551639673171153583212",
+          "ema20": "59.66952245959825313107497559111916",
+          "histogram": "0.0319113753736077069820977278525813",
+          "trigger": "59.74",
+          "stop": "59.4652791240918980658944331313283424",
+          "target": "60.2894417518162038682111337373433152",
+          "at": "2026-12-20T09:00:00Z",
+          "expiry": "2026-12-20T09:30:00Z",
+          "forward_observed": true,
+          "outcome": "EXPIRED",
+          "entry": "59.75",
+          "exit": "59.73",
+          "net": "-0.003334225941422594142259414225941422594142"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "50.03529433791648630440105903625771",
+          "ema20": "59.67528222535080045192497791577448",
+          "histogram": "0.0387132197536185124512843678587370",
+          "at": "2026-12-20T09:30:00Z",
+          "expiry": "2026-12-20T10:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "47.80268733662071784539862844045128",
+          "ema20": "59.67382677531739088507498001903405",
+          "histogram": "0.0375732220941478761975633599223016",
+          "at": "2026-12-20T10:00:00Z",
+          "expiry": "2026-12-20T10:30:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": true,
+          "rsi55": false,
+          "rsi14": "49.86755673556344293873483439934016",
+          "ema20": "59.67822422528716318173450573150700",
+          "histogram": "0.0397258515873069385964655238112813",
+          "at": "2026-12-20T10:30:00Z",
+          "expiry": "2026-12-20T11:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "46.87228316152321263374907976957886",
+          "ema20": "59.67363144192648097395026709041110",
+          "histogram": "0.03416619877173255770351619358910504",
+          "at": "2026-12-20T11:00:00Z",
+          "expiry": "2026-12-20T11:30:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": false,
+          "rsi14": "52.65680023007731503635398064398121",
+          "ema20": "59.68566654269538754785976546275290",
+          "histogram": "0.04057880391874457293039628221810803",
+          "trigger": "59.8",
+          "stop": "59.5137714788136139491360403415063185",
+          "target": "60.3724570423727721017279193169873630",
+          "at": "2026-12-20T11:30:00Z",
+          "expiry": "2026-12-20T12:00:00Z",
+          "forward_observed": true,
+          "outcome": "EXPIRED",
+          "entry": "59.8",
+          "exit": "59.89",
+          "net": "-0.001497240802675585284280936454849498327759"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "55.42390885815452167448092047376880",
+          "ema20": "59.70512687196249349568264494249072",
+          "histogram": "0.04896132864959986567250019275796642",
+          "trigger": "59.89",
+          "stop": "59.612073516041212952769180317113010",
+          "target": "60.445852967917574094461639365773980",
+          "at": "2026-12-20T12:00:00Z",
+          "expiry": "2026-12-20T12:30:00Z",
+          "forward_observed": true,
+          "outcome": "EXPIRED",
+          "entry": "59.9",
+          "exit": "60.01",
+          "net": "-0.001166360601001669449081803005008347245409"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "58.87530428254859076346655306898622",
+          "ema20": "59.73416240796606554371286923368208",
+          "histogram": "0.05994207215674605235863979763471714",
+          "trigger": "60.01",
+          "stop": "59.7312111220382691704285245801763664",
+          "target": "60.5675777559234616591429508396472672",
+          "at": "2026-12-20T12:30:00Z",
+          "expiry": "2026-12-20T13:00:00Z",
+          "forward_observed": true,
+          "outcome": "EXPIRED",
+          "entry": "60.01",
+          "exit": "60.04",
+          "net": "-0.002500833194467588735210798200299950008332"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "59.71507360007544242492610535573053",
+          "ema20": "59.76328979768358311097831025904569",
+          "histogram": "0.06609549028647659799285909534986171",
+          "trigger": "60.04",
+          "stop": "59.7682674704641070868264871101637688",
+          "target": "60.5834650590717858263470257796724624",
+          "at": "2026-12-20T13:00:00Z",
+          "expiry": "2026-12-20T13:30:00Z",
+          "forward_observed": true,
+          "outcome": "INDETERMINATE"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "78.73354634616005568360097057846442",
+          "ema20": "59.90583362647562281469466166294610",
+          "histogram": "0.1446930369949887266769747180513534",
+          "trigger": "61.26",
+          "stop": "60.9091055082880994377674523165806424",
+          "target": "61.9617889834238011244650953668387152",
+          "at": "2026-12-20T13:30:00Z",
+          "expiry": "2026-12-20T14:00:00Z",
+          "forward_observed": true,
+          "outcome": "EXPIRED",
+          "entry": "61.27",
+          "exit": "61.32",
+          "net": "-0.002185164028072466133507426146564387138893"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "79.25232092768967054715809090318084",
+          "ema20": "60.04051613823984921329517007599885",
+          "histogram": "0.1902186720177439725173521192851707",
+          "trigger": "61.32",
+          "stop": "60.9570265434103780493554914368248822",
+          "target": "62.0459469131792439012890171263502356",
+          "at": "2026-12-20T14:00:00Z",
+          "expiry": "2026-12-20T14:30:00Z",
+          "forward_observed": true,
+          "outcome": "STOPPED",
+          "entry": "61.34",
+          "exit": "60.9570265434103780493554914368248822",
+          "net": "-0.009234088627400350794237720905287823985980"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "56.85011057186423715879765075753361",
+          "ema20": "60.07665745840748262155277292590372",
+          "histogram": "0.1509304403940621644343698777810486",
+          "at": "2026-12-20T14:30:00Z",
+          "expiry": "2026-12-20T15:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "49.63159724205570006960988015763623",
+          "ema20": "60.06840436713057951473822312343670",
+          "histogram": "0.0901923752870309081292801033399028",
+          "at": "2026-12-20T15:00:00Z",
+          "expiry": "2026-12-20T15:30:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "49.47426705975002479101513414068056",
+          "ema20": "60.05998490359433384666791615929987",
+          "histogram": "0.0457918119788682323958329799554502",
+          "at": "2026-12-20T15:30:00Z",
+          "expiry": "2026-12-20T16:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "50.15491233299426677356526700003023",
+          "ema20": "60.05617681753773062317573366793798",
+          "histogram": "0.0170453435739482528827281469378962",
+          "at": "2026-12-20T16:00:00Z",
+          "expiry": "2026-12-20T16:30:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "48.56951126817280840285517533494628",
+          "ema20": "60.04415997777223246858756855670579",
+          "histogram": "-0.0087176501229809511625412151660030",
+          "at": "2026-12-20T16:30:00Z",
+          "expiry": "2026-12-20T17:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "50.80252750765688054151819550828906",
+          "ema20": "60.04471617036535318586494297987667",
+          "histogram": "-0.0178385422817909166941729908429944",
+          "at": "2026-12-20T17:00:00Z",
+          "expiry": "2026-12-20T17:30:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "57.00162460079628044516301935860859",
+          "ema20": "60.08045748747341478721113888655508",
+          "histogram": "-0.0000552817684249033878058147278115",
+          "at": "2026-12-20T17:30:00Z",
+          "expiry": "2026-12-20T18:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "51.86576483347348954960338365727309",
+          "ema20": "60.08708058390451814081007804021650",
+          "histogram": "-0.0071844263267183754881826328988332",
+          "at": "2026-12-20T18:00:00Z",
+          "expiry": "2026-12-20T18:30:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "49.89342019638794590307078069504802",
+          "ema20": "60.08259671877075450835197536971969",
+          "histogram": "-0.0193272612406560418975229815037626",
+          "at": "2026-12-20T18:30:00Z",
+          "expiry": "2026-12-20T19:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "56.66893999812562849388094234090565",
+          "ema20": "60.11853988841163503136607295355591",
+          "histogram": "-0.0001086201056841494821399565928101",
+          "at": "2026-12-20T19:00:00Z",
+          "expiry": "2026-12-20T19:30:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "54.95409135880469503604743899905267",
+          "ema20": "60.14248847046766979028358981512201",
+          "histogram": "0.0052125527385788182625359642737199",
+          "at": "2026-12-20T19:30:00Z",
+          "expiry": "2026-12-20T20:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "53.40701700599767783389017748837661",
+          "ema20": "60.15653718756598695311372411844372",
+          "histogram": "0.0021704131997042786320904361227599",
+          "at": "2026-12-20T20:00:00Z",
+          "expiry": "2026-12-20T20:30:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "55.75450276999615574910404693303840",
+          "ema20": "60.18258126494065486234098848811575",
+          "histogram": "0.0080807246940641449383053255935599",
+          "trigger": "60.43",
+          "stop": "60.0278576743703398775190350068527308",
+          "target": "61.2342846512593202449619299862945384",
+          "at": "2026-12-20T20:30:00Z",
+          "expiry": "2026-12-20T21:00:00Z",
+          "forward_observed": true,
+          "outcome": "EXPIRED",
+          "entry": "60.46",
+          "exit": "60.05",
+          "net": "-0.009771171022163413827323850479655970889845"
+        }
+      ]
+    },
+    "5m": {
+      "received_at": "2026-12-20T21:12:28.254234Z",
+      "start": "2026-12-20T15:50:00Z",
+      "slots": 64,
+      "available": 64,
+      "states": {
+        "ABSTAIN": 23,
+        "CANDIDATE": 7
+      },
+      "sensitive": {
+        "rsi45": 7,
+        "rsi55": 7
+      },
+      "paired": 2,
+      "confirmed": 0,
+      "costs": {
+        "0": {
+          "resolved_trades": 5,
+          "wins": 0,
+          "losses": 5,
+          "outcomes": {
+            "EXPIRED": 5,
+            "UNTRIGGERED": 2
+          },
+          "win_rate": "0",
+          "mean_gain": null,
+          "mean_loss": "-0.00232994822676929122503372281596701161739",
+          "expectancy": "-0.00232994822676929122503372281596701161739",
+          "profit_factor": "0E+41",
+          "wilson95": [
+            "0",
+            "0.4344914947520810712993123416576185305827"
+          ],
+          "activation": "0.7142857142857142857142857142857142857143",
+          "exposure": "0.1666666666666666666666666666666666666667",
+          "net_return": "-0.0115964733184110434341183414395206487808",
+          "max_drawdown": "0.0115964733184110434341183414395206487808",
+          "buy_hold": "0.0006644440740123353892315385897649608268045"
+        },
+        "5": {
+          "resolved_trades": 5,
+          "wins": 0,
+          "losses": 5,
+          "outcomes": {
+            "EXPIRED": 5,
+            "UNTRIGGERED": 2
+          },
+          "win_rate": "0",
+          "mean_gain": null,
+          "mean_loss": "-0.00332978308751665394213831054228534644641",
+          "expectancy": "-0.00332978308751665394213831054228534644641",
+          "profit_factor": "0E+41",
+          "wilson95": [
+            "0",
+            "0.4344914947520810712993123416576185305827"
+          ],
+          "activation": "0.7142857142857142857142857142857142857143",
+          "exposure": "0.1666666666666666666666666666666666666667",
+          "net_return": "-0.0165392983209700828786342587085200821701",
+          "max_drawdown": "0.0165392983209700828786342587085200821701",
+          "buy_hold": "-0.0003368894815802633772295382563760626771129"
+        },
+        "10": {
+          "resolved_trades": 5,
+          "wins": 0,
+          "losses": 5,
+          "outcomes": {
+            "EXPIRED": 5,
+            "UNTRIGGERED": 2
+          },
+          "win_rate": "0",
+          "mean_gain": null,
+          "mean_loss": "-0.00432961794826401665924289826860368127543",
+          "expectancy": "-0.00432961794826401665924289826860368127543",
+          "profit_factor": "0E+41",
+          "wilson95": [
+            "0",
+            "0.4344914947520810712993123416576185305827"
+          ],
+          "activation": "0.7142857142857142857142857142857142857143",
+          "exposure": "0.1666666666666666666666666666666666666667",
+          "net_return": "-0.0214623289864802008351216833832642356622",
+          "max_drawdown": "0.0214623289864802008351216833832642356622",
+          "buy_hold": "-0.001338223037172862143690615102517086181030"
+        }
+      },
+      "events": [
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "44.32517224124495179159865647423190",
+          "ema20": "60.07588902848323543105450990512866",
+          "histogram": "-0.05356365657646709644446114320162",
+          "at": "2026-12-20T18:40:00Z",
+          "expiry": "2026-12-20T18:45:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "47.35043263706500121001223750207459",
+          "ema20": "60.07342340672292729476360419987831",
+          "histogram": "-0.044123493017305175435326143065608",
+          "at": "2026-12-20T18:45:00Z",
+          "expiry": "2026-12-20T18:50:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "56.65152253464255039642700513314850",
+          "ema20": "60.09214498703502945716707046655657",
+          "histogram": "-0.0222711182938538539530616143999264",
+          "at": "2026-12-20T18:50:00Z",
+          "expiry": "2026-12-20T18:55:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "61.92034990533026765261298865484090",
+          "ema20": "60.12432165493645522315115899355118",
+          "histogram": "0.00243715288505970932970798047829088",
+          "trigger": "60.43",
+          "stop": "60.2648687515746642699851071634776003",
+          "target": "60.7602624968506714600297856730447994",
+          "at": "2026-12-20T18:55:00Z",
+          "expiry": "2026-12-20T19:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT",
+          "outcome": "EXPIRED",
+          "entry": "60.43",
+          "exit": "60.46",
+          "net": "-0.002504302498758894588780407082574880026477"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "62.83254739531894990419895716366849",
+          "ema20": "60.15629102113298329713676289892726",
+          "histogram": "0.01933834516996083917727640053205670",
+          "trigger": "60.46",
+          "stop": "60.3016638407479025364147423660863431",
+          "target": "60.7766723185041949271705152678273138",
+          "at": "2026-12-20T19:00:00Z",
+          "expiry": "2026-12-20T19:05:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT",
+          "outcome": "EXPIRED",
+          "entry": "60.46",
+          "exit": "60.43",
+          "net": "-0.003495451538207079060535891498511412504135"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "61.25237830147038861070074640498135",
+          "ema20": "60.18235854292984203074278547998181",
+          "histogram": "0.02658708739542924875053901286274936",
+          "at": "2026-12-20T19:05:00Z",
+          "expiry": "2026-12-20T19:10:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "58.60691821301790927722072196630213",
+          "ema20": "60.20118153884128564686252019617402",
+          "histogram": "0.02606891925069777058734652269701549",
+          "at": "2026-12-20T19:10:00Z",
+          "expiry": "2026-12-20T19:15:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "57.01577516852148311827750919635946",
+          "ema20": "60.21535472561830606144704208225268",
+          "histogram": "0.02192670232254328866265187313434039",
+          "at": "2026-12-20T19:15:00Z",
+          "expiry": "2026-12-20T19:20:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "62.49813892796778247350587078961627",
+          "ema20": "60.24246379936894357940446664584766",
+          "histogram": "0.02716734777976472414238396142385631",
+          "trigger": "60.5",
+          "stop": "60.3467224842669940738895631173935871",
+          "target": "60.8065550314660118522208737652128258",
+          "at": "2026-12-20T19:20:00Z",
+          "expiry": "2026-12-20T19:25:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT",
+          "outcome": "UNTRIGGERED"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "53.65450301389789658608490212256729",
+          "ema20": "60.24984819942904419088975553671931",
+          "histogram": "0.01689251736845628964158301476698905",
+          "at": "2026-12-20T19:25:00Z",
+          "expiry": "2026-12-20T19:30:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "55.53662753226767430044532750458140",
+          "ema20": "60.26129122805484950604311215226985",
+          "histogram": "0.01207107206995907670028122286359124",
+          "trigger": "60.37",
+          "stop": "60.2135005093934795841190620757118174",
+          "target": "60.6829989812130408317618758485763652",
+          "at": "2026-12-20T19:30:00Z",
+          "expiry": "2026-12-20T19:35:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT",
+          "outcome": "EXPIRED",
+          "entry": "60.37",
+          "exit": "60.37",
+          "net": "-0.0030"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "55.53662753226767430044532750458140",
+          "ema20": "60.27164444443057812451519670919653",
+          "histogram": "0.00770205543429619481268182993025699",
+          "at": "2026-12-20T19:35:00Z",
+          "expiry": "2026-12-20T19:40:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "54.01033323164849017320959641400490",
+          "ema20": "60.27815449734195163646613035593972",
+          "histogram": "0.00191355893416696791851893596969359",
+          "at": "2026-12-20T19:40:00Z",
+          "expiry": "2026-12-20T19:45:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "56.58048308144839008613568171594244",
+          "ema20": "60.28975883092843243299316556013594",
+          "histogram": "0.00127803086216437435505066273309087",
+          "trigger": "60.4",
+          "stop": "60.2569754442920825970515959840885068",
+          "target": "60.6860491114158348058968080318229864",
+          "at": "2026-12-20T19:45:00Z",
+          "expiry": "2026-12-20T19:50:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT",
+          "outcome": "EXPIRED",
+          "entry": "60.41",
+          "exit": "60.39",
+          "net": "-0.003330574408210561165369971858963747723887"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "56.01857705705384565257403844751076",
+          "ema20": "60.29930560893524839175572122107537",
+          "histogram": "-0.00056455035507190708637603712278330",
+          "at": "2026-12-20T19:50:00Z",
+          "expiry": "2026-12-20T19:55:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "58.25110405701573707391796022861994",
+          "ema20": "60.31270507475093902111231920002057",
+          "histogram": "0.00076324860640917264325281359345336",
+          "trigger": "60.44",
+          "stop": "60.3001471943130712188863251087293757",
+          "target": "60.7197056113738575622273497825412486",
+          "at": "2026-12-20T19:55:00Z",
+          "expiry": "2026-12-20T20:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT",
+          "outcome": "UNTRIGGERED"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "50.04407374764304551241208688075756",
+          "ema20": "60.31054268667942101910162213335194",
+          "histogram": "-0.00875669733370108593910566326350931",
+          "at": "2026-12-20T20:00:00Z",
+          "expiry": "2026-12-20T20:05:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "50.54432870575918073528351037709019",
+          "ema20": "60.30953862128138092204432478731842",
+          "histogram": "-0.01434596382989426418519784827238345",
+          "at": "2026-12-20T20:05:00Z",
+          "expiry": "2026-12-20T20:10:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "57.03165485826297856290642929716173",
+          "ema20": "60.32196351449267797708772242662143",
+          "histogram": "-0.00884956436524519865620502277026676",
+          "at": "2026-12-20T20:10:00Z",
+          "expiry": "2026-12-20T20:15:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "59.09536548353182539712552378194094",
+          "ema20": "60.33796698930289912212698695741939",
+          "histogram": "-0.00241643438000369157818029316161341",
+          "at": "2026-12-20T20:15:00Z",
+          "expiry": "2026-12-20T20:20:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "CANDIDATE",
+          "rsi45": true,
+          "rsi55": true,
+          "rsi14": "62.22177847887659667570043257137203",
+          "ema20": "60.36006537127405158668632153290326",
+          "histogram": "0.00618662230126601026854502936205327",
+          "trigger": "60.57",
+          "stop": "60.4306844287686736777718367134889036",
+          "target": "60.8486311424626526444563265730221928",
+          "at": "2026-12-20T20:20:00Z",
+          "expiry": "2026-12-20T20:25:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT",
+          "outcome": "EXPIRED",
+          "entry": "60.58",
+          "exit": "60.5",
+          "net": "-0.004318586992406734896005282271376691977550"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "58.04150017581097159425446000828088",
+          "ema20": "60.37339247877176095938286233929343",
+          "histogram": "0.00611201041373180193555396579847462",
+          "at": "2026-12-20T20:25:00Z",
+          "expiry": "2026-12-20T20:30:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "54.12544384979369879537670729197747",
+          "ema20": "60.37878367126968848706068497364644",
+          "histogram": "0.00058838475201749033259420553329970",
+          "at": "2026-12-20T20:30:00Z",
+          "expiry": "2026-12-20T20:35:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "46.83347817115156095313924217946364",
+          "ema20": "60.36937570257733720257871497615630",
+          "histogram": "-0.01316777374714893915687475430424024",
+          "at": "2026-12-20T20:35:00Z",
+          "expiry": "2026-12-20T20:40:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "51.52244614956428797320627490368955",
+          "ema20": "60.37038754042711461185693259747475",
+          "histogram": "-0.01537837580431276033039013933114419",
+          "at": "2026-12-20T20:40:00Z",
+          "expiry": "2026-12-20T20:45:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "50.09506518263106685764551786652869",
+          "ema20": "60.36844586991024655358484377866763",
+          "histogram": "-0.01849780921265652923220529172470735",
+          "at": "2026-12-20T20:45:00Z",
+          "expiry": "2026-12-20T20:50:00Z",
+          "forward_observed": true,
+          "confirmation": "ABSTAIN"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "48.17851473735923124311839649303542",
+          "ema20": "60.36287959658546116752914437117547",
+          "histogram": "-0.02261937104030496459854120133550188",
+          "at": "2026-12-20T20:50:00Z",
+          "expiry": "2026-12-20T20:55:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "42.10656888291459092933515400308297",
+          "ema20": "60.34451011119636962776446395487304",
+          "histogram": "-0.03348320072489371745711401376647350",
+          "at": "2026-12-20T20:55:00Z",
+          "expiry": "2026-12-20T21:00:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "37.71856015718275319474742678464330",
+          "ema20": "60.31646152917766775845356262583751",
+          "histogram": "-0.04665078511532441282773436939030680",
+          "at": "2026-12-20T21:00:00Z",
+          "expiry": "2026-12-20T21:05:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "39.41830503373058485187433641550348",
+          "ema20": "60.29394138354169940050560428051965",
+          "histogram": "-0.05089307564367260970139990297266144",
+          "at": "2026-12-20T21:05:00Z",
+          "expiry": "2026-12-20T21:10:00Z",
+          "forward_observed": true,
+          "confirmation": "INSUFFICIENT"
+        }
+      ]
+    },
+    "1m": {
+      "received_at": "2026-12-20T21:12:28.263015Z",
+      "start": "2026-12-20T20:06:00Z",
+      "slots": 64,
+      "available": 63,
+      "states": {
+        "ABSTAIN": 9,
+        "INSUFFICIENT": 21
+      },
+      "sensitive": {
+        "rsi45": 0,
+        "rsi55": 0
+      },
+      "paired": null,
+      "confirmed": null,
+      "costs": {
+        "0": {
+          "resolved_trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "outcomes": {},
+          "win_rate": null,
+          "mean_gain": null,
+          "mean_loss": null,
+          "expectancy": null,
+          "profit_factor": null,
+          "wilson95": null,
+          "activation": null,
+          "exposure": null,
+          "net_return": null,
+          "max_drawdown": null,
+          "buy_hold": null
+        },
+        "5": {
+          "resolved_trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "outcomes": {},
+          "win_rate": null,
+          "mean_gain": null,
+          "mean_loss": null,
+          "expectancy": null,
+          "profit_factor": null,
+          "wilson95": null,
+          "activation": null,
+          "exposure": null,
+          "net_return": null,
+          "max_drawdown": null,
+          "buy_hold": null
+        },
+        "10": {
+          "resolved_trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "outcomes": {},
+          "win_rate": null,
+          "mean_gain": null,
+          "mean_loss": null,
+          "expectancy": null,
+          "profit_factor": null,
+          "wilson95": null,
+          "activation": null,
+          "exposure": null,
+          "net_return": null,
+          "max_drawdown": null,
+          "buy_hold": null
+        }
+      },
+      "events": [
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "47.65258211715750702750790063431052",
+          "ema20": "60.41389136993249538105791979664247",
+          "histogram": "0.01200212693621661931783553259480667",
+          "at": "2026-12-20T20:40:00Z",
+          "expiry": "2026-12-20T20:41:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "45.70308862793025076912756651137244",
+          "ema20": "60.40875885851035296381430838743843",
+          "histogram": "0.00924707599026044308082365452141334",
+          "at": "2026-12-20T20:41:00Z",
+          "expiry": "2026-12-20T20:42:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "49.06893326421962676642532349999624",
+          "ema20": "60.40697230055698601487961235053953",
+          "histogram": "0.00935933328639584447529323940578667",
+          "at": "2026-12-20T20:42:00Z",
+          "expiry": "2026-12-20T20:43:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "44.15598745351142938584550221516124",
+          "ema20": "60.40059398621822544203393498382148",
+          "histogram": "0.00613613420755158495149344223121334",
+          "at": "2026-12-20T20:43:00Z",
+          "expiry": "2026-12-20T20:44:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "44.15598745351142938584550221516127",
+          "ema20": "60.39482313038791825707832212821943",
+          "histogram": "0.00416819881300694851959523326536267",
+          "at": "2026-12-20T20:44:00Z",
+          "expiry": "2026-12-20T20:45:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "45.42346615369382711075384939687955",
+          "ema20": "60.39055426082716413735657716362710",
+          "histogram": "0.00371887727246553952857907633449014",
+          "at": "2026-12-20T20:45:00Z",
+          "expiry": "2026-12-20T20:46:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "45.42346615369382711075384939687955",
+          "ema20": "60.38669195027219612427499838613880",
+          "histogram": "0.00359829494106572464242299197955211",
+          "at": "2026-12-20T20:46:00Z",
+          "expiry": "2026-12-20T20:47:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "41.09636703631350242366910115696729",
+          "ema20": "60.37938795500817744577261758745891",
+          "histogram": "0.00112917330754640752623998319514569",
+          "at": "2026-12-20T20:47:00Z",
+          "expiry": "2026-12-20T20:48:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "43.97038134857341810218979436178227",
+          "ema20": "60.37468434024549387950855876960568",
+          "histogram": "0.00114395438896848020581438751784455",
+          "at": "2026-12-20T20:48:00Z",
+          "expiry": "2026-12-20T20:49:00Z",
+          "forward_observed": false
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T20:49:00Z",
+          "expiry": "2026-12-20T20:50:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T20:50:00Z",
+          "expiry": "2026-12-20T20:51:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T20:51:00Z",
+          "expiry": "2026-12-20T20:52:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T20:52:00Z",
+          "expiry": "2026-12-20T20:53:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T20:53:00Z",
+          "expiry": "2026-12-20T20:54:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T20:54:00Z",
+          "expiry": "2026-12-20T20:55:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T20:55:00Z",
+          "expiry": "2026-12-20T20:56:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T20:56:00Z",
+          "expiry": "2026-12-20T20:57:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T20:57:00Z",
+          "expiry": "2026-12-20T20:58:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T20:58:00Z",
+          "expiry": "2026-12-20T20:59:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T20:59:00Z",
+          "expiry": "2026-12-20T21:00:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T21:00:00Z",
+          "expiry": "2026-12-20T21:01:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T21:01:00Z",
+          "expiry": "2026-12-20T21:02:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T21:02:00Z",
+          "expiry": "2026-12-20T21:03:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T21:03:00Z",
+          "expiry": "2026-12-20T21:04:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T21:04:00Z",
+          "expiry": "2026-12-20T21:05:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T21:05:00Z",
+          "expiry": "2026-12-20T21:06:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T21:06:00Z",
+          "expiry": "2026-12-20T21:07:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T21:07:00Z",
+          "expiry": "2026-12-20T21:08:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T21:08:00Z",
+          "expiry": "2026-12-20T21:09:00Z",
+          "forward_observed": true
+        },
+        {
+          "state": "INSUFFICIENT",
+          "at": "2026-12-20T21:09:00Z",
+          "expiry": "2026-12-20T21:10:00Z",
+          "forward_observed": true
+        }
+      ]
+    }
+  }
+}
