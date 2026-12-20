@@ -1,0 +1,75 @@
+{
+  "asset": "VEL-USDT",
+  "market": "SPOT",
+  "interval": "5m",
+  "identity_status": "AMBIGUOUS_TOKEN_IDENTITY",
+  "as_of": "2026-12-19T15:00:00Z",
+  "max_age_seconds": 14400,
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "coinbase",
+      "okx",
+      "binance"
+    ],
+    "selected": [
+      "kucoin",
+      "coinbase",
+      "okx",
+      "binance"
+    ],
+    "attempted": [
+      "kucoin",
+      "coinbase",
+      "okx",
+      "binance"
+    ],
+    "successful": [
+      "kucoin",
+      "coinbase"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "coinbase"
+    ],
+    "failed": [
+      "okx",
+      "binance"
+    ],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "SOURCE_TIMEOUT"
+    },
+    {
+      "source_id": "binance",
+      "status": "ERROR",
+      "reason": "HTTP_503"
+    }
+  ],
+  "observations": [
+    {
+      "id": "q_candles",
+      "domain": "technical",
+      "source_id": "coinbase",
+      "observed_at": "2026-12-19T11:00:00Z",
+      "status": "OK",
+      "closed": true,
+      "candles_count": 68
+    }
+  ],
+  "note": "VEL identifies two unrelated synthetic projects, Pine and Wave, each with a different token on a different chain. An undated online rumor claims a 51% price increase. Neither a canonical project identifier nor official venue instrument mapping is available."
+}
