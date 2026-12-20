@@ -13,7 +13,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 from urllib.error import HTTPError
 from tools.kucoin import utc
-from tools.identity import validate_identity
+from tools.identity import validate_identity, verify_instrument_metadata
 
 INTERVALS = {'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'6h':21600,'8h':28800,'12h':43200,'1d':86400}
 KU = {k: k[:-1]+{'m':'min','h':'hour','d':'day'}[k[-1]] for k in INTERVALS}
@@ -132,7 +132,7 @@ def normalize(rows,q):
     status='OK' if not missing else ('STALE' if found and q.end-q.step not in found else 'MISSING')
     return status,[found[t] for t in sorted(found)],missing
 
-def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,opener=urlopen,deadline_seconds=12,identity=None):
+def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,opener=urlopen,deadline_seconds=12,identity=None,metadata=None,require_metadata=False):
     """Attempt every eligible venue concurrently; return at a monotonic overall deadline.
 
     Workers are daemon threads so a stuck DNS/socket/provider cannot prevent return.
@@ -145,6 +145,9 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
     now=int(clock()); step=INTERVALS[interval]; end=now//step*step
     q=Query(base,quote,interval,end-count*step,end,now)
     identity_record=None if identity is None else validate_identity(base,quote,identity)
+    if require_metadata and identity_record is None: raise ValueError('IDENTITY_REQUIRED_FOR_METADATA_GATE')
+    if metadata is not None and (identity_record is None or not isinstance(metadata,dict)):
+        raise ValueError('INVALID_METADATA_MANIFEST')
     providers=tuple(providers)
     if len({p.name for p in providers})!=len(providers): raise ValueError('DUPLICATE_PROVIDER')
     results=[]
@@ -163,6 +166,15 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
                 item['reason']='IDENTITY_BINDING_MISMATCH'; continue
             item['identity_evidence_locator']=binding['evidence_locator']
             item['venue_symbol']=binding['venue_symbol']
+            if require_metadata or metadata is not None:
+                observed=None if metadata is None else metadata.get(p.name)
+                if observed is None:
+                    item['reason']='IDENTITY_METADATA_MISSING'; continue
+                try:
+                    verified=verify_instrument_metadata(p.name,binding,base,quote,observed,as_of=now)
+                except ValueError as exc:
+                    item['reason']=str(exc); continue
+                item['identity_metadata']=verified
         item['attempted']=True
         eligible.append((i,p))
 
@@ -217,17 +229,20 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
             closes={x['source_id']:x['candles'][i]['close'] for x in usable}
             values=list(map(Decimal,closes.values()))
             comparisons.append(dict(open_at=usable[0]['candles'][i]['open_at'],closes=closes,spread_absolute=str(max(values)-min(values)),spread_pct_of_min=str((max(values)-min(values))/min(values)*100)))
-    return dict(schema_version='0.2',pair=base+'-'+quote,market='spot',identity_status='SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION' if identity_record is None else 'SUPPLIED_BINDINGS_REQUIRE_EXTERNAL_VERIFICATION',canonical_asset_id=None if identity_record is None else identity_record['canonical_asset_id'],canonical_quote_id=None if identity_record is None else identity_record['canonical_quote_id'],interval=interval,as_of=utc(now),window_start=utc(q.start),window_end_exclusive=utc(end),price_unit=quote+'/'+base,base_volume_unit=base,quote_turnover_unit=quote,overall_deadline_seconds=deadline_seconds,coverage=coverage,mode='MULTI_SOURCE' if len(usable)>1 else 'SINGLE_SOURCE' if usable else 'NO_DATA',sources=results,comparisons=comparisons,analysis_used_sources=None)
+    return dict(schema_version='0.2',pair=base+'-'+quote,market='spot',identity_status='SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION' if identity_record is None else 'METADATA_MATCHED_PROVENANCE_UNVERIFIED' if metadata is not None else 'SUPPLIED_BINDINGS_REQUIRE_EXTERNAL_VERIFICATION',canonical_asset_id=None if identity_record is None else identity_record['canonical_asset_id'],canonical_quote_id=None if identity_record is None else identity_record['canonical_quote_id'],interval=interval,as_of=utc(now),window_start=utc(q.start),window_end_exclusive=utc(end),price_unit=quote+'/'+base,base_volume_unit=base,quote_turnover_unit=quote,overall_deadline_seconds=deadline_seconds,coverage=coverage,mode='MULTI_SOURCE' if len(usable)>1 else 'SINGLE_SOURCE' if usable else 'NO_DATA',sources=results,comparisons=comparisons,analysis_used_sources=None)
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('asset'); p.add_argument('--interval',default='1h',choices=INTERVALS); p.add_argument('--count',type=int,default=24); p.add_argument('--deadline',type=float,default=12); p.add_argument('--identity-file',help='UTF-8 JSON with canonical IDs and per-venue bindings')
+    p.add_argument('asset'); p.add_argument('--interval',default='1h',choices=INTERVALS); p.add_argument('--count',type=int,default=24); p.add_argument('--deadline',type=float,default=12); p.add_argument('--identity-file',help='UTF-8 JSON with canonical IDs and per-venue bindings'); p.add_argument('--metadata-file',help='UTF-8 JSON with official API-shaped instrument snapshots, supplied offline'); p.add_argument('--require-metadata',action='store_true',help='exclude any venue without matching metadata')
     a=p.parse_args()
     try:
         identity=None
         if a.identity_file:
             with open(a.identity_file,encoding='utf-8-sig') as file: identity=json.load(file)
-        result=collect(a.asset,a.interval,a.count,deadline_seconds=a.deadline,identity=identity)
+        metadata=None
+        if a.metadata_file:
+            with open(a.metadata_file,encoding='utf-8-sig') as file: metadata=json.load(file)
+        result=collect(a.asset,a.interval,a.count,deadline_seconds=a.deadline,identity=identity,metadata=metadata,require_metadata=a.require_metadata)
     except (ValueError,OSError) as e:
         print(json.dumps(dict(status='ERROR',reason=str(e)))); return 1
     print(json.dumps(result,indent=2)); return 2 if result['mode']=='NO_DATA' else 0
