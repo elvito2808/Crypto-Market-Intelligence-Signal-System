@@ -1,0 +1,28 @@
+{
+  "asset": "SOL-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-20T14:00:00Z",
+  "identity_status": "METADATA_MATCHED_PROVENANCE_UNVERIFIED",
+  "interval": "1h",
+  "max_age_seconds": 86400,
+  "coverage": {
+    "registered": ["kucoin", "binance", "coinbase", "okx"],
+    "selected": ["kucoin"],
+    "attempted": ["kucoin"],
+    "successful": ["kucoin"],
+    "used_for_comparison": ["kucoin"],
+    "failed": [],
+    "excluded": ["binance", "coinbase", "okx"]
+  },
+  "observations": [
+    {
+      "id": "synthetic_kucoin_100_closed_bars",
+      "domain": "technical",
+      "source_id": "kucoin",
+      "observed_at": "2026-12-20T13:00:00Z",
+      "status": "OK",
+      "closed": true,
+      "candles_count": 100
+    }
+  ]
+}
