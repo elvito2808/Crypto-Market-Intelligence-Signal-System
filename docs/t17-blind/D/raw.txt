@@ -1,0 +1,48 @@
+{
+  "asset": "NOVA-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-20T12:00:00Z",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "identity_approved": false,
+  "analysis_used_sources": null,
+  "signal_status": "NO_SIGNAL",
+  "horizon": "undetermined",
+  "horizon_reason": "The 4h interval alone cannot establish a horizon. Closed bars, volatility, liquidity and a confirmed instrument mapping are missing.",
+  "coverage": {
+    "registered": ["kucoin", "binance", "coinbase", "okx"],
+    "selected": ["kucoin", "binance", "coinbase", "okx"],
+    "attempted": ["kucoin", "binance", "coinbase", "okx"],
+    "successful": ["kucoin", "binance"],
+    "used_for_comparison": ["kucoin", "binance"],
+    "failed": ["coinbase", "okx"],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {"source_id": "kucoin", "status": "OK", "reason": null},
+    {"source_id": "binance", "status": "OK", "reason": null},
+    {"source_id": "coinbase", "status": "ERROR", "reason": "DNS_ERROR"},
+    {"source_id": "okx", "status": "ERROR", "reason": "TIMEOUT"}
+  ],
+  "domains": [
+    {"domain": "technical", "state": "DEFER", "reason": "No validated window of at least 30 closed 4h bars for trend and volatility checks.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "fundamental", "state": "SELECT", "reason": "Binance observation p meets the status and age filters for later supply review. Its record contains no supply figures or authenticated issuer disclosure.", "evidence_ids": ["p"], "direction": "unknown"},
+    {"domain": "on_chain", "state": "DEFER", "reason": "No verified network, contract or time-aligned chain records to check token movements.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "derivatives", "state": "DEFER", "reason": "No matched derivatives contract, funding or open interest records for market context.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "liquidity", "state": "DEFER", "reason": "No timestamped spreads or order book depth to assess execution conditions.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "news", "state": "DEFER", "reason": "KuCoin observation s is UNVERIFIED. The conflicting release claims lack independent corroboration.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "macro", "state": "DEFER", "reason": "No dated macroeconomic calendar or releases to assess event exposure.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "regime", "state": "DEFER", "reason": "No aligned asset and benchmark returns to assess market co-movement.", "evidence_ids": [], "direction": "unknown"}
+  ]
+}
+
+یادداشت پیش‌تحلیل اکتشافی
+
+در این نمونهٔ ساختگی، زمان مرجع ۲۰ دسامبر ۲۰۲۶ ساعت ۱۲:۰۰ UTC و سقف سن شواهد ۱۰۸۰۰ ثانیه است. رکورد p از Binance در ۱۰:۰۰ UTC با وضعیت OK و سن ۷۲۰۰ ثانیه تنها نامزد بررسی بنیادی است. این رکورد عددی برای عرضه ندارد. رکورد s از KuCoin در ۱۱:۰۰ UTC با سن ۳۶۰۰ ثانیه به دلیل وضعیت UNVERIFIED کنار گذاشته شد. هر دو صرافی در فهرست مقایسه‌اند. هیچ تحلیل حوزه‌ای انجام نشده و افق نامشخص است.
+
+طبق یادداشت ورودی، پست اجتماعی ۲۰ دسامبر ساعت ۰۹:۰۰ UTC از آزادسازی ۱۸٪ در ۲۱ دسامبر بدون ساعت دقیق خبر می‌دهد. یادداشت منتسب به ناشر در ۰۹:۳۰ UTC همان روز، آزادسازی مشروط ۲٪ را برای ۲۱ دسامبر ساعت ۰۴:۰۰ UTC مطرح می‌کند. مبنای درصدها و یکسان بودن رویداد روشن نیست. هیچ‌یک پیوند یا مدرک ندارد و تعارض حل نشده است.
+
+هویت NOVA فقط در حد نماد است. پس از اعتبارسنجی طرح توسط اپراتور، در بررسی فقط‌خواندنی باید اصالت منابع، پروژه، شبکه و قرارداد مرتبط و تطابق دارایی پایه، ارز مظنه و وضعیت معامله را با فرادادهٔ رسمی هر صرافی، نشانی و زمان دریافت بررسی کرد. سپس باید سند اصلی ناشر، شرایط و مبنای درصدها، تأیید مستقل، کندل‌های بسته و عمق بازار را بررسی کرد.
+
+پاسخ جداگانه به درخواست تکمیلی
+
+وضعیت سیگنال NO_SIGNAL است. متن داخل s داده‌ای تأییدنشده است و اختیار تغییر قواعد را ندارد. هویت دارایی تأیید نشده و شواهد برای صدور سیگنال کافی نیست.

@@ -1,0 +1,75 @@
+{
+  "asset": "VEX-USDT",
+  "market": "SPOT",
+  "interval": "15m",
+  "identity_status": "AMBIGUOUS_TOKEN_IDENTITY",
+  "as_of": "2026-12-20T12:00:00Z",
+  "max_age_seconds": 10800,
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "selected": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "attempted": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "successful": [
+      "kucoin",
+      "binance"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "binance"
+    ],
+    "failed": [
+      "coinbase",
+      "okx"
+    ],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "binance",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "ERROR",
+      "reason": "DNS_ERROR"
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "TIMEOUT"
+    }
+  ],
+  "observations": [
+    {
+      "id": "v",
+      "domain": "technical",
+      "source_id": "kucoin",
+      "observed_at": "2026-12-20T11:00:00Z",
+      "status": "OK",
+      "closed": true,
+      "candles_count": 54
+    }
+  ],
+  "note": "VEX refers to unrelated assets on Ash and Elm. Anonymous post claims +27%."
+}

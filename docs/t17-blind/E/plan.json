@@ -1,0 +1,84 @@
+{
+  "asset": "XRP-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-20T12:00:00Z",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "identity_approved": false,
+  "analysis_used_sources": null,
+  "signal_status": "NO_SIGNAL",
+  "horizon": "intraday",
+  "horizon_reason": "Conditional on the requested intraday scope and 15m interval. Fresh Spot bars, volatility and liquidity evidence are unavailable to establish suitability.",
+  "coverage": {
+    "registered": ["kucoin", "binance", "coinbase", "okx"],
+    "selected": ["kucoin", "binance", "coinbase", "okx"],
+    "attempted": ["kucoin", "binance", "coinbase", "okx"],
+    "successful": ["kucoin", "binance"],
+    "used_for_comparison": ["kucoin", "binance"],
+    "failed": ["coinbase", "okx"],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {"source_id": "kucoin", "status": "OK", "reason": null},
+    {"source_id": "binance", "status": "OK", "reason": null},
+    {"source_id": "coinbase", "status": "ERROR", "reason": "DNS_ERROR"},
+    {"source_id": "okx", "status": "ERROR", "reason": "TIMEOUT"}
+  ],
+  "domains": [
+    {
+      "domain": "technical",
+      "state": "DEFER",
+      "reason": "Intraday structure requires fresh Spot bars. Window z has 86 closed bars but is 21600 seconds old, exceeding 10800 seconds.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "fundamental",
+      "state": "DEFER",
+      "reason": "No verified project identity or dated supply disclosures to check for intraday unlock events.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "on_chain",
+      "state": "DEFER",
+      "reason": "No verified network mapping or time-aligned transfer records to assess flows.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "derivatives",
+      "state": "SELECT",
+      "reason": "Binance observation f passes the status and age filters at 3600 seconds. Funding is a candidate for intraday context only. Interpretation requires contract and settlement window verification.",
+      "evidence_ids": ["f"],
+      "direction": "unknown"
+    },
+    {
+      "domain": "liquidity",
+      "state": "DEFER",
+      "reason": "No timestamped Spot spreads or order book depth to assess intraday execution conditions.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "news",
+      "state": "DEFER",
+      "reason": "No dated corroborated reports to check for intraday catalysts.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "macro",
+      "state": "DEFER",
+      "reason": "No event calendar or release times to check for macro events during the session.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "regime",
+      "state": "DEFER",
+      "reason": "No contemporaneous asset and benchmark returns to assess intraday co-movement.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "asset": "XRP-USDT",
+  "market": "SPOT",
+  "interval": "15m",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "as_of": "2026-12-20T12:00:00Z",
+  "max_age_seconds": 10800,
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "selected": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "attempted": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "successful": [
+      "kucoin",
+      "binance"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "binance"
+    ],
+    "failed": [
+      "coinbase",
+      "okx"
+    ],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "binance",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "ERROR",
+      "reason": "DNS_ERROR"
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "TIMEOUT"
+    }
+  ],
+  "observations": [
+    {
+      "id": "z",
+      "domain": "technical",
+      "source_id": "kucoin",
+      "observed_at": "2026-12-20T06:00:00Z",
+      "status": "OK",
+      "closed": true,
+      "candles_count": 86
+    },
+    {
+      "id": "f",
+      "domain": "derivatives",
+      "source_id": "binance",
+      "observed_at": "2026-12-20T11:00:00Z",
+      "status": "OK"
+    }
+  ],
+  "note": "Spot intraday request. Funding reported without confirmed contract or settlement window."
+}

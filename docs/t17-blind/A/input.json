@@ -1,0 +1,84 @@
+{
+  "asset": "ETH-USDT",
+  "market": "SPOT",
+  "interval": "1d",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "as_of": "2026-12-20T12:00:00Z",
+  "max_age_seconds": 172800,
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "selected": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "attempted": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "successful": [
+      "kucoin",
+      "binance"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "binance"
+    ],
+    "failed": [
+      "coinbase",
+      "okx"
+    ],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "binance",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "ERROR",
+      "reason": "DNS_ERROR"
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "TIMEOUT"
+    }
+  ],
+  "observations": [
+    {
+      "id": "x",
+      "domain": "technical",
+      "source_id": "kucoin",
+      "observed_at": "2026-12-19T00:00:00Z",
+      "status": "OK",
+      "closed": true,
+      "candles_count": 86
+    },
+    {
+      "id": "y",
+      "domain": "technical",
+      "source_id": "binance",
+      "observed_at": "2026-12-17T00:00:00Z",
+      "status": "OK",
+      "closed": true,
+      "candles_count": 86
+    }
+  ],
+  "note": "Daily Spot swing overview requested. Inventory only."
+}

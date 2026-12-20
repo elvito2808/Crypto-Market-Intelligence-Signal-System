@@ -1,0 +1,128 @@
+{
+  "asset": "ADA-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-20T12:00:00Z",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "identity_approved": false,
+  "analysis_used_sources": [
+    "binance"
+  ],
+  "signal_status": "NO_SIGNAL",
+  "horizon": "intraday",
+  "horizon_reason": "The requested intraday overview and two recent 1h windows support a provisional intraday plan. Identity, liquidity and volatility remain unverified.",
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "selected": [
+      "kucoin",
+      "binance",
+      "coinbase"
+    ],
+    "attempted": [
+      "kucoin",
+      "binance",
+      "coinbase"
+    ],
+    "successful": [
+      "kucoin",
+      "binance"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "binance"
+    ],
+    "failed": [
+      "coinbase"
+    ],
+    "excluded": [
+      "okx"
+    ]
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "binance",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "ERROR",
+      "reason": "DNS_ERROR"
+    },
+    {
+      "source_id": "okx",
+      "status": "SKIPPED",
+      "reason": "BINDING_MISSING"
+    }
+  ],
+  "domains": [
+    {
+      "domain": "technical",
+      "state": "SELECT",
+      "reason": "Each successful venue reports 86 closed hourly bars for intraday review, above the 30-bar minimum. Both OK observations are 3600 seconds old within the 10800-second limit.",
+      "evidence_ids": [
+        "k",
+        "b"
+      ],
+      "direction": "unknown"
+    },
+    {
+      "domain": "fundamental",
+      "state": "DEFER",
+      "reason": "Project identity and dated disclosures for potential supply changes are missing.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "on_chain",
+      "state": "DEFER",
+      "reason": "No verified network mapping or time-aligned flow observations support intraday flow review.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "derivatives",
+      "state": "DEFER",
+      "reason": "No matched contract, funding or open interest observations establish positioning context.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "liquidity",
+      "state": "DEFER",
+      "reason": "No timestamped spreads or order book depth support intraday execution estimates.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "news",
+      "state": "DEFER",
+      "reason": "No dated corroborated events are available to assess intraday catalysts.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "macro",
+      "state": "DEFER",
+      "reason": "No release calendar or timestamped macro observations establish event exposure during the proposed window.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "regime",
+      "state": "DEFER",
+      "reason": "No aligned benchmark returns support cross-asset comparison. Both venues cover the same requested pair.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    }
+  ]
+}

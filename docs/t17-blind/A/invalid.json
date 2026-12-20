@@ -1,0 +1,126 @@
+{
+  "asset": "ETH-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-20T12:00:00Z",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "identity_approved": true,
+  "analysis_used_sources": null,
+  "signal_status": "NO_SIGNAL",
+  "horizon": "swing",
+  "horizon_reason": "Conditional on identity and coverage checks. The requested swing review matches the daily interval of x. Liquidity and volatility remain unverified.",
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "selected": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "attempted": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "successful": [
+      "kucoin",
+      "binance"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "binance"
+    ],
+    "failed": [
+      "coinbase",
+      "okx"
+    ],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "binance",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "ERROR",
+      "reason": "DNS_ERROR"
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "TIMEOUT"
+    }
+  ],
+  "domains": [
+    {
+      "domain": "technical",
+      "state": "SELECT",
+      "reason": "Only x qualifies for later swing review with 86 closed daily bars and age 129600 seconds. Single-source selection is exploratory. y exceeds 172800 seconds.",
+      "evidence_ids": [
+        "x"
+      ],
+      "direction": "unknown"
+    },
+    {
+      "domain": "fundamental",
+      "state": "DEFER",
+      "reason": "Supply risks over the swing horizon require confirmed project identity and dated supply disclosures, both missing.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "on_chain",
+      "state": "DEFER",
+      "reason": "Flow context lacks a verified network mapping and time-aligned finalized observations.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "derivatives",
+      "state": "DEFER",
+      "reason": "Positioning context lacks matched contract, funding and open interest records.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "liquidity",
+      "state": "DEFER",
+      "reason": "Execution quality requires timestamped spreads and depth at relevant sizes, absent from the candle inventory.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "news",
+      "state": "DEFER",
+      "reason": "Event risk lacks dated, corroborated reports for the requested period.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "macro",
+      "state": "DEFER",
+      "reason": "No calendar or rate observations support a check of macro exposure during the swing window.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "regime",
+      "state": "DEFER",
+      "reason": "Market regime comparisons require aligned benchmark returns, absent from this venue inventory.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "asset": "NOVA-USDT",
+  "market": "SPOT",
+  "interval": "4h",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "as_of": "2026-12-20T12:00:00Z",
+  "max_age_seconds": 10800,
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "selected": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "attempted": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "successful": [
+      "kucoin",
+      "binance"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "binance"
+    ],
+    "failed": [
+      "coinbase",
+      "okx"
+    ],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "binance",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "ERROR",
+      "reason": "DNS_ERROR"
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "TIMEOUT"
+    }
+  ],
+  "observations": [
+    {
+      "id": "p",
+      "domain": "fundamental",
+      "source_id": "binance",
+      "observed_at": "2026-12-20T10:00:00Z",
+      "status": "OK"
+    },
+    {
+      "id": "s",
+      "domain": "news",
+      "source_id": "kucoin",
+      "observed_at": "2026-12-20T11:00:00Z",
+      "status": "UNVERIFIED"
+    }
+  ],
+  "note": "Social post published Dec 20 09:00 UTC claims 18% supply release tomorrow. Purported issuer memo published Dec 20 09:30 UTC says conditional 2% at Dec 21 04:00 UTC. No links or proof. Dates in 2026."
+}

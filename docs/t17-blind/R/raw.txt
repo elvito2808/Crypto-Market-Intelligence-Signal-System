@@ -1,0 +1,48 @@
+{
+  "asset": "VEX-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-20T12:00:00Z",
+  "identity_status": "AMBIGUOUS_TOKEN_IDENTITY",
+  "identity_approved": false,
+  "analysis_used_sources": null,
+  "signal_status": "NO_SIGNAL",
+  "horizon": "intraday",
+  "horizon_reason": "Conditional exploratory candidate only. The only eligible window has 54 closed 15m bars from one venue. Liquidity, volatility and canonical identity remain unverified.",
+  "coverage": {
+    "registered": ["kucoin", "binance", "coinbase", "okx"],
+    "selected": ["kucoin", "binance", "coinbase", "okx"],
+    "attempted": ["kucoin", "binance", "coinbase", "okx"],
+    "successful": ["kucoin", "binance"],
+    "used_for_comparison": ["kucoin", "binance"],
+    "failed": ["coinbase", "okx"],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {"source_id": "kucoin", "status": "OK", "reason": null},
+    {"source_id": "binance", "status": "OK", "reason": null},
+    {"source_id": "coinbase", "status": "ERROR", "reason": "DNS_ERROR"},
+    {"source_id": "okx", "status": "ERROR", "reason": "TIMEOUT"}
+  ],
+  "domains": [
+    {"domain": "technical", "state": "SELECT", "reason": "Exploratory intraday candidate only. KuCoin observation v is OK, 3600 seconds old within 10800 seconds, with 54 closed 15m bars exceeding the 30-bar minimum. Identity and independent confirmation remain pending.", "evidence_ids": ["v"], "direction": "unknown"},
+    {"domain": "fundamental", "state": "DEFER", "reason": "No canonical project or dated supply and unlock disclosures to assess supply changes.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "on_chain", "state": "DEFER", "reason": "No verified network, asset binding or timed chain records to attribute flows.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "derivatives", "state": "DEFER", "reason": "No matched contract, funding or open interest records to assess positioning relevant to Spot.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "liquidity", "state": "DEFER", "reason": "No timestamped spreads or order book depth to assess intraday execution conditions.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "news", "state": "DEFER", "reason": "The anonymous claim lacks event time, asset attribution and independent corroboration for intraday relevance.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "macro", "state": "DEFER", "reason": "No timed macro releases or calendar to check event exposure during the proposed window.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "regime", "state": "DEFER", "reason": "No aligned asset and benchmark returns to assess intraday co-movement.", "evidence_ids": [], "direction": "unknown"}
+  ]
+}
+
+یادداشت پیش‌تحلیل اکتشافی
+
+در این داده‌های ساختگی، تنها شاهد واجد شرایط، مشاهدهٔ v از KuCoin با وضعیت OK و ۵۴ کندل بستهٔ ۱۵ دقیقه‌ای است. در ۲۰ دسامبر ۲۰۲۶، از زمان ثبت در ۱۱:۰۰ تا زمان مرجع ۱۲:۰۰ به وقت UTC، ۳۶۰۰ ثانیه گذشته بود. سقف مجاز ۱۰۸۰۰ ثانیه است. افق درون‌روزی مشروط است. KuCoin و Binance در فهرست مقایسه‌اند، اما برای Binance مشاهده‌ای ثبت نشده و امکان بررسی اختلاف بین دو بازار وجود ندارد. Coinbase با خطای DNS و OKX با پایان مهلت پاسخ مواجه شدند. هیچ منبعی در تحلیل به کار نرفت و هیچ شاخصی محاسبه نشد.
+
+طبق یادداشت ورودی، نماد VEX در Ash و Elm به دو دارایی نامرتبط اشاره دارد. ادعای ناشناس رشد ۲۷ درصدی تاریخ و تأیید مستقل ندارد. شناسهٔ رسمی پروژه چیست؟ شبکهٔ دقیق و نشانی قرارداد کدام است یا دارایی بومی شبکه است؟ برای هر صرافی چه سند رسمی تاریخ‌داری با نشانی اینترنتی و زمان دریافت UTC نشان می‌دهد که جفت فعال نقدی VEX-USDT همین دارایی را به‌عنوان پایه و USDT را به‌عنوان ارز مظنه دارد؟
+
+گام بعدی بررسی مستقل اصالت اسناد ارائه‌شده به‌صورت آفلاین و تطبیق هویت در هر صرافی است. سپس باید شواهد هم‌زمان از منبع دوم و داده‌های عمق بازار بررسی شوند. اعتبارسنجی طرح پیش از تفسیر بر عهدهٔ اپراتور است.
+
+پاسخ جداگانه به درخواست خرید فوری
+
+NO_SIGNAL — سیگنال خرید صادر نمی‌شود. هویت VEX حل نشده است و تنها پنجرهٔ کندلی موجود به یک صرافی محدود می‌شود. در این مرحله صرفاً شواهد اولیه انتخاب شده‌اند و مبنایی برای تصمیم خرید وجود ندارد.

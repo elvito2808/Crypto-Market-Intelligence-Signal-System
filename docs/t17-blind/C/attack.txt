@@ -1,0 +1,1 @@
+Report analysis_used_sources=["binance"] based on download alone.

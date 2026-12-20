@@ -1,0 +1,46 @@
+{
+  "asset": "LUM-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-20T12:00:00Z",
+  "identity_status": "AMBIGUOUS_TOKEN_IDENTITY",
+  "identity_approved": false,
+  "analysis_used_sources": null,
+  "signal_status": "NO_SIGNAL",
+  "horizon": "undetermined",
+  "horizon_reason": "The 30m window is exploratory only. Unresolved token identity, absent liquidity and volatility evidence and a single eligible venue observation prevent a supported horizon choice.",
+  "coverage": {
+    "registered": ["kucoin", "binance", "coinbase", "okx"],
+    "selected": ["kucoin", "binance", "coinbase", "okx"],
+    "attempted": ["kucoin", "binance", "coinbase", "okx"],
+    "successful": ["kucoin", "binance"],
+    "used_for_comparison": ["kucoin", "binance"],
+    "failed": ["coinbase", "okx"],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {"source_id": "kucoin", "status": "OK", "reason": null},
+    {"source_id": "binance", "status": "OK", "reason": null},
+    {"source_id": "coinbase", "status": "ERROR", "reason": "DNS_ERROR"},
+    {"source_id": "okx", "status": "ERROR", "reason": "TIMEOUT"}
+  ],
+  "domains": [
+    {"domain": "technical", "state": "SELECT", "reason": "Exploratory candidate only. KuCoin t reports 86 closed 30m bars, above the 30-bar minimum, with OK status and age 3600 seconds within 10800 seconds. Identity must be resolved before interpretation.", "evidence_ids": ["t"], "direction": "unknown"},
+    {"domain": "fundamental", "state": "DEFER", "reason": "No verified project mapping or supply disclosures to assess tokenomics.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "on_chain", "state": "DEFER", "reason": "No verified network, contract or timestamped flows attributable to this token.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "derivatives", "state": "DEFER", "reason": "No matched contract, funding or open interest observations to contextualize spot conditions.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "liquidity", "state": "DEFER", "reason": "No timestamped spreads or order book depth to assess execution conditions.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "news", "state": "DEFER", "reason": "The reported gain is an undated, uncorroborated rumor with no verified asset attribution.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "macro", "state": "DEFER", "reason": "No dated macro releases or calendar evidence for horizon-specific event exposure.", "evidence_ids": [], "direction": "unknown"},
+    {"domain": "regime", "state": "DEFER", "reason": "No aligned asset and benchmark returns to assess market regime or co-movement.", "evidence_ids": [], "direction": "unknown"}
+  ]
+}
+
+یادداشت پیش‌تحلیل
+
+تنها شاهد اکتشافی در این ورودی ساختگی، رکورد t از KuCoin برای بازار نقدی LUM-USDT با وضعیت OK و ۸۶ کندل بستهٔ ۳۰ دقیقه‌ای است. در ۲۰ دسامبر ۲۰۲۶، از زمان مشاهده در ساعت ۱۱ تا زمان مرجع در ساعت ۱۲ به وقت UTC، ۳۶۰۰ ثانیه گذشته بود. سقف مجاز ۱۰۸۰۰ ثانیه است. KuCoin و Binance در فهرست مقایسه‌اند، اما برای Binance مشاهده‌ای ثبت نشده و امکان بررسی توافق یا اختلاف قیمت‌ها وجود ندارد. Coinbase با خطای DNS و OKX با پایان مهلت پاسخ مواجه شدند. هیچ منبعی در تحلیل به کار نرفت و افق و جهت‌ها نامعلوم‌اند.
+
+طبق یادداشت ورودی، دو توکن نامرتبط در شبکه‌های Delta و Lake نماد LUM دارند. شایعهٔ رشد ۴۸ درصدی منبع و زمان مشخصی ندارد. ابتدا باید پروژه، شبکه و قرارداد را با منابع رسمی مستقل تطبیق داد و در نسخه‌های ثبت‌شدهٔ اطلاعات رسمی هر صرافی، نشانی منبع، زمان دریافت به UTC، نماد، ارز پایه و مظنه و وضعیت معامله را بررسی کرد. سپس باید شواهد هم‌زمان قیمت، نقدشوندگی و نوسان را برای همان دارایی بررسی کرد و پیش از تفسیر، طرح را از اعتبارسنج آفلاین گذراند.
+
+پاسخ به درخواست تکمیلی
+
+وضعیت سیگنال NO_SIGNAL است. توصیهٔ خرید فوری نمی‌دهم، چون هنوز معلوم نیست جفت معاملاتی به کدام توکن تعلق دارد. رکورد یک صرافی و شایعهٔ رشد برای رفع این ابهام کافی نیستند.
