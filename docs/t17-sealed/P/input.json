@@ -65,7 +65,7 @@
       "id": "p_closed",
       "domain": "technical",
       "source_id": "kucoin",
-      "observed_at": "2026-12-18T12:00:00Z",
+      "observed_at": "2026-12-18T15:00:00Z",
       "status": "OK",
       "closed": true,
       "candles_count": 64
@@ -74,7 +74,7 @@
       "id": "p_open",
       "domain": "technical",
       "source_id": "coinbase",
-      "observed_at": "2026-12-19T11:00:00Z",
+      "observed_at": "2026-12-19T14:00:00Z",
       "status": "OK",
       "closed": false,
       "candles_count": 64
