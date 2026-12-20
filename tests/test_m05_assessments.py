@@ -34,7 +34,10 @@ def assessments():
                     'relevance': 'high' if selected else 'unknown',
                     'evidence_ids': [domain+'_a', domain+'_b'] if selected else [],
                     'rationale': 'Fixture-derived interpretation' if selected else 'No evidence',
-                    'limitations': ['Synthetic test evidence']})
+                    'limitations': ['Synthetic test evidence'],
+                    'source_directions': ({domain+'_a': 'bullish' if domain == 'technical' else 'neutral',
+                                           domain+'_b': 'bullish' if domain == 'technical' else 'neutral'} if selected else {}),
+                    'uncertainty': 'low' if selected else 'unknown'})
     return out
 
 
@@ -47,6 +50,7 @@ def scenario():
 
 def evaluate(req=None, domain_rows=None, **kw):
     req = fixture() if req is None else req
+    kw.setdefault('evaluation_as_of', req['as_of'])
     return build_assessed_report(req, build_conservative_plan(req),
                                  assessments() if domain_rows is None else domain_rows, **kw)
 
@@ -100,6 +104,23 @@ class AssessmentTests(unittest.TestCase):
         self.assertEqual(r['scenario_status'],'NO_SIGNAL')
         self.assertIn('UNRESOLVED_DIRECTION_CONFLICT',r['missing_data'])
 
+    def test_source_disagreement_blocks(self):
+        rows=assessments();rows[0]['source_directions']['technical_b']='bearish'
+        r=evaluate(domain_rows=rows,reference_venue='a',scenario=scenario(),
+                   identity_attestation={},identity_verifier=lambda *_: True)
+        self.assertIn('UNRESOLVED_SOURCE_CONFLICT:technical',r['missing_data'])
+        self.assertIn('SOURCE_DISAGREEMENT:technical',r['conflicts'])
+
+    def test_high_uncertainty_blocks(self):
+        rows=assessments();rows[0]['uncertainty']='high'
+        r=evaluate(domain_rows=rows,reference_venue='a',scenario=scenario(),
+                   identity_attestation={},identity_verifier=lambda *_: True)
+        self.assertIn('HIGH_ASSESSMENT_UNCERTAINTY:technical',r['missing_data'])
+
+    def test_scenario_expired_at_actual_evaluation(self):
+        with self.assertRaisesRegex(ValueError,'EXPIRED_SCENARIO'):
+            evaluate(reference_venue='a',scenario=scenario(), evaluation_as_of='2026-12-20T14:00:00Z')
+
     def test_missing_venue_blocks(self):
         r=evaluate(reference_venue=None,scenario=scenario(),identity_attestation={},identity_verifier=lambda *_: True)
         self.assertEqual(r['scenario_status'],'NO_SIGNAL')
@@ -130,7 +151,9 @@ class AssessmentTests(unittest.TestCase):
         req['source_outcomes'][1]={'source_id':'b','status':'ERROR','reason':'TIMEOUT'}
         rows=assessments()
         for row in rows:
-            if row['status']=='ASSESSED':row['evidence_ids']=[row['domain']+'_a']
+            if row['status']=='ASSESSED':
+                row['evidence_ids']=[row['domain']+'_a']
+                row['source_directions']={row['domain']+'_a': row['source_directions'][row['domain']+'_a']}
         r=evaluate(req=req,domain_rows=rows,reference_venue='a',scenario=scenario() | {'evidence_ids':['technical_a','liquidity_a']},
                    identity_attestation={},identity_verifier=lambda *_: True)
         self.assertEqual(r['scenario_status'],'NO_SIGNAL')
