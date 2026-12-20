@@ -1,5 +1,5 @@
 # HANDOFF — CMISS
-آخرین به‌روزرسانی: 2026-12-20 | وظیفه اصلی T-01 | نقطه ادامه T-06 — بازآزمایی Windows پس از اصلاح fixture؛ سپس دروازه هویت/شواهد زنده M-03
+آخرین به‌روزرسانی: 2026-12-20 | وظیفه اصلی T-01 | نقطه ادامه M-03 — آزمون خواندنی چندصرافی توسط مالک و تأیید هویت منابع
 
 ## شروع و مرجع حاکم
 مخزن https://github.com/elvito2808/Crypto-Market-Intelligence-Signal-System (main). چارچوب AAF v0.2 فقط در commit 04e86fcba71291d4d1d14edb77787f9f9b35404c از https://github.com/elvito2808/Adaptive-Agent-Framework . ابتدا README و AGENTS چارچوب و فایل‌های الزامی آن در همین نسخه، سپس AGENTS.md این مخزن، این فایل، .project/status.md و docs/architecture.md را بخوان. تاریخچه status مرجع جزئیات تصمیم‌ها و شواهد است؛ بندهای قدیمی pending در معماری یا status وضعیت جاری نیستند. شناسه‌های SCP حفظ شوند.
@@ -52,3 +52,6 @@ M-03.7 کد و آزمون آفلاین انجام شده است. گام واقع
 
 ## T-06 — Windows pytest correction (2026-12-20)
 مالک نسخه c87f1beb5a6f0b03a4c32fcd9dad1db23b11559c را تأیید و 48 passed / 1 failed گزارش کرد: test_okx_unsupported_count_explicit به دلیل timestamp منفی (-712800) در Windows هنگام datetime.fromtimestamp با OSError Errno 22 شکست خورد. گزارش 49 passed قبلی صرفاً مربوط به محیط آزمون قبلی است و پذیرش Windows را ثابت نمی‌کرد؛ دروازه cross-platform دوباره باز شد. آزمون در tests/test_market_data.py با clock=lambda:1700000000 اصلاح شد؛ شروع پنجره 1698919200 و معتبر است. کاربرد آزمون همان بررسی حذف صرافی OKX در count=300 است. کد کاربردی دست‌نخورده، آزمون آنلاین انجام نشده. مرحله بعد برای مالک: git pull origin main سپس python -m pytest -q. تا خروجی Windows جدید، نتیجه 49/49 در Windows تأییدشده نیست؛ در صورت شکست جدید، علت بررسی و رفع شود و پس از موفقیت آزمون آفلاین، دروازه هویت/شواهد زنده طبق سیاست AAF دنبال شود.
+
+## T-06 — نتیجه بازآزمایی Windows
+مالک پس از اصلاح fixture خروجی `python -m pytest -q`: `49 passed in 0.37s` را ارسال کرد. ایراد Windows مربوط به timestamp منفی تست OKX رفع و پذیرش آفلاین M-03.7 در دامنه آزمون‌های فعلی احیا شد. این نتیجه گزارش‌شده توسط مالک است، نه اجرای مستقل عامل در محیط ویندوز. مرحله بعد: آزمون زنده فقط‌خواندنی توسط مالک (`python -m tools.market_data SOL --interval 1h --count 2 --deadline 12`) و بررسی نام/وضعیت منابع، کد خروج و زمان اجرا؛ تأیید هویت بازار و منبع براساس شواهد رسمی. M-03 تا این دروازه باز و M-04 شروع نشده است.
