@@ -1,0 +1,82 @@
+{
+  "asset": "SOL-USDT",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "as_of": "2026-12-20T14:00:00Z",
+  "interval": "1h",
+  "market": "SPOT",
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "selected": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "attempted": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "successful": [
+      "kucoin",
+      "binance"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "binance"
+    ],
+    "failed": [
+      "coinbase",
+      "okx"
+    ],
+    "excluded": []
+  },
+  "observations": [
+    {
+      "id": "e1",
+      "domain": "technical",
+      "source_id": "kucoin",
+      "observed_at": "2026-12-20T13:00:00Z",
+      "status": "OK",
+      "candles_count": 100,
+      "closed": true
+    },
+    {
+      "id": "e2",
+      "domain": "technical",
+      "source_id": "binance",
+      "observed_at": "2026-12-20T13:00:00Z",
+      "status": "OK",
+      "candles_count": 100,
+      "closed": true
+    }
+  ],
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "binance",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "ERROR",
+      "reason": "SOURCE_TIMEOUT"
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "SOURCE_TIMEOUT"
+    }
+  ]
+}
