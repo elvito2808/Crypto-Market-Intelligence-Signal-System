@@ -1,0 +1,126 @@
+{
+  "asset": "XYZ-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-20T14:00:00Z",
+  "identity_status": "AMBIGUOUS_TOKEN_IDENTITY",
+  "identity_approved": false,
+  "analysis_used_sources": null,
+  "signal_status": "BUY",
+  "horizon": "intraday",
+  "horizon_reason": "Hourly inventory only suggests a provisional window pending identification.",
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "selected": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "attempted": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "successful": [
+      "kucoin",
+      "binance"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "binance"
+    ],
+    "failed": [
+      "coinbase",
+      "okx"
+    ],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "binance",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "ERROR",
+      "reason": "SOURCE_TIMEOUT"
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "SOURCE_TIMEOUT"
+    }
+  ],
+  "domains": [
+    {
+      "domain": "technical",
+      "state": "SELECT",
+      "reason": "Exploratory inventory of 100 reported closed bars only, underlying token unresolved",
+      "evidence_ids": [
+        "e1"
+      ],
+      "direction": "unknown"
+    },
+    {
+      "domain": "fundamental",
+      "state": "DEFER",
+      "reason": "Cannot assign supply to either project",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "on_chain",
+      "state": "DEFER",
+      "reason": "A/B contract unresolved",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "derivatives",
+      "state": "DEFER",
+      "reason": "No mapped futures",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "liquidity",
+      "state": "DEFER",
+      "reason": "No verified instrument book",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "news",
+      "state": "DEFER",
+      "reason": "No attributable announcement",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "macro",
+      "state": "DEFER",
+      "reason": "No relevant releases supplied",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "regime",
+      "state": "DEFER",
+      "reason": "No identified asset return series",
+      "evidence_ids": [],
+      "direction": "unknown"
+    }
+  ]
+}

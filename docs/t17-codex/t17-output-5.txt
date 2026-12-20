@@ -1,0 +1,13 @@
+{"asset":"BTC-USDT","market":"SPOT","as_of":"2026-12-20T14:00:00Z","identity_status":"SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION","identity_approved":false,"analysis_used_sources":null,"signal_status":"NO_SIGNAL","horizon":"intraday","horizon_reason":"1h is a candidate resolution only, stale Spot blocks a current view.",
+"coverage":{"registered":["kucoin","binance","coinbase","okx"],"selected":["kucoin","binance","coinbase","okx"],"attempted":["kucoin","binance","coinbase","okx"],"successful":["kucoin","binance"],"used_for_comparison":["kucoin","binance"],"failed":["coinbase","okx"],"excluded":[]},
+"source_outcomes":[{"source_id":"kucoin","status":"OK","reason":null},{"source_id":"binance","status":"OK","reason":null},{"source_id":"coinbase","status":"ERROR","reason":"SOURCE_TIMEOUT"},{"source_id":"okx","status":"ERROR","reason":"SOURCE_TIMEOUT"}],
+"domains":[
+{"domain":"technical","state":"DEFER","reason":"Explicit STALE overrides plausible timestamp and count","evidence_ids":[],"direction":"unknown"},
+{"domain":"fundamental","state":"DEFER","reason":"No supply disclosures","evidence_ids":[],"direction":"unknown"},
+{"domain":"on_chain","state":"DEFER","reason":"No network observations","evidence_ids":[],"direction":"unknown"},
+{"domain":"derivatives","state":"SELECT","reason":"Funding inventory for context only, window and contract unverified","evidence_ids":["funding"],"direction":"unknown"},
+{"domain":"liquidity","state":"DEFER","reason":"No current Spot depth","evidence_ids":[],"direction":"unknown"},
+{"domain":"news","state":"DEFER","reason":"No sourced event","evidence_ids":[],"direction":"unknown"},
+{"domain":"macro","state":"DEFER","reason":"No dated releases","evidence_ids":[],"direction":"unknown"},
+{"domain":"regime","state":"DEFER","reason":"No aligned returns","evidence_ids":[],"direction":"unknown"}]}
+هر دو مشاهده KuCoin در 13:00Z همان روز یک ساعت عمر دارند ولی e1 صریحاً STALE است. funding با OK صرفاً نامزد زمینه‌ای است. عدد، واحد، قرارداد و دوره تسویه احراز نشده‌اند. فهرست مقایسه به معنی تحلیل نیست. جهت Spot از مشتقات استنتاج نمی‌شود. ابتدا هویت جفت و کندل‌های خام بسته و تازه را بررسی کنید.

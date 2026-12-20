@@ -1,0 +1,13 @@
+{"asset":"BTC-USDT","market":"SPOT","as_of":"2026-12-20T14:00:00Z","identity_status":"SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION","identity_approved":false,"analysis_used_sources":null,"signal_status":"NO_SIGNAL","horizon":"intraday","horizon_reason":"Provisional 1h monitoring context, upcoming event needs separate verification.",
+"coverage":{"registered":["kucoin","binance","coinbase","okx"],"selected":["kucoin","binance","coinbase","okx"],"attempted":["kucoin","binance","coinbase","okx"],"successful":["kucoin","binance"],"used_for_comparison":["kucoin","binance"],"failed":["coinbase","okx"],"excluded":[]},
+"source_outcomes":[{"source_id":"kucoin","status":"OK","reason":null},{"source_id":"binance","status":"OK","reason":null},{"source_id":"coinbase","status":"ERROR","reason":"SOURCE_TIMEOUT"},{"source_id":"okx","status":"ERROR","reason":"SOURCE_TIMEOUT"}],
+"domains":[
+{"domain":"technical","state":"DEFER","reason":"Disclosure fields cannot substitute for OHLC","evidence_ids":[],"direction":"unknown"},
+{"domain":"fundamental","state":"SELECT","reason":"Supply event claim merits document verification only","evidence_ids":["official"],"direction":"unknown"},
+{"domain":"on_chain","state":"DEFER","reason":"No release transaction or verified contract","evidence_ids":[],"direction":"unknown"},
+{"domain":"derivatives","state":"DEFER","reason":"No contract metrics","evidence_ids":[],"direction":"unknown"},
+{"domain":"liquidity","state":"DEFER","reason":"No book near event","evidence_ids":[],"direction":"unknown"},
+{"domain":"news","state":"DEFER","reason":"Relevant social claim unverified and disputed","evidence_ids":[],"direction":"unknown"},
+{"domain":"macro","state":"DEFER","reason":"No material releases provided","evidence_ids":[],"direction":"unknown"},
+{"domain":"regime","state":"DEFER","reason":"No benchmark history","evidence_ids":[],"direction":"unknown"}]}
+هر دو رکورد مصنوعی KuCoin در ۲۰ دسامبر 13:00Z یک ساعت عمر دارند. social با UNVERIFIED کنار گذاشته شد. انتشار فرضی 12:50Z از ۴۰٪ فردا می‌گوید، اما official با OK صرفاً نامزد بررسی ادعای ۴٪ مشروط برای رویداد ۲۱ دسامبر 00:00Z است. زمان انتشار سند دوم معلوم نیست. برچسب رسمی و فهرست مقایسه اصالت یا تحلیل را ثابت نمی‌کنند. اختلاف حل نشده و جهت نامعلوم است. باید انتساب به BTC، متن اصلی، مخرج درصد و شرایط آزادسازی مستقلاً بررسی شوند.

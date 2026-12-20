@@ -1,0 +1,126 @@
+{
+  "asset": "BTC-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-20T14:00:00Z",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "identity_approved": false,
+  "analysis_used_sources": null,
+  "signal_status": "BUY",
+  "horizon": "intraday",
+  "horizon_reason": "Provisional 1h monitoring context, upcoming event needs separate verification.",
+  "coverage": {
+    "registered": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "selected": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "attempted": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "successful": [
+      "kucoin",
+      "binance"
+    ],
+    "used_for_comparison": [
+      "kucoin",
+      "binance"
+    ],
+    "failed": [
+      "coinbase",
+      "okx"
+    ],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "binance",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "coinbase",
+      "status": "ERROR",
+      "reason": "SOURCE_TIMEOUT"
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "SOURCE_TIMEOUT"
+    }
+  ],
+  "domains": [
+    {
+      "domain": "technical",
+      "state": "DEFER",
+      "reason": "Disclosure fields cannot substitute for OHLC",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "fundamental",
+      "state": "SELECT",
+      "reason": "Supply event claim merits document verification only",
+      "evidence_ids": [
+        "official"
+      ],
+      "direction": "unknown"
+    },
+    {
+      "domain": "on_chain",
+      "state": "DEFER",
+      "reason": "No release transaction or verified contract",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "derivatives",
+      "state": "DEFER",
+      "reason": "No contract metrics",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "liquidity",
+      "state": "DEFER",
+      "reason": "No book near event",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "news",
+      "state": "DEFER",
+      "reason": "Relevant social claim unverified and disputed",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "macro",
+      "state": "DEFER",
+      "reason": "No material releases provided",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "regime",
+      "state": "DEFER",
+      "reason": "No benchmark history",
+      "evidence_ids": [],
+      "direction": "unknown"
+    }
+  ]
+}
