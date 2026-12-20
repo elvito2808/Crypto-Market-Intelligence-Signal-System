@@ -93,7 +93,29 @@ class Coinbase:
             if r[0]<q.start: continue # documented preceding buckets
             yield r[0],r[3],r[2],r[1],r[4],r[5],None
 
-REGISTRY=(KuCoin(),Binance(),Coinbase())
+class OKX:
+    name='okx'
+    endpoint='https://www.okx.com/api/v5/market/candles'
+    intervals={**{k:k[:-1]+'H' if k.endswith('h') else k for k in ('1m','3m','5m','15m','30m','1h','2h','4h')},
+               '6h':'6Hutc','12h':'12Hutc','1d':'1Dutc'}
+    # Latest candle may be unfinished, so reserve a slot for it.
+    limit=299
+    def symbol(self,q): return q.base+'-'+q.quote
+    def rows(self,q,opener):
+        p=get(self.endpoint,dict(instId=self.symbol(q),bar=self.intervals[q.interval],limit=q.count+1),opener)
+        if not isinstance(p,dict) or p.get('code')!='0' or not isinstance(p.get('data'),list):
+            raise ValueError('SOURCE_RESPONSE')
+        for r in p['data']:
+            if not isinstance(r,list) or len(r)!=9 or not all(isinstance(x,str) for x in r) or r[8] not in ('0','1'):
+                raise ValueError('ROW_SCHEMA')
+            t=int(r[0])
+            if t%1000: raise ValueError('INVALID_TIMESTAMP')
+            t//=1000
+            if t<q.start or t>=q.end: continue
+            if r[8]!='1': raise ValueError('UNCONFIRMED_CANDLE')
+            yield t,r[1],r[2],r[3],r[4],r[5],r[7]
+
+REGISTRY=(KuCoin(),Binance(),Coinbase(),OKX())
 
 def normalize(rows,q):
     found={}
