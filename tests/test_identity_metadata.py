@@ -111,4 +111,6 @@ def test_no_metadata_with_required_gate_fails_closed():
     r=collect('SOL',count=2,clock=lambda:E,identity=identity,require_metadata=True,opener=opener)
     assert calls==[]
     assert r['mode']=='NO_DATA'
+    assert r['identity_status']=='METADATA_MISSING_OR_REJECTED'
+    assert r['metadata_matched_sources']==[]
     assert r['coverage']['excluded']==['kucoin','binance','coinbase','okx']
