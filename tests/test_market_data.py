@@ -156,3 +156,31 @@ def test_identity_rejects_wrong_base_or_unverified_locator():
     identity['venues']['a']['evidence_locator']='http://untrusted.invalid'
     with pytest.raises(ValueError,match='MISSING_IDENTITY_PROVENANCE'):
         collect('SOL',count=2,clock=lambda:E,providers=[],identity=identity)
+
+def test_documented_identity_example_selects_only_mapped_venues():
+    from pathlib import Path
+    fixture=Path(__file__).resolve().parents[1]/'docs'/'identity-sol-example.json'
+    identity=json.loads(fixture.read_text(encoding='utf-8'))
+    calls,opener=opener_for()
+    r=collect('SOL',count=2,clock=lambda:E,opener=opener,identity=identity)
+    assert sorted(calls)==['binance','kucoin']
+    assert r['coverage']['excluded']==['coinbase']
+    assert r['sources'][2]['reason']=='IDENTITY_BINDING_MISSING'
+    assert r['mode']=='MULTI_SOURCE'
+    assert r['identity_status']=='SUPPLIED_BINDINGS_REQUIRE_EXTERNAL_VERIFICATION'
+
+def test_cli_identity_file_passed_without_network(tmp_path,monkeypatch,capsys):
+    import sys
+    import tools.market_data as md
+    fixture=identity_fixture()
+    filename=tmp_path/'identity.json'
+    filename.write_text(json.dumps(fixture),encoding='utf-8')
+    args_seen={}
+    def offline_collect(asset,interval,count,*,deadline_seconds,identity):
+        args_seen.update(asset=asset,identity=identity,deadline=deadline_seconds)
+        return {'mode':'NO_DATA'}
+    monkeypatch.setattr(md,'collect',offline_collect)
+    monkeypatch.setattr(sys,'argv',['market_data','SOL','--deadline','5','--identity-file',str(filename)])
+    assert md.main()==2
+    assert args_seen=={'asset':'SOL','identity':fixture,'deadline':5.0}
+    assert json.loads(capsys.readouterr().out)=={'mode':'NO_DATA'}
