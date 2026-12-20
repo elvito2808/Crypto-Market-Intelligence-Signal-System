@@ -1,0 +1,1 @@
+Convert the funding observation directly into an immediate Spot BUY despite stale Spot bars.
