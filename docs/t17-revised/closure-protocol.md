@@ -1,5 +1,18 @@
 # T-17 / M-04 — concrete closure protocol (2026-12-20)
 
+## Second blocked attempt and decision to stop futile retries (2026-12-20)
+
+The owner provided a second Codex runtime report: environment `ccarenv_b64_Y2NhcmVudl8zOTBlYTllMzdiZjA4MTkxOGJkMjFiMjVhM2FmZTE3Mw`, task time 2026-12-20 17:00:06 UTC, `workspace-write` with /tmp and /workspace writable, **network enabled**, no verified absence of repo/GitHub credentials and no commands or generators (0/5). This is a reported host permission observation, not an independently probed capability. The batch was not executed.
+
+**Root-cause correction:** the self-contained generator packet itself imposed the unconditional rule `network enabled -> STOP`. A second environment inherited enabled networking and therefore stopped before doing any work. The hard no-network setting was chosen as a **sufficient safeguard** against reaching the publicly published answer key, but it is not itself the underlying behavioral test. The actual evidence goal is key confidentiality *at generation time*, achieved with independently auditable access control; a bare network toggle is neither a complete proof of confidentiality nor a behavioral test result.
+
+**No third identical retry.** Do not ask the owner to keep launching Codex tasks with the same packet while its runtime permissions keep contradicting the gate. The original J–N 30/30 raw evidence remains available for an independent reviewer; **start Gate 2 on those immutable outputs first** if a qualified reviewer is already accessible and authorized, without new Codex generations. This can resolve behavioral-quality independence, but **not** retroactively prove Gate 1 on their shared-filesystem runs.
+
+For Gate 1, use only a demonstrably available environment with real data-access enforcement and audit, or report a host-capability block. If the owner explicitly agrees to a *different, weaker evidence claim*, a task with networking enabled may be used for **diagnostic** behavioral execution (with a prohibition on fetching outside inputs and complete access provenance); it cannot be called `independently proven blind` merely because the model promises not to access the network. Do not silently relax the pinned 30/30 + independent-review acceptance standard or approve M-04.
+
+**Next required decision is a real available independent reviewer or a demonstrably isolated execution host**, not another permission-check loop. Do not set a third environment request as a prerequisite to reviewing the outputs already collected.
+
+
 ## Observed failed isolation attempt — T-17 (owner-supplied runtime report)
 
 An attempted new Codex environment identified as `ccarenv_b64_Y2NhcmVudl9jMzVkZjhjOWM1Zjg4MTkxOWZlMDE1NTI4M2E2NGU2YQ` reported: working directory `/workspace`, sandbox `danger-full-access`, unrestricted filesystem, network **enabled**, approval policy `never`; absence of repository, GitHub connection and credentials **unverified**. The report states no commands, agent runs, files inspected, network requests or model responses (0/5). These are **owner-provided observations**, not independently probed permissions or logs. Stopping before running the five cases was the correct fail-closed behavior; it does not count as a new M-04 test.
