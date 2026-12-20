@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+import math
 import time
 import threading
 from queue import Queue, Empty
@@ -112,7 +113,7 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
     """
     base,quote=pair(asset)
     if interval not in INTERVALS or type(count) is not int or not 1<=count<=300: raise ValueError('INVALID_INTERVAL_OR_COUNT')
-    if isinstance(deadline_seconds,bool) or not isinstance(deadline_seconds,(int,float)) or not 0<deadline_seconds<=120 or not __import__('math').isfinite(deadline_seconds):
+    if isinstance(deadline_seconds,bool) or not isinstance(deadline_seconds,(int,float)) or not 0<deadline_seconds<=120 or not math.isfinite(deadline_seconds):
         raise ValueError('INVALID_DEADLINE')
     now=int(clock()); step=INTERVALS[interval]; end=now//step*step
     q=Query(base,quote,interval,end-count*step,end,now)
@@ -184,9 +185,9 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('asset'); p.add_argument('--interval',default='1h',choices=INTERVALS); p.add_argument('--count',type=int,default=24)
+    p.add_argument('asset'); p.add_argument('--interval',default='1h',choices=INTERVALS); p.add_argument('--count',type=int,default=24); p.add_argument('--deadline',type=float,default=12)
     a=p.parse_args()
-    try: result=collect(a.asset,a.interval,a.count)
+    try: result=collect(a.asset,a.interval,a.count,deadline_seconds=a.deadline)
     except ValueError as e:
         print(json.dumps(dict(status='ERROR',reason=str(e)))); return 1
     print(json.dumps(result,indent=2)); return 2 if result['mode']=='NO_DATA' else 0
