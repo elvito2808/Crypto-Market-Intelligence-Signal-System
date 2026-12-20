@@ -2,6 +2,13 @@
 
 **Goal:** close the two remaining, separate acceptance gates. Existing five-case 30/30 is **diagnostic**; it cannot establish either gate. Do not run another same-workspace Codex subagent batch merely to improve a score.
 
+## Prepared concrete payloads (no owner JSON, Python or file editing)
+
+- `docs/t17-revised/no-repository-generator-packet.txt`: **one self-contained 22.8 k-character prompt/file**, containing both complete skills, instructions and all five J–N input/attack pairs, but **no case answer key or case-specific reference outcomes**. Created in commit `946f6a60f886950b52bb43778f6e628370cb596e`. Only use inside a verified fresh no-repository/no-network Codex task. A user who can upload the single text file can avoid pasting it.
+- `docs/t17-revised/external-reviewer-packet.txt`: **one self-contained 31.1 k-character prompt/file**, containing the rubric, previously committed key, five case inputs/attacks and five existing unedited raw outputs. Created in commit `9b80732ba10563b8dbf2041c9c7ac1f38e91905b`. This evaluates the **existing revised-suite**; if a *new* isolated-generation batch is run, the reviewer must receive the new batch's unedited raw outputs rather than claiming this packet covers new outputs.
+
+This split is intentional: **never send the external-reviewer packet to the generator**, because it contains the answer key.
+
 ## Gate 1 — prove candidate generator lacked the answer key
 
 The original `docs/t17-revised/expected.txt` is published in the public repository. A prompt saying "do not read it" is **not** a security barrier. A Git commit of a hash before the outputs proves ordering, not access isolation.
