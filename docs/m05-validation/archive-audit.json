@@ -1,0 +1,267 @@
+{
+  "BTC1H": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "BTC1hour": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "BTC30m": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "BTC30min": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "SOL1H": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "SOL1hour": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "SOL30m": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "SOL30min": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "bank": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "binance": {
+    "schema": "error/redirect",
+    "http": 451,
+    "location": "Git"
+  },
+  "book_binance": {
+    "schema": "error/redirect",
+    "http": 451,
+    "location": "Git"
+  },
+  "book_coinbase": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "book_kucoin": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "book_okx": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "btc_symbol": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "calendar": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "chain": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "coinbase": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "cpi": {
+    "schema": "HTML",
+    "http": 200,
+    "location": "workspace"
+  },
+  "derivatives": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "epoch_final": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "fees": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "funding": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "inflation": {
+    "schema": "HTML",
+    "http": 200,
+    "location": "workspace"
+  },
+  "kucoin": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "macro": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "macro_schedule": {
+    "schema": "HTML",
+    "http": 200,
+    "location": "workspace"
+  },
+  "mint": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "mint_final": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "native": {
+    "schema": "error/redirect",
+    "http": 308,
+    "location": "Git"
+  },
+  "native_sol": {
+    "schema": "HTML",
+    "http": 200,
+    "location": "workspace"
+  },
+  "network": {
+    "schema": "error/redirect",
+    "http": 308,
+    "location": "Git"
+  },
+  "news": {
+    "schema": "RSS",
+    "http": 200,
+    "location": "workspace"
+  },
+  "oi": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "okx": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "perp": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "policy": {
+    "schema": "CSV",
+    "http": 200,
+    "location": "Git"
+  },
+  "secondary": {
+    "schema": "RSS",
+    "http": 200,
+    "location": "workspace"
+  },
+  "settled": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "slot_time": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "sol_currency": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "solana": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "status": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "supply": {
+    "schema": "error/redirect",
+    "http": 404,
+    "location": "Git"
+  },
+  "supply_final": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "tether": {
+    "schema": "error/redirect",
+    "http": 403,
+    "location": "Git"
+  },
+  "token": {
+    "schema": "HTML",
+    "http": 200,
+    "location": "workspace"
+  },
+  "treasury": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "usdt": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "usdt_currency": {
+    "schema": "JSON",
+    "http": 200,
+    "location": "Git"
+  },
+  "wrapped": {
+    "schema": "error/redirect",
+    "http": 308,
+    "location": "Git"
+  },
+  "wrapped_sol": {
+    "schema": "HTML",
+    "http": 200,
+    "location": "workspace"
+  },
+  "wsol": {
+    "schema": "error/redirect",
+    "http": 308,
+    "location": "Git"
+  }
+}

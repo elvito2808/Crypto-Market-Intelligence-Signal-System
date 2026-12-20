@@ -21,7 +21,7 @@ def canonical(value):
 
 
 def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_venue,
-         registry=None, ledger=None):
+         registry=None, ledger=None, exclusions=None, context_sources=None):
     """Only authenticated, request-bound snapshots enter the deterministic adapter."""
     if validate_plan(request, plan):
         raise ValueError('M04_PLAN_REJECTED')
@@ -74,6 +74,17 @@ def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_v
         verify_instrument_metadata(venue, bindings[venue], base, quote, metadata,
                                    as_of=expiry.timestamp(), max_age_seconds=min(age, 86400))
 
+    # Applicability is an explicit runtime decision bound to this exact plan.
+    # Neither a missing row nor a producer-provided explanation grants an exclusion.
+    exempt = {}
+    for entry in plan['domains']:
+        domain = entry['domain']
+        if entry['state'] == 'NOT_APPLICABLE':
+            require(domain not in ('technical', 'liquidity') and not entry['evidence_ids']
+                    and exclusions is not None
+                    and exclusions.get((payload['request_digest'], payload['plan_digest'], domain)) == entry['reason'],
+                    'UNAPPROVED_EXCLUSION')
+            exempt[domain] = entry['reason']
     grouped = {d: [] for d in DOMAINS}
     selected = {ref for d in plan['domains'] if d['state'] == 'SELECT' for ref in d['evidence_ids']}
     require(selected == set(observations), 'UNASSESSED_INVENTORY')
@@ -94,6 +105,11 @@ def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_v
                 and obs['applicability'] == 'applicable' and obs['relevance'] in ('high', 'medium')
                 and obs['unresolved_conflicts'] == []
                 and obs['interval'] == request['interval'], 'OBSERVATION_BINDING')
+        event_key = {'fundamental': 'disclosed_at', 'news': 'published_at', 'macro': 'released_at'}.get(domain)
+        if event_key:
+            published = _time(obs['analysis'][event_key])
+            require(published <= _time(obs['observed_at']) and
+                    expiry <= published + timedelta(seconds=ttl), 'STALE_PUBLICATION')
         grouped[domain].append(obs)
 
     def index(domain):
@@ -104,7 +120,10 @@ def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_v
 
     for domain, records in grouped.items():
         if records:
-            require({r['source_id'] for r in records} == venues, 'PARTIAL_DOMAIN:'+domain)
+            expected = venues
+            if domain not in ('technical', 'liquidity') and context_sources is not None:
+                expected = set(context_sources.get(domain, venues))
+            require({r['source_id'] for r in records} == expected, 'PARTIAL_DOMAIN:'+domain)
     primary = index('technical')
     levels = technical(data, primary, proof, request)
     secondary = payload['confirmation']
@@ -129,6 +148,7 @@ def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_v
                 'MARKET_DISAGREEMENT')
         if books:
             require(abs(books[v][0]-levels[v][1]) <= levels[v][2]
+                    and abs(books[v][1]-levels[v][1]) <= levels[v][2]
                     and books[v][2] == books[reference_venue][2], 'MARKET_DISAGREEMENT')
     rows = []
     for domain, records in grouped.items():
@@ -164,9 +184,16 @@ def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_v
                          rationale='; '.join(reasons) or 'No evidence', limitations=limits,
                          uncertainty=uncertainty if views else 'unknown'))
 
-    complete = all(r['status'] == 'ASSESSED' for r in rows)
+    for row in rows:
+        if row['domain'] in exempt:
+            row.update(status='NOT_EXECUTED', applicability='not_applicable',
+                       rationale=exempt[row['domain']])
+    complete = all(r['status'] == 'ASSESSED' or r['domain'] in exempt for r in rows)
     scenario = None
     if complete and levels[reference_venue][0] == 'bullish':
+        period = INTERVALS[secondary['interval']]
+        next_close = (int(now.timestamp())//period+1)*period
+        require(next_close < expiry.timestamp(), 'NO_TRIGGER_WINDOW')
         scenario = hypothesis(levels[reference_venue], books[reference_venue],
                               payload['expires_at'], sorted(selected), reference_venue)
 
@@ -185,7 +212,7 @@ def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_v
         item['horizon'] = plan['horizon']
         item['conflicts'] = [c for c in report['conflicts'] if c.endswith(':'+item['domain'])
                              or c == 'OPPOSING_DOMAIN_DIRECTIONS']
-        if not item['observations']:
+        if not item['observations'] and item['domain'] not in exempt:
             report['missing_data'].append('MISSING:'+item['domain'])
         if 'mixed' in item['source_directions'].values():
             item['conflicts'].append('MIXED_VIEW:'+item['domain'])

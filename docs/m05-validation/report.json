@@ -1,0 +1,397 @@
+{
+  "schema_version": "m05-assessed-v0.2",
+  "asset": "SOL-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-20T21:12:52.418334Z",
+  "horizon": "intraday",
+  "reference_venue": "kucoin",
+  "source_coverage": {
+    "registered": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "selected": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "attempted": [
+      "kucoin",
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "successful": [
+      "kucoin"
+    ],
+    "used_for_comparison": [],
+    "failed": [
+      "binance",
+      "coinbase",
+      "okx"
+    ],
+    "excluded": [],
+    "analysis_used_sources": []
+  },
+  "source_outcomes": [
+    {
+      "source_id": "kucoin",
+      "status": "OK",
+      "reason": null
+    },
+    {
+      "source_id": "binance",
+      "status": "ERROR",
+      "reason": "HTTP_451"
+    },
+    {
+      "source_id": "coinbase",
+      "status": "ERROR",
+      "reason": "HTTP_403"
+    },
+    {
+      "source_id": "okx",
+      "status": "ERROR",
+      "reason": "HTTP_403"
+    }
+  ],
+  "evidence_refs": [
+    {
+      "domain": "technical",
+      "observation_id": "SOL5"
+    }
+  ],
+  "domain_assessments": [
+    {
+      "domain": "technical",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "applicable",
+      "relevance": "high",
+      "evidence_ids": [],
+      "rationale": "Missing confirmation bar. No interpolation.",
+      "limitations": [
+        "Exploratory observations only."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "candidates": [
+        "SOL5",
+        "SOL1"
+      ],
+      "diagnostics": {
+        "SOL5": {
+          "count": 64,
+          "missing": [],
+          "status": "OK",
+          "primary_view": "mixed",
+          "detail": "5m close=60.15 previous=60.08 EMA20=60.28023268034725183855268958713683 MACD histogram=-0.04665007484468549438256792490424115 RSI14=43.30626374531261147566330223667534 ATR14=0.136248556086202118449638249709490"
+        },
+        "SOL1": {
+          "count": 63,
+          "missing": [
+            "2026-12-20T20:48:00Z"
+          ],
+          "status": "MISSING"
+        }
+      },
+      "available_by": "2026-12-20T21:12:28.263015Z",
+      "disposition": "REQUIRED",
+      "admission": "EXPLORATORY_ONLY"
+    },
+    {
+      "domain": "fundamental",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "applicable",
+      "relevance": "medium",
+      "evidence_ids": [],
+      "rationale": "No complete unlock evidence.",
+      "limitations": [
+        "Exploratory observations only."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "candidates": [
+        "solana",
+        "supply_final",
+        "fees",
+        "revenue",
+        "inflation",
+        "unlocks"
+      ],
+      "diagnostics": {
+        "supply": {
+          "circulating": 595913308566040471,
+          "nonCirculating": 43703314692552431,
+          "nonCirculatingAccounts": [],
+          "total": 639616623258592902
+        },
+        "difference_sol": "19.495914998",
+        "fees": [
+          1797638400,
+          268144
+        ],
+        "revenue": [
+          1797638400,
+          20692
+        ]
+      },
+      "available_by": "2026-12-20T21:12:27.864753Z",
+      "disposition": "DEFER",
+      "admission": "EXPLORATORY_ONLY"
+    },
+    {
+      "domain": "on_chain",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "applicable",
+      "relevance": "medium",
+      "evidence_ids": [],
+      "rationale": "Daily stock change cannot identify exchange transfers or sales.",
+      "limitations": [
+        "Exploratory observations only."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "candidates": [
+        "epoch_final",
+        "slot_time",
+        "mint_final",
+        "chain",
+        "flows"
+      ],
+      "diagnostics": {
+        "slot": 483946727,
+        "tvl": [
+          {
+            "date": 1797638400,
+            "tvl": 4028570539
+          },
+          {
+            "date": 1797724800,
+            "tvl": 4063043984
+          }
+        ],
+        "pegged_supply_usd_delta": "-316248.74"
+      },
+      "available_by": "2026-12-20T21:12:52.031612Z",
+      "disposition": "DEFER",
+      "admission": "EXPLORATORY_ONLY"
+    },
+    {
+      "domain": "derivatives",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "applicable",
+      "relevance": "medium",
+      "evidence_ids": [],
+      "rationale": "Settlement response null. Liquidation coverage and units unresolved.",
+      "limitations": [
+        "Exploratory observations only."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "candidates": [
+        "perp",
+        "funding",
+        "settlement"
+      ],
+      "diagnostics": {
+        "contract": {
+          "baseCurrency": "SOL",
+          "fundingFeeRate": "1.0E-4",
+          "multiplier": "0.1",
+          "openInterest": "9159716",
+          "quoteCurrency": "USDT",
+          "status": "Open",
+          "symbol": "SOLUSDTM",
+          "volumeOf24h": "393078.2"
+        },
+        "funding": "1.0E-4"
+      },
+      "available_by": "2026-12-20T21:12:28.918258Z",
+      "disposition": "DEFER",
+      "admission": "EXPLORATORY_ONLY"
+    },
+    {
+      "domain": "liquidity",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "applicable",
+      "relevance": "high",
+      "evidence_ids": [],
+      "rationale": "Displayed depth only. Fee is a public assumption. Historical capacity checked, no future fill or persistence assumed.",
+      "limitations": [
+        "Exploratory observations only."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "candidates": [
+        "latest_book",
+        "ticker_fees"
+      ],
+      "diagnostics": {
+        "top_sizes_differ": true,
+        "test_size_sol": "1",
+        "ask_vwap": "60.15",
+        "bid_vwap": "60.14",
+        "spread": "0.01",
+        "buy_impact_pct": "0",
+        "sell_impact_pct": "0",
+        "assumed_public_taker_pct": "0.100",
+        "account_verified": false,
+        "stressed_round_trip_usdt": "0.15029"
+      },
+      "available_by": "2026-12-20T21:12:52.418334Z",
+      "disposition": "REQUIRED",
+      "admission": "EXPLORATORY_ONLY"
+    },
+    {
+      "domain": "news",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "applicable",
+      "relevance": "medium",
+      "evidence_ids": [],
+      "rationale": "No timely corroborated event in limited feeds. Coverage incomplete.",
+      "limitations": [
+        "Exploratory observations only."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "candidates": [
+        "news",
+        "secondary",
+        "status"
+      ],
+      "diagnostics": {
+        "latest_official": "2026-12-17T15:35:00Z"
+      },
+      "available_by": "2026-12-20T21:12:21.344743Z",
+      "disposition": "DEFER",
+      "admission": "EXPLORATORY_ONLY"
+    },
+    {
+      "domain": "macro",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "applicable",
+      "relevance": "medium",
+      "evidence_ids": [],
+      "rationale": "Slow context only. No causal inference for this bar.",
+      "limitations": [
+        "Exploratory observations only."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "candidates": [
+        "bank",
+        "cpi",
+        "macro_schedule",
+        "policy"
+      ],
+      "diagnostics": {
+        "effr": {
+          "effectiveDate": "2026-12-17",
+          "percentPercentile1": "4.11",
+          "percentPercentile25": "4.13",
+          "percentPercentile75": "4.15",
+          "percentPercentile99": "4.20",
+          "percentRate": "4.14",
+          "revisionIndicator": "",
+          "targetRateFrom": "4.00",
+          "targetRateTo": "4.25",
+          "type": "EFFR",
+          "volumeInBillions": 88
+        },
+        "cpi_yoy_pct": "3.7"
+      },
+      "available_by": "2026-12-20T21:12:21.756798Z",
+      "disposition": "DEFER",
+      "admission": "EXPLORATORY_ONLY"
+    },
+    {
+      "domain": "regime",
+      "status": "INSUFFICIENT",
+      "direction": "unknown",
+      "applicability": "applicable",
+      "relevance": "medium",
+      "evidence_ids": [],
+      "rationale": "Single venue, short samples. No directional inference.",
+      "limitations": [
+        "Exploratory observations only."
+      ],
+      "source_directions": {},
+      "uncertainty": "unknown",
+      "candidates": [
+        "SOL5",
+        "BTC5",
+        "btc_symbol"
+      ],
+      "diagnostics": {
+        "samples": 63,
+        "correlation": "0.7432167854824072093284452611",
+        "sol_volatility_pct": "0.1714296702258542981093276813",
+        "split_correlations": [
+          "0.6905736428274603847628651957",
+          "0.8318761309266075271943103230"
+        ]
+      },
+      "available_by": "2026-12-20T21:12:28.254234Z",
+      "disposition": "DEFER",
+      "admission": "EXPLORATORY_ONLY"
+    }
+  ],
+  "conflicts": [],
+  "missing_data": [
+    "CANONICAL_IDENTITY_NOT_VERIFIED",
+    "CONDITIONAL_SCENARIO_NOT_SUPPLIED",
+    "DOMAIN_NOT_ASSESSED:technical",
+    "NO_ANALYSIS_SOURCE",
+    "INCOMPLETE_CONFIRMATION",
+    "NO_INDEPENDENT_PRODUCER"
+  ],
+  "scenario_status": "NO_SIGNAL",
+  "entry_condition": null,
+  "invalidation": null,
+  "stop": null,
+  "targets": null,
+  "risk_assumptions": null,
+  "expiry": null,
+  "limitations": [
+    "M-04 pre-analysis candidate evidence is not a completed assessment.",
+    "No authenticated identity, actionable market data or trade risk calculation was established.",
+    "NO_SIGNAL is not a bearish recommendation."
+  ],
+  "evaluated_at": "2026-12-20T21:12:52.418334Z",
+  "production_authorized": false,
+  "analysis_used_sources": [],
+  "evidence_quality": {
+    "distinct_used_sources": 0,
+    "single_source": false,
+    "identity_attested": false
+  },
+  "source_counts": {
+    "registered": 4,
+    "selected": 4,
+    "attempted": 4,
+    "successful": 1,
+    "used_for_comparison": 0,
+    "failed": 3,
+    "excluded": 0,
+    "analysis_used_sources": 0
+  },
+  "request_id": "sol-5m-8ef53e57058b32178f0f1d6f05def6f977de3e28bb939153bb612550c29353a8",
+  "external_producer_verified": false,
+  "offline_hypothesis": null,
+  "replay_scenario_status": "NO_SIGNAL",
+  "diagnostic_venue": "kucoin",
+  "manifest_sha256": "8ef53e57058b32178f0f1d6f05def6f977de3e28bb939153bb612550c29353a8",
+  "admission": [
+    "UNAUTHENTICATED_SNAPSHOT"
+  ]
+}

@@ -27,7 +27,7 @@ def series(venues, identity, step):
                             open=str(price), high=str(price+2), low=str(price-2),
                             close=str(price), base_volume='50', closed=True))
     return dict(schema_version='0.2', market='spot', pair='SOL-USDT', as_of=at(),
-                interval='1h' if step == 3600 else '30m', price_unit='USDT/SOL',
+                interval='1h' if step == 3600 else '3m', price_unit='USDT/SOL',
                 base_volume_unit='SOL', window_start=at(-64*step), window_end_exclusive=at(),
                 identity_status='METADATA_MATCHED_PROVENANCE_UNVERIFIED',
                 canonical_asset_id=identity['canonical_asset_id'],
@@ -42,7 +42,7 @@ def fixture(single=False):
     proof, metadata = manifest()
     for m in metadata.values():
         m['retrieved_at'] = at()
-    proof.update(asset='SOL-USDT', canonical_id=proof['canonical_asset_id'], market='SPOT',
+    proof.update(derivative_contracts=dict.fromkeys(proof['venues'], 'SOLUSDT-PERP'), asset='SOL-USDT', canonical_id=proof['canonical_asset_id'], market='SPOT',
                  venue='kucoin', tradable=True, network='solana', contract='native', metadata=metadata)
     venues = ['kucoin'] if single else ['kucoin', 'binance']
     all_sources = ['kucoin', 'binance']
@@ -68,7 +68,7 @@ def fixture(single=False):
                   secondary_source='fixture:wire', reach='regional', likelihood='uncertain'),
         macro=dict(calendar='fixture:calendar', transmission='rate sensitivity', release='2',
                    competing_explanation='sector move', period_end=at(), released_at=at()),
-        regime=dict(benchmark='BTC-USDT', instability='short sample', missing_markets=[],
+        regime=dict(return_unit='percent', benchmark='BTC-USDT', instability='short sample', missing_markets=[],
                     returns=[[at(-3600*i), str(i), str(i)] for i in reversed(range(20))]))
     for d in DOMAINS:
         for v in venues:
@@ -88,7 +88,7 @@ def fixture(single=False):
                                        limitations='synthetic', direction='neutral', uncertainty='moderate')
             observations.append(row)
     payload = dict(identity=deepcopy(proof), producer='test', expires_at=at(300),
-                   market_data=series(venues, proof, 3600), confirmation=series(venues, proof, 1800))
+                   market_data=series(venues, proof, 3600), confirmation=series(venues, proof, 180))
     return req, payload, dict(trusted_keys={'test': KEY}, evaluation_as_of=at(),
                               reference_venue='kucoin', registry={req['asset']: proof}, ledger=ReplayLedger())
 

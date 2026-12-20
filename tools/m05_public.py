@@ -22,7 +22,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 def capture(directory, name, source):
     url, rpc = source if isinstance(source, tuple) else (source, None)
-    if rpc and rpc['method'] not in ('getSupply', 'getTokenSupply', 'getEpochInfo', 'getBlockTime'):
+    if rpc and rpc['method'] not in ('getSupply', 'getTokenSupply', 'getEpochInfo', 'getBlockTime', 'getInflationRate'):
         raise ValueError('READ_ONLY_ONLY')
     record = dict(name=name, url=url, started_at=utc(), http=None, sha256=None)
     if rpc:

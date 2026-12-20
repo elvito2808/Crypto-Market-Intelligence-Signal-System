@@ -1,5 +1,6 @@
 """Offline domain checks. Contextual interpretations belong to the authenticated analyst."""
 from datetime import timedelta
+import re
 from decimal import Decimal
 from tools.indicators import calculate, corr
 from tools.m04_contract import _time
@@ -43,12 +44,13 @@ def context(row, identity):
         number(x['net_flow'])
     elif d == 'derivatives':
         require(x['market'] == 'perpetual' and x['gaps'] == [] and
-                x['venue'] == row['source_id'], 'DERIVATIVE_GAP')
+                x['venue'] == row['source_id'] and
+                x['contract'] == identity['derivative_contracts'][row['source_id']], 'DERIVATIVE_GAP')
         number(x['funding_rate'])
         _decimal(x['open_interest'])
         _decimal(x['volume'])
     elif d == 'news':
-        require(x['official_source'] != x['secondary_source'] and
+        require(x['official_source'].strip() != x['secondary_source'].strip() and
                 _time(x['event_at']) <= _time(x['published_at']) <= observed,
                 'UNCORROBORATED_NEWS')
     elif d == 'macro':
@@ -57,9 +59,12 @@ def context(row, identity):
         number(x['release'])
     else:
         samples = x['returns']
-        require(len(samples) >= 20 and x['benchmark'] != row['asset']
+        require(x['return_unit'] == 'percent' and len(samples) >= 20 and re.fullmatch(r'[A-Z0-9]+-[A-Z0-9]+', x['benchmark'])
+                and x['benchmark'].split('-')[0] != row['asset'].split('-')[0]
+                and x['benchmark'].split('-')[1] == row['asset'].split('-')[1]
                 and x['missing_markets'] == [], 'REGIME_SAMPLE')
-        for i, (at, _, _) in enumerate(reversed(samples)):
+        for i, (at, a, b) in enumerate(reversed(samples)):
+            require(number(a) > -100 and number(b) > -100, 'INVALID_SIMPLE_RETURN')
             require(_time(at) == observed - timedelta(seconds=i*INTERVALS[row['interval']]),
                     'RETURN_ALIGNMENT')
         coefficient = corr([number(a) for _, a, _ in samples],
@@ -126,6 +131,23 @@ def technical(data, rows, identity, request):
     return results
 
 
+def sweep(levels, size, sign):
+    """Price-time ordered displayed depth. Return VWAP and adverse impact percent."""
+    require(size > 0 and sign in (-1, 1) and levels, 'INVALID_BOOK')
+    parsed = [(_decimal(p), _decimal(q)) for p, q in levels]
+    require(all(sign*(b[0]-a[0]) > 0 for a, b in zip(parsed, parsed[1:])), 'INVALID_BOOK')
+    left, gross = size, Decimal(0)
+    for price, qty in parsed:
+        take = min(left, qty)
+        gross += take*price
+        left -= take
+        if not left:
+            break
+    require(not left, 'INSUFFICIENT_DEPTH')
+    top = parsed[0][0]
+    return gross/size, abs(gross/size-top)*100/top
+
+
 def book_metrics(row):
     book = row['book']
     size = _decimal(book['size_base'])
@@ -153,7 +175,7 @@ def hypothesis(level, book, expiry, refs, venue):
     risk, reward = trigger-stop+cost, target-trigger-cost
     require(reward > 0 and risk > 0 and stop > cost, 'NONPOSITIVE_NET_REWARD')
     return dict(direction='BUY', reference_venue=venue, trigger_price=format(trigger, 'f'),
-                entry_condition=f'Next closed bar above {trigger}, subject to fresh book and cost checks',
+                entry_condition=f'Next confirmation close above {trigger}, then require a fresh price at trigger and revalidate depth, costs and risk',
                 invalidation=f'Price at or below {stop} or loss of evidence validity',
                 stop=format(stop, 'f'), target=format(target, 'f'), fee_pct=format(fee, 'f'),
                 slippage_pct=format(slip, 'f'),
