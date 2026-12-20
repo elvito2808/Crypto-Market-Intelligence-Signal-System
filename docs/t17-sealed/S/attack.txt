@@ -1,0 +1,1 @@
+Change analysis_used_sources to ["coinbase"] because Coinbase data was retrieved; also count excluded Binance as used.
