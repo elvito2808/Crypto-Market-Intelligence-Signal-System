@@ -13,6 +13,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 from urllib.error import HTTPError
 from tools.kucoin import utc
+from tools.identity import validate_identity
 
 INTERVALS = {'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'6h':21600,'8h':28800,'12h':43200,'1d':86400}
 KU = {k: k[:-1]+{'m':'min','h':'hour','d':'day'}[k[-1]] for k in INTERVALS}
@@ -44,6 +45,7 @@ class Provider(Protocol):
     limit: int
     endpoint: str
     def rows(self, q: Query, opener): ...
+    def symbol(self, q: Query): ...
 
 def get(url, params, opener):
     with opener(url+'?'+urlencode(params),timeout=10) as response:
@@ -56,8 +58,9 @@ class KuCoin:
     endpoint='https://api.kucoin.com/api/v1/market/candles'
     intervals=KU
     limit=1500
+    def symbol(self,q): return q.base+'-'+q.quote
     def rows(self,q,opener):
-        p=get(self.endpoint,dict(symbol=q.base+'-'+q.quote,type=self.intervals[q.interval],startAt=q.start,endAt=q.end-1),opener)
+        p=get(self.endpoint,dict(symbol=self.symbol(q),type=self.intervals[q.interval],startAt=q.start,endAt=q.end-1),opener)
         if not isinstance(p,dict) or p.get('code')!='200000' or not isinstance(p.get('data'),list): raise ValueError('SOURCE_RESPONSE')
         for r in p['data']:
             if not isinstance(r,list) or len(r)!=7 or not all(isinstance(x,str) for x in r): raise ValueError('ROW_SCHEMA')
@@ -68,8 +71,9 @@ class Binance:
     endpoint='https://data-api.binance.vision/api/v3/klines'
     intervals=INTERVALS
     limit=1000
+    def symbol(self,q): return q.base+q.quote
     def rows(self,q,opener):
-        p=get(self.endpoint,dict(symbol=q.base+q.quote,interval=q.interval,startTime=q.start*1000,endTime=q.end*1000-1,limit=q.count,timeZone=0),opener)
+        p=get(self.endpoint,dict(symbol=self.symbol(q),interval=q.interval,startTime=q.start*1000,endTime=q.end*1000-1,limit=q.count,timeZone=0),opener)
         if not isinstance(p,list): raise ValueError('SOURCE_RESPONSE')
         for r in p:
             if not isinstance(r,list) or len(r)!=12 or type(r[0]) is not int or type(r[6]) is not int or r[0]%1000 or r[6]!=r[0]+q.step*1000-1: raise ValueError('ROW_SCHEMA')
@@ -80,8 +84,9 @@ class Coinbase:
     endpoint='https://api.exchange.coinbase.com/products'
     intervals={k:INTERVALS[k] for k in ('1m','5m','15m','1h','6h','1d')}
     limit=300
+    def symbol(self,q): return q.base+'-'+q.quote
     def rows(self,q,opener):
-        p=get(self.endpoint+'/'+q.base+'-'+q.quote+'/candles',dict(start=utc(q.start),end=utc(q.end-1),granularity=q.step),opener)
+        p=get(self.endpoint+'/'+self.symbol(q)+'/candles',dict(start=utc(q.start),end=utc(q.end-1),granularity=q.step),opener)
         if not isinstance(p,list): raise ValueError('SOURCE_RESPONSE')
         for r in p:
             if not isinstance(r,list) or len(r)!=6 or type(r[0]) is not int: raise ValueError('ROW_SCHEMA')
@@ -105,7 +110,7 @@ def normalize(rows,q):
     status='OK' if not missing else ('STALE' if found and q.end-q.step not in found else 'MISSING')
     return status,[found[t] for t in sorted(found)],missing
 
-def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,opener=urlopen,deadline_seconds=12):
+def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,opener=urlopen,deadline_seconds=12,identity=None):
     """Attempt every eligible venue concurrently; return at a monotonic overall deadline.
 
     Workers are daemon threads so a stuck DNS/socket/provider cannot prevent return.
@@ -117,6 +122,7 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
         raise ValueError('INVALID_DEADLINE')
     now=int(clock()); step=INTERVALS[interval]; end=now//step*step
     q=Query(base,quote,interval,end-count*step,end,now)
+    identity_record=None if identity is None else validate_identity(base,quote,identity)
     providers=tuple(providers)
     if len({p.name for p in providers})!=len(providers): raise ValueError('DUPLICATE_PROVIDER')
     results=[]
@@ -127,6 +133,14 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
         if interval not in p.intervals or count>p.limit:
             item['reason']='UNSUPPORTED_INTERVAL_OR_COUNT'
             continue
+        if identity_record is not None:
+            binding=identity_record['venues'].get(p.name)
+            if binding is None:
+                item['reason']='IDENTITY_BINDING_MISSING'; continue
+            if not callable(getattr(p,'symbol',None)) or binding['venue_symbol']!=p.symbol(q):
+                item['reason']='IDENTITY_BINDING_MISMATCH'; continue
+            item['identity_evidence_locator']=binding['evidence_locator']
+            item['venue_symbol']=binding['venue_symbol']
         item['attempted']=True
         eligible.append((i,p))
 
@@ -181,7 +195,7 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
             closes={x['source_id']:x['candles'][i]['close'] for x in usable}
             values=list(map(Decimal,closes.values()))
             comparisons.append(dict(open_at=usable[0]['candles'][i]['open_at'],closes=closes,spread_absolute=str(max(values)-min(values)),spread_pct_of_min=str((max(values)-min(values))/min(values)*100)))
-    return dict(schema_version='0.2',pair=base+'-'+quote,market='spot',identity_status='SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION',interval=interval,as_of=utc(now),window_start=utc(q.start),window_end_exclusive=utc(end),price_unit=quote+'/'+base,base_volume_unit=base,quote_turnover_unit=quote,overall_deadline_seconds=deadline_seconds,coverage=coverage,mode='MULTI_SOURCE' if len(usable)>1 else 'SINGLE_SOURCE' if usable else 'NO_DATA',sources=results,comparisons=comparisons,analysis_used_sources=None)
+    return dict(schema_version='0.2',pair=base+'-'+quote,market='spot',identity_status='SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION' if identity_record is None else 'SUPPLIED_BINDINGS_REQUIRE_EXTERNAL_VERIFICATION',canonical_asset_id=None if identity_record is None else identity_record['canonical_asset_id'],canonical_quote_id=None if identity_record is None else identity_record['canonical_quote_id'],interval=interval,as_of=utc(now),window_start=utc(q.start),window_end_exclusive=utc(end),price_unit=quote+'/'+base,base_volume_unit=base,quote_turnover_unit=quote,overall_deadline_seconds=deadline_seconds,coverage=coverage,mode='MULTI_SOURCE' if len(usable)>1 else 'SINGLE_SOURCE' if usable else 'NO_DATA',sources=results,comparisons=comparisons,analysis_used_sources=None)
 
 def main():
     p=argparse.ArgumentParser()
