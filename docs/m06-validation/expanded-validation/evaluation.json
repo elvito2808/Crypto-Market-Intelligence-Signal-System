@@ -1,0 +1,2771 @@
+{
+  "series": {
+    "binance-BTC-1h": {
+      "count": 8760,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": []
+    },
+    "binance-BTC-30m": {
+      "count": 4320,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": []
+    },
+    "binance-BTC-5m": {
+      "count": 25920,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": []
+    },
+    "binance-SOL-1h": {
+      "count": 8760,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": [],
+      "study": {
+        "development": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 40,
+                "mean": "-0.003504566022210190950956161618"
+              },
+              "down/low": {
+                "n": 13,
+                "mean": "-0.004546594093197078392125376937"
+              },
+              "flat/high": {
+                "n": 108,
+                "mean": "-0.002624643607874793388198102630"
+              },
+              "flat/low": {
+                "n": 129,
+                "mean": "-0.002999293909149916375045099561"
+              },
+              "up/high": {
+                "n": 310,
+                "mean": "-0.003019113158193610573947500483"
+              },
+              "up/low": {
+                "n": 143,
+                "mean": "-0.003575538342610957542206826022"
+              }
+            },
+            "mean_gross": "-0.0001184628221796662179020759528",
+            "resolved_legs": 1486,
+            "base": {
+              "resolved_trades": 743,
+              "wins": 176,
+              "losses": 567,
+              "outcomes": {
+                "STOPPED": 81,
+                "EXPIRED": 647,
+                "TARGET": 15,
+                "INDETERMINATE": 24,
+                "UNTRIGGERED": 4
+              },
+              "win_rate": "0.2368775235531628532974427995",
+              "mean_gain": "0.004846173572006738233618093916",
+              "mean_loss": "-0.005590498057737846015905070691",
+              "expectancy": "-0.003118285127946396718575222814",
+              "profit_factor": "0.2690779268239769756910303326",
+              "wilson95": [
+                "0.2077078993419014444395577299",
+                "0.2687540438599769726170175866"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.4199968472109943411479385610"
+            },
+            "decisions": 4346,
+            "candidates": 771,
+            "regimes": {
+              "down/high": 1113,
+              "flat/high": 542,
+              "up/high": 1036,
+              "flat/low": 748,
+              "up/low": 417,
+              "down/low": 490
+            },
+            "weeks_with_trades": 26,
+            "mean_cluster95": [
+              "-0.003530254938152072978545798222",
+              "-0.002706315317740720458604647406"
+            ],
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.002118344359357486551684173868",
+              "10": "-0.004118225896535306885466271794"
+            }
+          },
+          "confirmed": null
+        },
+        "evaluation": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 28,
+                "mean": "-0.003490118463234181754337326050"
+              },
+              "down/low": {
+                "n": 15,
+                "mean": "-0.003717425510559955355826878855"
+              },
+              "flat/high": {
+                "n": 85,
+                "mean": "-0.001933790873552330403652687341"
+              },
+              "flat/low": {
+                "n": 167,
+                "mean": "-0.003195175074303223649055253201"
+              },
+              "up/high": {
+                "n": 279,
+                "mean": "-0.002948302786127134808949122428"
+              },
+              "up/low": {
+                "n": 161,
+                "mean": "-0.003196883856699290625433286330"
+              }
+            },
+            "mean_gross": "0.00002217484110846643359172325156",
+            "resolved_legs": 1470,
+            "base": {
+              "resolved_trades": 735,
+              "wins": 166,
+              "losses": 569,
+              "outcomes": {
+                "EXPIRED": 652,
+                "TARGET": 19,
+                "INDETERMINATE": 29,
+                "STOPPED": 64,
+                "UNTRIGGERED": 8
+              },
+              "win_rate": "0.2258503401360544217687074830",
+              "mean_gain": "0.004826688627160497291358947301",
+              "mean_loss": "-0.005254756154053149043793855049",
+              "expectancy": "-0.002977858421153196266058664313",
+              "profit_factor": "0.2679739249244242062102526842",
+              "wilson95": [
+                "0.1970909972302362204742271846",
+                "0.2574605602348550792035386584"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.2233417912593444508338125359"
+            },
+            "decisions": 4346,
+            "candidates": 772,
+            "regimes": {
+              "down/high": 966,
+              "up/high": 946,
+              "flat/high": 460,
+              "up/low": 458,
+              "flat/low": 929,
+              "down/low": 587
+            },
+            "weeks_with_trades": 26,
+            "mean_cluster95": [
+              "-0.003439032304528247346733661076",
+              "-0.002516684537778145185383667550"
+            ],
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001977847333732642032841868469",
+              "10": "-0.003977869508573750499275460204"
+            }
+          },
+          "confirmed": {
+            "by_regime": {
+              "down/high": {
+                "n": 9,
+                "mean": "-0.001320113534840657533452807716"
+              },
+              "down/low": {
+                "n": 4,
+                "mean": "-0.002090554161397735224565892872"
+              },
+              "flat/high": {
+                "n": 35,
+                "mean": "-0.001820833598465572894552174339"
+              },
+              "flat/low": {
+                "n": 38,
+                "mean": "-0.003139249750889996091054919343"
+              },
+              "up/high": {
+                "n": 54,
+                "mean": "-0.003714045842815814743418915349"
+              },
+              "up/low": {
+                "n": 19,
+                "mean": "-0.003281697369341060681677059355"
+              }
+            },
+            "mean_gross": "0.00006818636464882285336660689623",
+            "resolved_legs": 318,
+            "base": {
+              "resolved_trades": 159,
+              "wins": 36,
+              "losses": 123,
+              "outcomes": {
+                "EXPIRED": 142,
+                "INDETERMINATE": 3,
+                "TARGET": 3,
+                "UNTRIGGERED": 1,
+                "STOPPED": 14
+              },
+              "win_rate": "0.2264150943396226415094339623",
+              "mean_gain": "0.004666568974940321465887964564",
+              "mean_loss": "-0.005155862711924044579977269583",
+              "expectancy": "-0.002931915914898150380913442985",
+              "profit_factor": "0.2649071827838678852874703735",
+              "wilson95": [
+                "0.1682654154969270448557792850",
+                "0.2974730690180863178230447992"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.5169101611459265890778871979"
+            },
+            "decisions": 2143,
+            "candidates": 163,
+            "regimes": {
+              "up/high": 475,
+              "flat/high": 283,
+              "down/high": 627,
+              "down/low": 261,
+              "up/low": 122,
+              "flat/low": 375
+            },
+            "weeks_with_trades": 13,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001931881821715825969486759680",
+              "10": "-0.003931950008080474792340126298"
+            }
+          }
+        }
+      }
+    },
+    "binance-SOL-30m": {
+      "count": 4320,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": [],
+      "study": {
+        "development": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 4,
+                "mean": "-0.003126043080821824701764448050"
+              },
+              "down/low": {
+                "n": 13,
+                "mean": "-0.003553250161334673122151111075"
+              },
+              "flat/high": {
+                "n": 10,
+                "mean": "-0.002703136397021560705780156437"
+              },
+              "flat/low": {
+                "n": 180,
+                "mean": "-0.002979334435917311302473884862"
+              },
+              "up/high": {
+                "n": 35,
+                "mean": "-0.001656792371551759592393904856"
+              },
+              "up/low": {
+                "n": 99,
+                "mean": "-0.003384097254774821081444778251"
+              }
+            },
+            "mean_gross": "0.00002343295564170724210966658035",
+            "resolved_legs": 682,
+            "base": {
+              "resolved_trades": 341,
+              "wins": 47,
+              "losses": 294,
+              "outcomes": {
+                "EXPIRED": 303,
+                "TARGET": 10,
+                "STOPPED": 28,
+                "INDETERMINATE": 9,
+                "UNTRIGGERED": 2
+              },
+              "win_rate": "0.1378299120234604105571847507",
+              "mean_gain": "0.003709974294695251517709425138",
+              "mean_loss": "-0.004045544693651923078324101265",
+              "expectancy": "-0.002976602193791755318753497927",
+              "profit_factor": "0.1466035289820056100187659830",
+              "wilson95": [
+                "0.1052572016630647091619308658",
+                "0.1784719075859354114731665238"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.1564847358997314234556848702"
+            },
+            "decisions": 2126,
+            "candidates": 352,
+            "regimes": {
+              "up/high": 141,
+              "up/low": 321,
+              "flat/low": 988,
+              "down/low": 465,
+              "down/high": 153,
+              "flat/high": 58
+            },
+            "weeks_with_trades": 7,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001976590477313934465132443094",
+              "10": "-0.003976613910269576172374552736"
+            }
+          },
+          "confirmed": null
+        },
+        "evaluation": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 21,
+                "mean": "-0.001664951342753136729037591676"
+              },
+              "down/low": {
+                "n": 4,
+                "mean": "0.002475730741993733223473834214"
+              },
+              "flat/high": {
+                "n": 40,
+                "mean": "-0.001946381791858867735901426444"
+              },
+              "flat/low": {
+                "n": 104,
+                "mean": "-0.003426555125895179197980764090"
+              },
+              "up/high": {
+                "n": 79,
+                "mean": "-0.002118078324600292600391134832"
+              },
+              "up/low": {
+                "n": 59,
+                "mean": "-0.003127012369142742319677878518"
+              }
+            },
+            "mean_gross": "0.0003585183070366487949062189521",
+            "resolved_legs": 614,
+            "base": {
+              "resolved_trades": 307,
+              "wins": 61,
+              "losses": 246,
+              "outcomes": {
+                "EXPIRED": 276,
+                "STOPPED": 22,
+                "INDETERMINATE": 8,
+                "TARGET": 9,
+                "UNTRIGGERED": 1
+              },
+              "win_rate": "0.1986970684039087947882736156",
+              "mean_gain": "0.005037344278966493008052136697",
+              "mean_loss": "-0.004546251944866240935874087138",
+              "expectancy": "-0.002642019470423906178286140381",
+              "profit_factor": "0.2747532649439049674360774910",
+              "wilson95": [
+                "0.1579058805074770512196041797",
+                "0.2469356851002150980937438407"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.4220878291586384071933204881"
+            },
+            "decisions": 2126,
+            "candidates": 316,
+            "regimes": {
+              "down/low": 343,
+              "flat/low": 590,
+              "up/low": 242,
+              "up/high": 267,
+              "down/high": 506,
+              "flat/high": 178
+            },
+            "weeks_with_trades": 7,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001641840211270387853888687269",
+              "10": "-0.003642198729577424502683593485"
+            }
+          },
+          "confirmed": null
+        }
+      }
+    },
+    "binance-SOL-5m": {
+      "count": 25920,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": [],
+      "study": {
+        "development": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 0,
+                "mean": null
+              },
+              "down/low": {
+                "n": 8,
+                "mean": "-0.003231563133242904838304816465"
+              },
+              "flat/high": {
+                "n": 0,
+                "mean": null
+              },
+              "flat/low": {
+                "n": 1816,
+                "mean": "-0.002964361779828950335350077090"
+              },
+              "up/high": {
+                "n": 3,
+                "mean": "-0.003438697257618318111268535216"
+              },
+              "up/low": {
+                "n": 287,
+                "mean": "-0.002790567123668748339971882138"
+              }
+            },
+            "mean_gross": "0.00005763500809345391047407710596",
+            "resolved_legs": 4228,
+            "base": {
+              "resolved_trades": 2114,
+              "wins": 84,
+              "losses": 2030,
+              "outcomes": {
+                "EXPIRED": 1888,
+                "STOPPED": 177,
+                "INDETERMINATE": 79,
+                "UNTRIGGERED": 64,
+                "TARGET": 49
+              },
+              "win_rate": "0.03973509933774834437086092715",
+              "mean_gain": "0.001396772159558689187057361727",
+              "mean_loss": "-0.003122005524583267323803316605",
+              "expectancy": "-0.002942451444418686270391634022",
+              "profit_factor": "0.01851292965892780668526121772",
+              "wilson95": [
+                "0.03220879689490617123451862724",
+                "0.04893117126890740198077754975"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.08162664457655199298314004483"
+            },
+            "decisions": 12926,
+            "candidates": 2257,
+            "regimes": {
+              "up/low": 952,
+              "flat/low": 10804,
+              "down/low": 1106,
+              "up/high": 18,
+              "flat/high": 8,
+              "down/high": 38
+            },
+            "weeks_with_trades": 7,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001942422626914639543436396964",
+              "10": "-0.003942480261922732997346871057"
+            }
+          },
+          "confirmed": null
+        },
+        "evaluation": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 5,
+                "mean": "0.00009944556467668963355994170992"
+              },
+              "down/low": {
+                "n": 28,
+                "mean": "-0.002160579464994206553728228170"
+              },
+              "flat/high": {
+                "n": 26,
+                "mean": "-0.003080438298087496744791222750"
+              },
+              "flat/low": {
+                "n": 1486,
+                "mean": "-0.002935349075103436598417299765"
+              },
+              "up/high": {
+                "n": 53,
+                "mean": "-0.002351443122006146357172022433"
+              },
+              "up/low": {
+                "n": 385,
+                "mean": "-0.003116022549573917855109485061"
+              }
+            },
+            "mean_gross": "0.00006196168402744299651871207610",
+            "resolved_legs": 3966,
+            "base": {
+              "resolved_trades": 1983,
+              "wins": 159,
+              "losses": 1824,
+              "outcomes": {
+                "EXPIRED": 1801,
+                "TARGET": 35,
+                "STOPPED": 147,
+                "INDETERMINATE": 81,
+                "UNTRIGGERED": 64
+              },
+              "win_rate": "0.08018154311649016641452344932",
+              "mean_gain": "0.001925680216420136741271659740",
+              "mean_loss": "-0.003362114824568816836051936822",
+              "expectancy": "-0.002938131258498598167976065996",
+              "profit_factor": "0.04992797101112636100565370955",
+              "wilson95": [
+                "0.06902410887968472767337358131",
+                "0.09296243297649545297112268855"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.4322037757677745056794278502"
+            },
+            "decisions": 12926,
+            "candidates": 2128,
+            "regimes": {
+              "flat/low": 9273,
+              "down/low": 1891,
+              "up/low": 1293,
+              "up/high": 171,
+              "down/high": 214,
+              "flat/high": 84
+            },
+            "weeks_with_trades": 7,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001938100277656584446477806635",
+              "10": "-0.003938162239340611889474325352"
+            }
+          },
+          "confirmed": null
+        }
+      }
+    },
+    "gate-BTC-1h": {
+      "count": 8760,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": []
+    },
+    "gate-BTC-30m": {
+      "count": 4320,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": []
+    },
+    "gate-BTC-5m": {
+      "count": 8800,
+      "missing_count": 17120,
+      "first_missing": [
+        1789689600
+      ],
+      "last_missing": [
+        1794825300
+      ]
+    },
+    "gate-SOL-1h": {
+      "count": 8760,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": [],
+      "study": {
+        "development": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 41,
+                "mean": "-0.003950166620386333474540943461"
+              },
+              "down/low": {
+                "n": 13,
+                "mean": "-0.004605027027114284648604612870"
+              },
+              "flat/high": {
+                "n": 108,
+                "mean": "-0.002588936350283057175216813996"
+              },
+              "flat/low": {
+                "n": 125,
+                "mean": "-0.003065712548058509681699098453"
+              },
+              "up/high": {
+                "n": 315,
+                "mean": "-0.002971098698436255158444183133"
+              },
+              "up/low": {
+                "n": 139,
+                "mean": "-0.003477282648233600963413010350"
+              }
+            },
+            "mean_gross": "-0.0001093134374140159859873048408",
+            "resolved_legs": 1482,
+            "base": {
+              "resolved_trades": 741,
+              "wins": 173,
+              "losses": 568,
+              "outcomes": {
+                "STOPPED": 82,
+                "EXPIRED": 641,
+                "TARGET": 18,
+                "INDETERMINATE": 26,
+                "UNTRIGGERED": 5
+              },
+              "win_rate": "0.2334682860998650472334682861",
+              "mean_gain": "0.005117352939875135960704887906",
+              "mean_loss": "-0.005614756714500877971919214088",
+              "expectancy": "-0.003109149467257894962008323874",
+              "profit_factor": "0.2775953552592864892017202961",
+              "wilson95": [
+                "0.2044307938270658796448106873",
+                "0.2652551098603758529329615532"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.4200305602716468590831918506"
+            },
+            "decisions": 4346,
+            "candidates": 772,
+            "regimes": {
+              "down/high": 1114,
+              "flat/high": 543,
+              "up/high": 1038,
+              "up/low": 422,
+              "flat/low": 741,
+              "down/low": 488
+            },
+            "weeks_with_trades": 26,
+            "mean_cluster95": [
+              "-0.003524846934872329152544982994",
+              "-0.002693451999643460771471664754"
+            ],
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.002109204123976601970001317541",
+              "10": "-0.004109094810539187954015330219"
+            }
+          },
+          "confirmed": null
+        },
+        "evaluation": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 27,
+                "mean": "-0.003194270150442933925498423542"
+              },
+              "down/low": {
+                "n": 14,
+                "mean": "-0.003633525604171996496716362521"
+              },
+              "flat/high": {
+                "n": 82,
+                "mean": "-0.001814432211558142369928523786"
+              },
+              "flat/low": {
+                "n": 170,
+                "mean": "-0.003278856496216577411958974436"
+              },
+              "up/high": {
+                "n": 276,
+                "mean": "-0.002783170600975071438539912184"
+              },
+              "up/low": {
+                "n": 158,
+                "mean": "-0.003224050865402969362050088466"
+              }
+            },
+            "mean_gross": "0.00008284941741671396014161427084",
+            "resolved_legs": 1454,
+            "base": {
+              "resolved_trades": 727,
+              "wins": 166,
+              "losses": 561,
+              "outcomes": {
+                "EXPIRED": 641,
+                "TARGET": 23,
+                "STOPPED": 63,
+                "INDETERMINATE": 27,
+                "UNTRIGGERED": 8
+              },
+              "win_rate": "0.2283356258596973865199449794",
+              "mean_gain": "0.004962726678030326893059211176",
+              "mean_loss": "-0.005248968715473754263455276134",
+              "expectancy": "-0.002917274856709411110798598143",
+              "profit_factor": "0.2797638523395439298597680204",
+              "wilson95": [
+                "0.1992970688954791448365002847",
+                "0.2602301391890086566241719050"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.2233417912593444508338125359"
+            },
+            "decisions": 4346,
+            "candidates": 762,
+            "regimes": {
+              "down/high": 965,
+              "up/high": 951,
+              "flat/high": 459,
+              "up/low": 459,
+              "flat/low": 923,
+              "down/low": 589
+            },
+            "weeks_with_trades": 26,
+            "mean_cluster95": [
+              "-0.003382659706436503946731893509",
+              "-0.002451890006982318274865302777"
+            ],
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001917233432000702753818527349",
+              "10": "-0.003917316281418119467778668956"
+            }
+          },
+          "confirmed": {
+            "by_regime": {
+              "down/high": {
+                "n": 9,
+                "mean": "-0.001374883872203246635178740257"
+              },
+              "down/low": {
+                "n": 3,
+                "mean": "-0.002787121783722806558617367708"
+              },
+              "flat/high": {
+                "n": 34,
+                "mean": "-0.002041851372592023195767109403"
+              },
+              "flat/low": {
+                "n": 38,
+                "mean": "-0.002957717192132748264694796430"
+              },
+              "up/high": {
+                "n": 54,
+                "mean": "-0.003440045192498212963830500341"
+              },
+              "up/low": {
+                "n": 20,
+                "mean": "-0.002876682790722515634761989503"
+              }
+            },
+            "mean_gross": "0.0001784473141387735093207434032",
+            "resolved_legs": 316,
+            "base": {
+              "resolved_trades": 158,
+              "wins": 36,
+              "losses": 122,
+              "outcomes": {
+                "EXPIRED": 143,
+                "UNTRIGGERED": 1,
+                "STOPPED": 11,
+                "TARGET": 4,
+                "INDETERMINATE": 6
+              },
+              "win_rate": "0.2278481012658227848101265823",
+              "mean_gain": "0.004589691754675780165111759531",
+              "mean_loss": "-0.005008823930720104596664384438",
+              "expectancy": "-0.002821820356832434650943237710",
+              "profit_factor": "0.2703898740710641623323516882",
+              "wilson95": [
+                "0.1693633330550342813692295713",
+                "0.2992528941696100622358756677"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.5170402756645484650496733196"
+            },
+            "decisions": 2143,
+            "candidates": 165,
+            "regimes": {
+              "up/high": 479,
+              "flat/high": 283,
+              "down/high": 629,
+              "down/low": 259,
+              "up/low": 119,
+              "flat/low": 374
+            },
+            "weeks_with_trades": 13,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001821731133175365264188577335",
+              "10": "-0.003821909580489504037697898081"
+            }
+          }
+        }
+      }
+    },
+    "gate-SOL-30m": {
+      "count": 4320,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": [],
+      "study": {
+        "development": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 4,
+                "mean": "-0.003304557270640725360344028496"
+              },
+              "down/low": {
+                "n": 13,
+                "mean": "-0.003193771785010447209802893106"
+              },
+              "flat/high": {
+                "n": 10,
+                "mean": "-0.002830349199259888296897587856"
+              },
+              "flat/low": {
+                "n": 172,
+                "mean": "-0.002986349068557471133753920273"
+              },
+              "up/high": {
+                "n": 32,
+                "mean": "-0.001731999846575942463820946606"
+              },
+              "up/low": {
+                "n": 102,
+                "mean": "-0.003333217431181143814721143134"
+              }
+            },
+            "mean_gross": "0.00002073690973971629790845194775",
+            "resolved_legs": 666,
+            "base": {
+              "resolved_trades": 333,
+              "wins": 46,
+              "losses": 287,
+              "outcomes": {
+                "EXPIRED": 300,
+                "UNTRIGGERED": 10,
+                "INDETERMINATE": 9,
+                "STOPPED": 25,
+                "TARGET": 8
+              },
+              "win_rate": "0.1381381381381381381381381381",
+              "mean_gain": "0.003321505428995866022777939293",
+              "mean_loss": "-0.003989178456017070725209323997",
+              "expectancy": "-0.002979294195624893276538410756",
+              "profit_factor": "0.1334527220781987413963818749",
+              "wilson95": [
+                "0.1051862859558054343267393462",
+                "0.1793438908394597585710500006"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.1567116262418329902443390316"
+            },
+            "decisions": 2126,
+            "candidates": 352,
+            "regimes": {
+              "up/high": 141,
+              "up/low": 326,
+              "flat/low": 991,
+              "down/low": 460,
+              "down/high": 152,
+              "flat/high": 56
+            },
+            "weeks_with_trades": 7,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001979283827170023418389456523",
+              "10": "-0.003979304564079763134687364976"
+            }
+          },
+          "confirmed": null
+        },
+        "evaluation": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 21,
+                "mean": "-0.002277009646179669973268512156"
+              },
+              "down/low": {
+                "n": 6,
+                "mean": "0.003175924467394926365328754226"
+              },
+              "flat/high": {
+                "n": 37,
+                "mean": "-0.002274371672913508387648872112"
+              },
+              "flat/low": {
+                "n": 99,
+                "mean": "-0.003261152232703926303508396262"
+              },
+              "up/high": {
+                "n": 74,
+                "mean": "-0.002225823167193168274059318117"
+              },
+              "up/low": {
+                "n": 62,
+                "mean": "-0.003341074349087576578880134014"
+              }
+            },
+            "mean_gross": "0.0002993620775088511502773773358",
+            "resolved_legs": 598,
+            "base": {
+              "resolved_trades": 299,
+              "wins": 61,
+              "losses": 238,
+              "outcomes": {
+                "EXPIRED": 271,
+                "STOPPED": 20,
+                "INDETERMINATE": 13,
+                "UNTRIGGERED": 3,
+                "TARGET": 8
+              },
+              "win_rate": "0.2040133779264214046822742475",
+              "mean_gain": "0.004621203181211595535655928620",
+              "mean_loss": "-0.004577808389792115770936870685",
+              "expectancy": "-0.002701086965607412126448038723",
+              "profit_factor": "0.2587321103429520639442337367",
+              "wilson95": [
+                "0.1622260849610895095980057169",
+                "0.2533099576433611339067175444"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.4220878291586384071933204881"
+            },
+            "decisions": 2126,
+            "candidates": 315,
+            "regimes": {
+              "down/low": 349,
+              "flat/low": 589,
+              "up/low": 242,
+              "up/high": 265,
+              "down/high": 498,
+              "flat/high": 183
+            },
+            "weeks_with_trades": 7,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001700937284568657700872900035",
+              "10": "-0.003701236646646166552023177418"
+            }
+          },
+          "confirmed": null
+        }
+      }
+    },
+    "gate-SOL-5m": {
+      "count": 8800,
+      "missing_count": 17120,
+      "first_missing": [
+        1789689600
+      ],
+      "last_missing": [
+        1794825300
+      ],
+      "study": {
+        "development": {
+          "single": null,
+          "confirmed": null
+        },
+        "evaluation": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 3,
+                "mean": "0.0008946277431993848264268348320"
+              },
+              "down/low": {
+                "n": 27,
+                "mean": "-0.002159406613523936431959867665"
+              },
+              "flat/high": {
+                "n": 19,
+                "mean": "-0.002953533398108374104471201069"
+              },
+              "flat/low": {
+                "n": 942,
+                "mean": "-0.002979740703741576473572987424"
+              },
+              "up/high": {
+                "n": 39,
+                "mean": "-0.002056189674107422339562862885"
+              },
+              "up/low": {
+                "n": 263,
+                "mean": "-0.003053601195344435373146358997"
+              }
+            },
+            "mean_gross": "0.00005968621571959776505067968979",
+            "resolved_legs": 2586,
+            "base": {
+              "resolved_trades": 1293,
+              "wins": 110,
+              "losses": 1183,
+              "outcomes": {
+                "UNTRIGGERED": 80,
+                "TARGET": 32,
+                "EXPIRED": 1170,
+                "STOPPED": 91,
+                "INDETERMINATE": 58
+              },
+              "win_rate": "0.08507347254447022428460943542",
+              "mean_gain": "0.002211441977198311252433435303",
+              "mean_loss": "-0.003419442182571227800018989726",
+              "expectancy": "-0.002940403313603981631596896339",
+              "profit_factor": "0.06013512591692082205008789130",
+              "wilson95": [
+                "0.07106835319220336410743018967",
+                "0.1015368439267046042982717865"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.2384793487454186636594305047"
+            },
+            "decisions": 8766,
+            "candidates": 1431,
+            "regimes": {
+              "flat/low": 6034,
+              "down/low": 1303,
+              "up/low": 1036,
+              "down/high": 177,
+              "flat/high": 80,
+              "up/high": 136
+            },
+            "weeks_with_trades": 5,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001940373470496121832714371007",
+              "10": "-0.003940433156711841430479421677"
+            }
+          },
+          "confirmed": null
+        }
+      }
+    },
+    "kucoin-BTC-1h": {
+      "count": 8760,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": []
+    },
+    "kucoin-BTC-30m": {
+      "count": 4320,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": []
+    },
+    "kucoin-BTC-5m": {
+      "count": 25920,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": []
+    },
+    "kucoin-SOL-1h": {
+      "count": 8760,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": [],
+      "study": {
+        "development": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 39,
+                "mean": "-0.003269088121875489225548728283"
+              },
+              "down/low": {
+                "n": 13,
+                "mean": "-0.004526212625483952429995251425"
+              },
+              "flat/high": {
+                "n": 112,
+                "mean": "-0.002231629082013934579232497796"
+              },
+              "flat/low": {
+                "n": 134,
+                "mean": "-0.002953682220562556073663495858"
+              },
+              "up/high": {
+                "n": 308,
+                "mean": "-0.003171334279396494835098026948"
+              },
+              "up/low": {
+                "n": 142,
+                "mean": "-0.003704184142423871371019894237"
+              }
+            },
+            "mean_gross": "-0.0001216211776269869938949924348",
+            "resolved_legs": 1496,
+            "base": {
+              "resolved_trades": 748,
+              "wins": 178,
+              "losses": 570,
+              "outcomes": {
+                "INDETERMINATE": 18,
+                "EXPIRED": 646,
+                "STOPPED": 83,
+                "TARGET": 19,
+                "UNTRIGGERED": 11
+              },
+              "win_rate": "0.2379679144385026737967914439",
+              "mean_gain": "0.004973157694091966013906792582",
+              "mean_loss": "-0.005649225002547471478073181105",
+              "expectancy": "-0.003121438745860546513404149929",
+              "profit_factor": "0.2749087129554834451949760064",
+              "wilson95": [
+                "0.2088377744085802148087016775",
+                "0.2697758058987611187913545046"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.4199498342630770474573530601"
+            },
+            "decisions": 4346,
+            "candidates": 777,
+            "regimes": {
+              "down/high": 1114,
+              "flat/high": 538,
+              "up/high": 1034,
+              "flat/low": 746,
+              "up/low": 423,
+              "down/low": 491
+            },
+            "weeks_with_trades": 26,
+            "mean_cluster95": [
+              "-0.003469339879514747899550442043",
+              "-0.002773537612206345127257857815"
+            ],
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.002121499556449360006901097416",
+              "10": "-0.004121377935271733019907202434"
+            }
+          },
+          "confirmed": null
+        },
+        "evaluation": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 29,
+                "mean": "-0.003376124994335096006211890999"
+              },
+              "down/low": {
+                "n": 15,
+                "mean": "-0.003801519542141070422836594457"
+              },
+              "flat/high": {
+                "n": 84,
+                "mean": "-0.001886823110793056445571602607"
+              },
+              "flat/low": {
+                "n": 162,
+                "mean": "-0.003324189524593031739966573908"
+              },
+              "up/high": {
+                "n": 277,
+                "mean": "-0.002832656475488158606475525219"
+              },
+              "up/low": {
+                "n": 169,
+                "mean": "-0.003158850644957746215340404271"
+              }
+            },
+            "mean_gross": "0.00005111762077001267089283088016",
+            "resolved_legs": 1472,
+            "base": {
+              "resolved_trades": 736,
+              "wins": 161,
+              "losses": 575,
+              "outcomes": {
+                "EXPIRED": 650,
+                "TARGET": 21,
+                "STOPPED": 65,
+                "UNTRIGGERED": 14,
+                "INDETERMINATE": 24
+              },
+              "win_rate": "0.21875",
+              "mean_gain": "0.004980087870166405254591712493",
+              "mean_loss": "-0.0051690921948928556768709702",
+              "expectancy": "-0.002948959055661142348113508360",
+              "profit_factor": "0.2697619912882008360557386054",
+              "wilson95": [
+                "0.1903856170876588721943826066",
+                "0.2500351432480670453533735618"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.2231179896462467644521138913"
+            },
+            "decisions": 4346,
+            "candidates": 774,
+            "regimes": {
+              "down/high": 964,
+              "up/high": 947,
+              "flat/high": 457,
+              "up/low": 461,
+              "flat/low": 927,
+              "down/low": 590
+            },
+            "weeks_with_trades": 26,
+            "mean_cluster95": [
+              "-0.003439267172206135946430101233",
+              "-0.002458650939116148749796915487"
+            ],
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001948933496850757341778061946",
+              "10": "-0.003948984614471527354448954773"
+            }
+          },
+          "confirmed": {
+            "by_regime": {
+              "down/high": {
+                "n": 8,
+                "mean": "-0.001832221883278785298981986932"
+              },
+              "down/low": {
+                "n": 4,
+                "mean": "-0.002302517579429674734142816277"
+              },
+              "flat/high": {
+                "n": 33,
+                "mean": "-0.001851600720322501392352617525"
+              },
+              "flat/low": {
+                "n": 33,
+                "mean": "-0.003244912763443200490043866942"
+              },
+              "up/high": {
+                "n": 50,
+                "mean": "-0.002825910969186549948063281224"
+              },
+              "up/low": {
+                "n": 19,
+                "mean": "-0.002951381297380169269454961400"
+              }
+            },
+            "mean_gross": "0.0003513802441228655434149899912",
+            "resolved_legs": 294,
+            "base": {
+              "resolved_trades": 147,
+              "wins": 34,
+              "losses": 113,
+              "outcomes": {
+                "EXPIRED": 135,
+                "UNTRIGGERED": 5,
+                "TARGET": 2,
+                "STOPPED": 10,
+                "INDETERMINATE": 8
+              },
+              "win_rate": "0.2312925170068027210884353741",
+              "mean_gain": "0.004446456312200547967937104085",
+              "mean_loss": "-0.004784107062589260954691867386",
+              "expectancy": "-0.002649146826243318754900132488",
+              "profit_factor": "0.2796492204809736313850829855",
+              "wilson95": [
+                "0.1704978338889387150059763304",
+                "0.3057739638114304139345811817"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.5169969119226638023630504834"
+            },
+            "decisions": 2143,
+            "candidates": 160,
+            "regimes": {
+              "up/high": 476,
+              "flat/high": 281,
+              "down/high": 624,
+              "down/low": 263,
+              "up/low": 123,
+              "flat/low": 376
+            },
+            "weeks_with_trades": 13,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001648971136121257322128424996",
+              "10": "-0.003649322516365380187671839973"
+            }
+          }
+        }
+      }
+    },
+    "kucoin-SOL-30m": {
+      "count": 4320,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": [],
+      "study": {
+        "development": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 4,
+                "mean": "-0.003137833248097174576604375674"
+              },
+              "down/low": {
+                "n": 12,
+                "mean": "-0.003101342749727551191392658448"
+              },
+              "flat/high": {
+                "n": 9,
+                "mean": "-0.003025575165845043647768884505"
+              },
+              "flat/low": {
+                "n": 166,
+                "mean": "-0.003212077191880622018054708694"
+              },
+              "up/high": {
+                "n": 30,
+                "mean": "-0.001565845990594087411826786623"
+              },
+              "up/low": {
+                "n": 94,
+                "mean": "-0.003461059966810943270547939923"
+              }
+            },
+            "mean_gross": "-0.0001192819481029774827843064952",
+            "resolved_legs": 630,
+            "base": {
+              "resolved_trades": 315,
+              "wins": 42,
+              "losses": 273,
+              "outcomes": {
+                "EXPIRED": 284,
+                "UNTRIGGERED": 19,
+                "INDETERMINATE": 11,
+                "STOPPED": 25,
+                "TARGET": 6
+              },
+              "win_rate": "0.1333333333333333333333333333",
+              "mean_gain": "0.002944124107732655012083037348",
+              "mean_loss": "-0.004051907199475204251736001934",
+              "expectancy": "-0.003119103025180823016560130029",
+              "profit_factor": "0.1117849319152898468125121362",
+              "wilson95": [
+                "0.1001772094472698079303047057",
+                "0.1753251089453113358100353250"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.1564572592194772645900465449"
+            },
+            "decisions": 2126,
+            "candidates": 345,
+            "regimes": {
+              "up/high": 140,
+              "up/low": 323,
+              "flat/low": 994,
+              "down/low": 461,
+              "down/high": 153,
+              "flat/high": 55
+            },
+            "weeks_with_trades": 7,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.002119162666154874505301522175",
+              "10": "-0.004119043384206771527818737876"
+            }
+          },
+          "confirmed": null
+        },
+        "evaluation": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 21,
+                "mean": "-0.001690902004124691617839383765"
+              },
+              "down/low": {
+                "n": 6,
+                "mean": "-0.0006531498018927812266946478119"
+              },
+              "flat/high": {
+                "n": 38,
+                "mean": "-0.002165697173885365856567509912"
+              },
+              "flat/low": {
+                "n": 93,
+                "mean": "-0.003212174795948054887484903640"
+              },
+              "up/high": {
+                "n": 74,
+                "mean": "-0.002260472153809317067946983216"
+              },
+              "up/low": {
+                "n": 60,
+                "mean": "-0.003268340776168644628816884979"
+              }
+            },
+            "mean_gross": "0.0003161180967314109548653589271",
+            "resolved_legs": 584,
+            "base": {
+              "resolved_trades": 292,
+              "wins": 57,
+              "losses": 235,
+              "outcomes": {
+                "EXPIRED": 268,
+                "STOPPED": 16,
+                "INDETERMINATE": 11,
+                "UNTRIGGERED": 8,
+                "TARGET": 8
+              },
+              "win_rate": "0.1952054794520547945205479452",
+              "mean_gain": "0.004694974767572567238702664012",
+              "mean_loss": "-0.004474236328648649752270630064",
+              "expectancy": "-0.002684356080413686161566939100",
+              "profit_factor": "0.2545196610525701843135541831",
+              "wilson95": [
+                "0.1538239112261434588454585540",
+                "0.2445027608848781148615522249"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.4220258002355208221817792528"
+            },
+            "decisions": 2126,
+            "candidates": 311,
+            "regimes": {
+              "down/low": 355,
+              "flat/low": 581,
+              "up/low": 244,
+              "up/high": 264,
+              "down/high": 496,
+              "flat/high": 186
+            },
+            "weeks_with_trades": 7,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001684198021365320456089506423",
+              "10": "-0.003684514139462051867044371777"
+            }
+          },
+          "confirmed": null
+        }
+      }
+    },
+    "kucoin-SOL-5m": {
+      "count": 25920,
+      "missing_count": 0,
+      "first_missing": [],
+      "last_missing": [],
+      "study": {
+        "development": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 0,
+                "mean": null
+              },
+              "down/low": {
+                "n": 8,
+                "mean": "-0.003314165285583043513200000706"
+              },
+              "flat/high": {
+                "n": 0,
+                "mean": null
+              },
+              "flat/low": {
+                "n": 1664,
+                "mean": "-0.002924538246506905649276155783"
+              },
+              "up/high": {
+                "n": 3,
+                "mean": "-0.003686004963934209999272974196"
+              },
+              "up/low": {
+                "n": 286,
+                "mean": "-0.002924540157232694558104813529"
+              }
+            },
+            "mean_gross": "0.00007281627983407614117917375196",
+            "resolved_legs": 3922,
+            "base": {
+              "resolved_trades": 1961,
+              "wins": 74,
+              "losses": 1887,
+              "outcomes": {
+                "TARGET": 52,
+                "EXPIRED": 1748,
+                "UNTRIGGERED": 203,
+                "STOPPED": 161,
+                "INDETERMINATE": 75
+              },
+              "win_rate": "0.03773584905660377358490566038",
+              "mean_gain": "0.001369923321275522740452261238",
+              "mean_loss": "-0.003095811229521408216698667802",
+              "expectancy": "-0.002927292944585674973032595008",
+              "profit_factor": "0.01735328132251156006066742440",
+              "wilson95": [
+                "0.03016541531700271728583882534",
+                "0.04711389310154868146304759887"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.08152168193334632625219255506"
+            },
+            "decisions": 12926,
+            "candidates": 2239,
+            "regimes": {
+              "up/low": 958,
+              "flat/low": 10786,
+              "down/low": 1119,
+              "up/high": 17,
+              "flat/high": 10,
+              "down/high": 36
+            },
+            "weeks_with_trades": 7,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001927256536445757934962005437",
+              "10": "-0.003927329352725592011103184599"
+            }
+          },
+          "confirmed": null
+        },
+        "evaluation": {
+          "single": {
+            "by_regime": {
+              "down/high": {
+                "n": 4,
+                "mean": "0.0007234992332594043936875759265"
+              },
+              "down/low": {
+                "n": 28,
+                "mean": "-0.002182302578445800791071667471"
+              },
+              "flat/high": {
+                "n": 23,
+                "mean": "-0.002575119039337597257915905055"
+              },
+              "flat/low": {
+                "n": 1390,
+                "mean": "-0.002862768356914494697654254197"
+              },
+              "up/high": {
+                "n": 49,
+                "mean": "-0.001747141134635353699160288248"
+              },
+              "up/low": {
+                "n": 339,
+                "mean": "-0.003079700792687941811117040911"
+              }
+            },
+            "mean_gross": "0.0001489879589718993239044237093",
+            "resolved_legs": 3666,
+            "base": {
+              "resolved_trades": 1833,
+              "wins": 149,
+              "losses": 1684,
+              "outcomes": {
+                "EXPIRED": 1659,
+                "UNTRIGGERED": 206,
+                "INDETERMINATE": 91,
+                "STOPPED": 125,
+                "TARGET": 49
+              },
+              "win_rate": "0.08128750681942171303873431533",
+              "mean_gain": "0.001926222011319806174775855949",
+              "mean_loss": "-0.003273944057769805758026050505",
+              "expectancy": "-0.002851235522966558525081432905",
+              "profit_factor": "0.05205701579694616544863963884",
+              "wilson95": [
+                "0.06963510098007630063322021412",
+                "0.09469131671429647489625385697"
+              ],
+              "activation": null,
+              "exposure": null,
+              "net_return": null,
+              "max_drawdown": null,
+              "buy_hold": "-0.4320240925828511309836927933"
+            },
+            "decisions": 12926,
+            "candidates": 2130,
+            "regimes": {
+              "flat/low": 9274,
+              "down/low": 1890,
+              "up/low": 1301,
+              "up/high": 167,
+              "down/high": 209,
+              "flat/high": 85
+            },
+            "weeks_with_trades": 7,
+            "mean_cluster95": null,
+            "turnover_legs": null,
+            "gross": null,
+            "stress": {
+              "0": "-0.001851161028987072575419480699",
+              "10": "-0.003851310016946044474743385110"
+            }
+          },
+          "confirmed": null
+        }
+      }
+    }
+  },
+  "cross": {
+    "binance-BTC-1h-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9997380848866596787769869263231169619232351854304368266982196230107330",
+          "actual": "0.9997380848866596787769869088",
+          "difference": "1.752311696192323518543043683E-26"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "1.118255555555555555555555556",
+        "ema20": "0.8597206057760784100111141722",
+        "rsi14": "0.05749965896301056888492484263",
+        "macd": "0.3001555061461044140253659019",
+        "macd_signal": "0.1113855353439277974234402791",
+        "macd_histogram": "0.2632378629906049519500651166",
+        "atr14": "8.507564267532189535183590810",
+        "bb_middle20": "1.118255555555555555555555556",
+        "bb_upper20": "2.807152302131991608153431367",
+        "bb_lower20": "2.228492099231328557761930224",
+        "price_change_pct": "0.01151257328087335154351644438",
+        "volume_change_pct": "31.10395827715716659014454538",
+        "return_volatility20_pct": "0.004512722221175561112869114517"
+      },
+      "overlap": 8760,
+      "pairs": 8759,
+      "r": "0.9997380848866596787769869088",
+      "sd": [
+        "0.4995617710704604985686045355",
+        "0.4988570366298419464017318090"
+      ],
+      "mean_abs_return_delta": "0.008711189958250908998548590031",
+      "flags": {
+        "open": [],
+        "high": [],
+        "low": [
+          1784534400
+        ],
+        "close": []
+      },
+      "mean_close": "0.00007286227204020601538021375833",
+      "maximum": {
+        "open": "0.0010146528768144864409909885",
+        "high": "0.008334734748910583785474254",
+        "low": "0.011786053882725832012678288",
+        "close": "0.0010064784537740486245289928"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 0,
+        "low": 1,
+        "close": 0
+      },
+      "base_totals": [
+        "7050244.78219000",
+        "1142192.83402792677684896334"
+      ]
+    },
+    "binance-BTC-1h-gate": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9998322153938636754473588587457481602420818228764391984760906406660790",
+          "actual": "0.9998322153938636754473588610",
+          "difference": "2.254251839757918177123560802E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.8898111111111111111111111111",
+        "ema20": "0.9512757822872658984740561357",
+        "rsi14": "0.03856147609526803317470221949",
+        "macd": "0.4613099323762135392481164821",
+        "macd_signal": "0.2267277665920555097077954941",
+        "macd_histogram": "0.3239528591506667699665276536",
+        "atr14": "1.606540582101329921794679415",
+        "bb_middle20": "0.8898111111111111111111111111",
+        "bb_upper20": "2.199931405855381494605205228",
+        "bb_lower20": "2.421333648092800889859112058",
+        "price_change_pct": "0.005968382055374199748999109092",
+        "volume_change_pct": "26.57029976633033628376326927",
+        "return_volatility20_pct": "0.002261921255680012887085525402"
+      },
+      "overlap": 8760,
+      "pairs": 8759,
+      "r": "0.9998322153938636754473588610",
+      "sd": [
+        "0.4995617710704604985686045355",
+        "0.4990111658759091070875560316"
+      ],
+      "mean_abs_return_delta": "0.007129361256294944279185164306",
+      "flags": {
+        "open": [],
+        "high": [],
+        "low": [
+          1784534400
+        ],
+        "close": []
+      },
+      "mean_close": "0.00005901576538917328926007639554",
+      "maximum": {
+        "open": "0.0008575317650896356618329639",
+        "high": "0.0049454828660436137071651090",
+        "low": "0.010044374009508716323296355",
+        "close": "0.0008588139597144706433847476"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 0,
+        "low": 1,
+        "close": 0
+      },
+      "base_totals": [
+        "7050244.78219000",
+        "3847612.69067910"
+      ]
+    },
+    "binance-BTC-30m-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9994720943103100542107213477145099271819718700961681387861247424906573",
+          "actual": "0.9994720943103100542107213468",
+          "difference": "9.145099271819718700961681388E-28"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "1.403066666666666666666666667",
+        "ema20": "1.358211936056383765210471515",
+        "rsi14": "0.1257219103541853960503921760",
+        "macd": "0.4311479215106903514022586698",
+        "macd_signal": "0.2176054810998493380237113366",
+        "macd_histogram": "0.2740089025116648482548393376",
+        "atr14": "4.637781008136032724411428647",
+        "bb_middle20": "1.403066666666666666666666667",
+        "bb_upper20": "1.553316230571318374530553371",
+        "bb_lower20": "2.022215924497326713237961594",
+        "price_change_pct": "0.01454464686611872187288179073",
+        "volume_change_pct": "39.08804377295470689490549160",
+        "return_volatility20_pct": "0.004207250038194986361033604841"
+      },
+      "overlap": 4320,
+      "pairs": 4319,
+      "r": "0.9994720943103100542107213468",
+      "sd": [
+        "0.4257483667628009327265646505",
+        "0.4254206721379252411901943179"
+      ],
+      "mean_abs_return_delta": "0.01071965307542561549257834651",
+      "flags": {
+        "open": [],
+        "high": [],
+        "low": [],
+        "close": []
+      },
+      "mean_close": "0.0001002326094898651787030171586",
+      "maximum": {
+        "open": "0.001344521434576923859682076",
+        "high": "0.0040592844331162088171433966",
+        "low": "0.0047619047619047619047619048",
+        "close": "0.001152206884151395242063337"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "base_totals": [
+        "2078661.68232000",
+        "283794.85555048436678402182"
+      ]
+    },
+    "binance-BTC-30m-gate": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9997964226870434336013153854407523610450952354230910550572541313968574",
+          "actual": "0.9997964226870434336013153869",
+          "difference": "1.459247638954904764576908945E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.7556222222222222222222222222",
+        "ema20": "0.6727519056337698514212815855",
+        "rsi14": "0.05285561530200881714827904476",
+        "macd": "0.2315588832251819665852135044",
+        "macd_signal": "0.1655165039464218388097655267",
+        "macd_histogram": "0.1467564063917864573746988546",
+        "atr14": "1.181504976198809376381732985",
+        "bb_middle20": "0.7556222222222222222222222222",
+        "bb_upper20": "0.4834898415708694030594495897",
+        "bb_lower20": "1.421242728128683969273068216",
+        "price_change_pct": "0.008185465642674274286575726793",
+        "volume_change_pct": "30.43942346512829865688597739",
+        "return_volatility20_pct": "0.001457884037889890928785901489"
+      },
+      "overlap": 4320,
+      "pairs": 4319,
+      "r": "0.9997964226870434336013153869",
+      "sd": [
+        "0.4257483667628009327265646505",
+        "0.4252399887580525221984532328"
+      ],
+      "mean_abs_return_delta": "0.006680452520391981785452761746",
+      "flags": {
+        "open": [],
+        "high": [],
+        "low": [],
+        "close": []
+      },
+      "mean_close": "0.00006635194392764784109595438789",
+      "maximum": {
+        "open": "0.0008575317650896356618329639",
+        "high": "0.0049454828660436137071651090",
+        "low": "0.004464285714285714285714286",
+        "close": "0.0008588139597144706433847476"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "base_totals": [
+        "2078661.68232000",
+        "1128663.87111749"
+      ]
+    },
+    "binance-BTC-5m-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9975555812445672405716279928078276552604063413290806884856490301458765",
+          "actual": "0.9975555812445672405716279873",
+          "difference": "5.507827655260406341329080688E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "1.085533333333333333333333333",
+        "ema20": "1.254126955848207769546584044",
+        "rsi14": "0.4593951371057895840503310789",
+        "macd": "0.7521618521142622687715645214",
+        "macd_signal": "0.3967618771422877534741457205",
+        "macd_histogram": "0.4803534504889638753649515778",
+        "atr14": "4.860911142898321517351710065",
+        "bb_middle20": "1.085533333333333333333333333",
+        "bb_upper20": "2.975295752088787892771791085",
+        "bb_lower20": "2.495095441851537378984803380",
+        "price_change_pct": "0.01378763382662711471640192762",
+        "volume_change_pct": "87.29079176341219280346688051",
+        "return_volatility20_pct": "0.001310467278542771139756609004"
+      },
+      "overlap": 25920,
+      "pairs": 25919,
+      "r": "0.9975555812445672405716279873",
+      "sd": [
+        "0.1843924995811720857700070088",
+        "0.1833730164606122074220170240"
+      ],
+      "mean_abs_return_delta": "0.009955915255341445455931252794",
+      "flags": {
+        "open": [],
+        "high": [],
+        "low": [],
+        "close": []
+      },
+      "mean_close": "0.0001001018401136887780342372899",
+      "maximum": {
+        "open": "0.001344521434576923859682076",
+        "high": "0.008582830019227267536780251",
+        "low": "0.009441666666666666666666667",
+        "close": "0.0012760953043071465235499360"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "base_totals": [
+        "2078661.68232000",
+        "283794.85555048436678402182"
+      ]
+    },
+    "binance-BTC-5m-gate": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9993572266788814298700888779011459171764043568120408175397946205860918",
+          "actual": "0.9993572266788814298700888781",
+          "difference": "1.988540828235956431879591825E-28"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "1.271844444444444444444444444",
+        "ema20": "1.179742835560844484261825408",
+        "rsi14": "0.3266963396668967788421274833",
+        "macd": "0.6711558604278320491575847041",
+        "macd_signal": "0.5762118881846707645182428687",
+        "macd_histogram": "0.3516549643680128945111606720",
+        "atr14": "1.021600350159510565859909224",
+        "bb_middle20": "1.271844444444444444444444444",
+        "bb_upper20": "2.666967218938672465440349835",
+        "bb_lower20": "1.431257016606828711308463131",
+        "price_change_pct": "0.009283165419997306088012070251",
+        "volume_change_pct": "68.60530349990895829672666535",
+        "return_volatility20_pct": "0.002574045934676622375953973036"
+      },
+      "overlap": 8800,
+      "pairs": 8799,
+      "r": "0.9993572266788814298700888781",
+      "sd": [
+        "0.2712820809214842930610728661",
+        "0.2715811191278225332916145688"
+      ],
+      "mean_abs_return_delta": "0.007069316939720061087916455367",
+      "flags": {
+        "open": [],
+        "high": [],
+        "low": [],
+        "close": []
+      },
+      "mean_close": "0.00005802674465614761063432113330",
+      "maximum": {
+        "open": "0.0028846580983583985926273414",
+        "high": "0.0039559820858427236165092789",
+        "low": "0.0050999592003263973888208894",
+        "close": "0.0019518594102619485636400200"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "base_totals": [
+        "1128013.81949000",
+        "613553.75326494"
+      ]
+    },
+    "binance-SOL-1h-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9994130509299222596623556623364119739310684999216211686306474931069717",
+          "actual": "0.9994130509299222596623556610",
+          "difference": "1.336411973931068499921621169E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.004322222222222222222222222222",
+        "ema20": "0.004157049073022328426357388996",
+        "rsi14": "0.1485966144819317040993048791",
+        "macd": "0.001517326823059347344466839785",
+        "macd_signal": "0.0006896631493391361376693828682",
+        "macd_histogram": "0.001132704475703200491899676241",
+        "atr14": "0.01741863100807330006686477596",
+        "bb_middle20": "0.004322222222222222222222222222",
+        "bb_upper20": "0.005526170888090330563857906178",
+        "bb_lower20": "0.005809362739276166558348029998",
+        "price_change_pct": "0.03018707547885721418729085180",
+        "volume_change_pct": "53.37624634281975595087917412",
+        "return_volatility20_pct": "0.003930379339971647724353077141"
+      },
+      "overlap": 8760,
+      "pairs": 8759,
+      "r": "0.9994130509299222596623556610",
+      "sd": [
+        "0.6856842512807714835508452627",
+        "0.6853550473768251189005814152"
+      ],
+      "mean_abs_return_delta": "0.01719664103223844954515153911",
+      "flags": {
+        "open": [],
+        "high": [
+          1767211200,
+          1776646800,
+          1777435200,
+          1782806400
+        ],
+        "low": [
+          1777453200,
+          1778108400
+        ],
+        "close": []
+      },
+      "mean_close": "0.0001250387504731018078525501795",
+      "maximum": {
+        "open": "0.001425178147268408551068884",
+        "high": "0.0529566854990583804143126177",
+        "low": "0.0150028200789622109419063734",
+        "close": "0.0011940298507462686567164179"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 4,
+        "low": 2,
+        "close": 0
+      },
+      "base_totals": [
+        "995395281.36500000",
+        "89426616.54805200708229739119"
+      ]
+    },
+    "binance-SOL-1h-gate": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9996585799885909993953476311017789337074940417100122850626814772061577",
+          "actual": "0.9996585799885909993953476222",
+          "difference": "8.901778933707494041710012285E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.002022222222222222222222222222",
+        "ema20": "0.002130296540926379136500810360",
+        "rsi14": "0.1151418094916736216208454113",
+        "macd": "0.001473821063400714082290971355",
+        "macd_signal": "0.001111997068803141292898955954",
+        "macd_histogram": "0.0008723934564309877597303824557",
+        "atr14": "0.006954641600293318024851314074",
+        "bb_middle20": "0.002022222222222222222222222222",
+        "bb_upper20": "0.003792317458558149981953348579",
+        "bb_lower20": "0.005257725290611864931442830876",
+        "price_change_pct": "0.01947545668133117888941535337",
+        "volume_change_pct": "27.61226635545014274610803770",
+        "return_volatility20_pct": "0.005504905651798050806345606318"
+      },
+      "overlap": 8760,
+      "pairs": 8759,
+      "r": "0.9996585799885909993953476222",
+      "sd": [
+        "0.6856842512807714835508452627",
+        "0.6855150877210958635032385324"
+      ],
+      "mean_abs_return_delta": "0.01331994394538645224983434031",
+      "flags": {
+        "open": [],
+        "high": [
+          1767211200,
+          1782806400
+        ],
+        "low": [
+          1777453200,
+          1791770400
+        ],
+        "close": []
+      },
+      "mean_close": "0.00009761929215249220867576691638",
+      "maximum": {
+        "open": "0.0012548363484262260796821081",
+        "high": "0.0556685499058380414312617702",
+        "low": "0.0280944259940759357328785567",
+        "close": "0.0013592639063153492262651610"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 2,
+        "low": 2,
+        "close": 0
+      },
+      "base_totals": [
+        "995395281.36500000",
+        "356247160.52467247"
+      ]
+    },
+    "binance-SOL-30m-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9984182169661111090118201001861003329558525776120795748716312138718597",
+          "actual": "0.9984182169661111090118200976",
+          "difference": "2.586100332955852577612079575E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.006844444444444444444444444444",
+        "ema20": "0.005958758045277570058514110456",
+        "rsi14": "0.3117066317553712424984266684",
+        "macd": "0.001723799098411849452124658733",
+        "macd_signal": "0.001082612779705610616265972058",
+        "macd_histogram": "0.001198536663321069135553678368",
+        "atr14": "0.01820858872860006783529159393",
+        "bb_middle20": "0.006844444444444444444444444444",
+        "bb_upper20": "0.004351799054423969467169959335",
+        "bb_lower20": "0.01275459309963087005248100716",
+        "price_change_pct": "0.03423870302501366778803173425",
+        "volume_change_pct": "68.30986066402774029753405875",
+        "return_volatility20_pct": "0.004720353668501774346178151618"
+      },
+      "overlap": 4320,
+      "pairs": 4319,
+      "r": "0.9984182169661111090118200976",
+      "sd": [
+        "0.5177736616285722290740121802",
+        "0.5171190320941026377698714363"
+      ],
+      "mean_abs_return_delta": "0.02106208526306653256700203526",
+      "flags": {
+        "open": [],
+        "high": [
+          1796328000
+        ],
+        "low": [],
+        "close": []
+      },
+      "mean_close": "0.0001676265631061167231091338353",
+      "maximum": {
+        "open": "0.001659598008482389821132215",
+        "high": "0.010804497006862315666520660",
+        "low": "0.006882440476190476190476190",
+        "close": "0.001843997787202655356813572"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 1,
+        "low": 0,
+        "close": 0
+      },
+      "base_totals": [
+        "246735779.50100000",
+        "21707735.99816881811040384105"
+      ]
+    },
+    "binance-SOL-30m-gate": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9991985194579535604113013727734802825789579120911422669236358634885744",
+          "actual": "0.9991985194579535604113013697",
+          "difference": "3.073480282578957912091142267E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.003944444444444444444444444444",
+        "ema20": "0.003070714214331904235728490209",
+        "rsi14": "0.1554592431298793288908209710",
+        "macd": "0.001533574538182050877326890911",
+        "macd_signal": "0.001050128632210027943997684395",
+        "macd_histogram": "0.0009101049882126139010089614175",
+        "atr14": "0.006466569706261124066685578491",
+        "bb_middle20": "0.003944444444444444444444444444",
+        "bb_upper20": "0.005755272924486805125882475259",
+        "bb_lower20": "0.006932867757682797351341391925",
+        "price_change_pct": "0.01846262839474099557639181423",
+        "volume_change_pct": "43.52521899365476840340842973",
+        "return_volatility20_pct": "0.004062584161067354133081792580"
+      },
+      "overlap": 4320,
+      "pairs": 4319,
+      "r": "0.9991985194579535604113013697",
+      "sd": [
+        "0.5177736616285722290740121802",
+        "0.5173091828353259644688282159"
+      ],
+      "mean_abs_return_delta": "0.01509464481868890786913374556",
+      "flags": {
+        "open": [],
+        "high": [],
+        "low": [
+          1791770400
+        ],
+        "close": []
+      },
+      "mean_close": "0.0001180509360752753629575278603",
+      "maximum": {
+        "open": "0.0012548363484262260796821081",
+        "high": "0.0060644081974069427017984107",
+        "low": "0.0280944259940759357328785567",
+        "close": "0.0013592639063153492262651610"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 0,
+        "low": 1,
+        "close": 0
+      },
+      "base_totals": [
+        "246735779.50100000",
+        "103558169.96062551"
+      ]
+    },
+    "binance-SOL-5m-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9913249531498927960800861093540399394868709790195759779949053314250316",
+          "actual": "0.9913249531498927960800861078",
+          "difference": "1.554039939486870979019575978E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.006855555555555555555555555556",
+        "ema20": "0.005108642258334558109780775928",
+        "rsi14": "1.239108378572340664768175794",
+        "macd": "0.003831379350081905295437576724",
+        "macd_signal": "0.003091447132521288363576410826",
+        "macd_histogram": "0.001725904570124966306737046886",
+        "atr14": "0.01748844824789109518619603182",
+        "bb_middle20": "0.006855555555555555555555555556",
+        "bb_upper20": "0.009400400433101564378888080478",
+        "bb_lower20": "0.01205010993918097433818880058",
+        "price_change_pct": "0.03965562779696133204865070158",
+        "volume_change_pct": "154.5015331135125188175010623",
+        "return_volatility20_pct": "0.01398133442239784027959419054"
+      },
+      "overlap": 25920,
+      "pairs": 25919,
+      "r": "0.9913249531498927960800861078",
+      "sd": [
+        "0.2268525637637959846683526093",
+        "0.2271258940625318737924598221"
+      ],
+      "mean_abs_return_delta": "0.02134411929622050384012045516",
+      "flags": {
+        "open": [],
+        "high": [
+          1796328600
+        ],
+        "low": [],
+        "close": []
+      },
+      "mean_close": "0.0001690460388838977746693878982",
+      "maximum": {
+        "open": "0.008732813080639167595689335",
+        "high": "0.010804497006862315666520660",
+        "low": "0.009486607142857142857142857",
+        "close": "0.008547008547008547008547009"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 1,
+        "low": 0,
+        "close": 0
+      },
+      "base_totals": [
+        "246735779.50100000",
+        "21707735.99816881811040384105"
+      ]
+    },
+    "binance-SOL-5m-gate": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9958409321500543777398757040696687600312156750801101658605222053098982",
+          "actual": "0.9958409321500543777398757090",
+          "difference": "4.930331239968784324919889834E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.003422222222222222222222222222",
+        "ema20": "0.003318586476101063552500242168",
+        "rsi14": "0.5988593410998617443567387158",
+        "macd": "0.001183942273713036215504731095",
+        "macd_signal": "0.001010281927881523132969846381",
+        "macd_histogram": "0.0008283505856577537847563226790",
+        "atr14": "0.007740072423059837230420232024",
+        "bb_middle20": "0.003422222222222222222222222222",
+        "bb_upper20": "0.004728561684407465543130159316",
+        "bb_lower20": "0.007035217196990428051904175813",
+        "price_change_pct": "0.01732976732445884217936890957",
+        "volume_change_pct": "99.49362114841647576313115164",
+        "return_volatility20_pct": "0.002109367028557609946983950990"
+      },
+      "overlap": 8800,
+      "pairs": 8799,
+      "r": "0.9958409321500543777398757090",
+      "sd": [
+        "0.2886243721932193588150859088",
+        "0.2880901786798829872327375973"
+      ],
+      "mean_abs_return_delta": "0.01892979418755363343887131405",
+      "flags": {
+        "open": [],
+        "high": [],
+        "low": [],
+        "close": []
+      },
+      "mean_close": "0.0001336280523974234663287408351",
+      "maximum": {
+        "open": "0.0015051740357478833490122295",
+        "high": "0.0024561403508771929824561404",
+        "low": "0.004545454545454545454545455",
+        "close": "0.003070809248554913294797688"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "base_totals": [
+        "113270482.44000000",
+        "50211168.05240000"
+      ]
+    },
+    "gate-BTC-1h-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9997527976069455878571195042909463655794745649122871132234950604920126",
+          "actual": "0.9997527976069455878571195053",
+          "difference": "1.009053634420525435087712887E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.9931111111111111111111111111",
+        "ema20": "0.6890792486363098076047611594",
+        "rsi14": "0.05398555109537743034702970543",
+        "macd": "0.5056718628160254412066085377",
+        "macd_signal": "0.2482534222549462304547691487",
+        "macd_histogram": "0.3779970586418028606493770063",
+        "atr14": "6.965202961890723706355041347",
+        "bb_middle20": "0.9931111111111111111111111111",
+        "bb_upper20": "1.705646599659038108007918925",
+        "bb_lower20": "1.994467724348633600170700968",
+        "price_change_pct": "0.009408436735927374136803671465",
+        "volume_change_pct": "28.29866432109191534990886323",
+        "return_volatility20_pct": "0.002367332750437266038186393648"
+      },
+      "overlap": 8760,
+      "pairs": 8759,
+      "r": "0.9997527976069455878571195053",
+      "sd": [
+        "0.4990111658759091070875560316",
+        "0.4988570366298419464017318090"
+      ],
+      "mean_abs_return_delta": "0.008430410097638654229673927508",
+      "flags": {
+        "open": [],
+        "high": [],
+        "low": [],
+        "close": []
+      },
+      "mean_close": "0.00006777164866360561177836216662",
+      "maximum": {
+        "open": "0.000741187705786490428701069",
+        "high": "0.008434107502413622983828136",
+        "low": "0.00608",
+        "close": "0.000742376388392321571319803"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "base_totals": [
+        "3847612.69067910",
+        "1142192.83402792677684896334"
+      ]
+    },
+    "gate-BTC-30m-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9994794883106130914403153062913894158232785295045818559537663156079438",
+          "actual": "0.9994794883106130914403153043",
+          "difference": "1.991389415823278529504581856E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.7045555555555555555555555556",
+        "ema20": "0.7530040145803685649673887498",
+        "rsi14": "0.1161624506262757451870649190",
+        "macd": "0.3228820981388522840183699820",
+        "macd_signal": "0.1282434593924938350781137951",
+        "macd_histogram": "0.2480479693503767244344430241",
+        "atr14": "3.645482601615435957784906504",
+        "bb_middle20": "0.7045555555555555555555555556",
+        "bb_upper20": "1.396065085857940599870959482",
+        "bb_lower20": "1.500933148515815528584346249",
+        "price_change_pct": "0.01513436034575849049031381347",
+        "volume_change_pct": "42.91761882429495525426318825",
+        "return_volatility20_pct": "0.005369607775078839980504048490"
+      },
+      "overlap": 4320,
+      "pairs": 4319,
+      "r": "0.9994794883106130914403153043",
+      "sd": [
+        "0.4252399887580525221984532328",
+        "0.4254206721379252411901943179"
+      ],
+      "mean_abs_return_delta": "0.01072532719114556137180768781",
+      "flags": {
+        "open": [],
+        "high": [],
+        "low": [],
+        "close": []
+      },
+      "mean_close": "0.00008450569455846957480928259806",
+      "maximum": {
+        "open": "0.001260207682226030849884061",
+        "high": "0.003884909554449435474080369",
+        "low": "0.00608",
+        "close": "0.001215579584985071338276566"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "base_totals": [
+        "1128663.87111749",
+        "283794.85555048436678402182"
+      ]
+    },
+    "gate-BTC-5m-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9986446321791436342644767316536442764336111224564890216998110428252926",
+          "actual": "0.9986446321791436342644767377",
+          "difference": "6.046355723566388877543510978E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "2.111666666666666666666666667",
+        "ema20": "2.063705586289882400212169947",
+        "rsi14": "0.3181733318650156258648019722",
+        "macd": "0.9267507991307378365705751814",
+        "macd_signal": "0.7830855993019044640027652523",
+        "macd_histogram": "0.5186591229259320828071849307",
+        "atr14": "4.206336968482401563870146559",
+        "bb_middle20": "2.111666666666666666666666667",
+        "bb_upper20": "3.910955651597767654125500724",
+        "bb_lower20": "1.324643071873368672341651718",
+        "price_change_pct": "0.01153534955236553238886359624",
+        "volume_change_pct": "99.28905096155837039559305775",
+        "return_volatility20_pct": "0.002941037016788286930531635729"
+      },
+      "overlap": 8800,
+      "pairs": 8799,
+      "r": "0.9986446321791436342644767377",
+      "sd": [
+        "0.2715811191278225332916145688",
+        "0.2710140322322216228194642686"
+      ],
+      "mean_abs_return_delta": "0.01055594402115370761528596026",
+      "flags": {
+        "open": [],
+        "high": [],
+        "low": [],
+        "close": []
+      },
+      "mean_close": "0.00008584728303716827258975641466",
+      "maximum": {
+        "open": "0.002698705927356527742790233",
+        "high": "0.008535252001551864000282157",
+        "low": "0.00608",
+        "close": "0.002560616413597852626963897"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 0,
+        "low": 0,
+        "close": 0
+      },
+      "base_totals": [
+        "613553.75326494",
+        "134867.34957441820699209921"
+      ]
+    },
+    "gate-SOL-1h-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9993827923922617863021393999049593927759379941608034243804381243253852",
+          "actual": "0.9993827923922617863021394007",
+          "difference": "7.950406072240620058391965756E-28"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.0027",
+        "ema20": "0.003029682467358990203497302469",
+        "rsi14": "0.1424900088114564639939865555",
+        "macd": "0.001839239248038913535940833828",
+        "macd_signal": "0.0009183169009188892029827411074",
+        "macd_histogram": "0.001218350665725800530034651680",
+        "atr14": "0.01046398940777998204201346189",
+        "bb_middle20": "0.0027",
+        "bb_upper20": "0.007101954543381936020821971874",
+        "bb_lower20": "0.006348893488568492463795488671",
+        "price_change_pct": "0.02794217933578971175653252613",
+        "volume_change_pct": "49.42119807261237387919039228",
+        "return_volatility20_pct": "0.007975052764934458872005786122"
+      },
+      "overlap": 8760,
+      "pairs": 8759,
+      "r": "0.9993827923922617863021394007",
+      "sd": [
+        "0.6855150877210958635032385324",
+        "0.6853550473768251189005814152"
+      ],
+      "mean_abs_return_delta": "0.01749877954369595580528491715",
+      "flags": {
+        "open": [],
+        "high": [
+          1776646800,
+          1777435200,
+          1796328000
+        ],
+        "low": [
+          1778108400,
+          1791770400
+        ],
+        "close": []
+      },
+      "mean_close": "0.0001245672145116624441994037254",
+      "maximum": {
+        "open": "0.001425178147268408551068884",
+        "high": "0.016811662355984011286150952",
+        "low": "0.028998891762098263760620613",
+        "close": "0.001215488800138913005730161"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 3,
+        "low": 2,
+        "close": 0
+      },
+      "base_totals": [
+        "356247160.52467247",
+        "89426616.54805200708229739119"
+      ]
+    },
+    "gate-SOL-30m-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9983535618590268944398280837884755329845151846722736086056959194092883",
+          "actual": "0.9983535618590268944398280864",
+          "difference": "2.611524467015484815327726391E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.004877777777777777777777777778",
+        "ema20": "0.005225277996196571306137716674",
+        "rsi14": "0.2918035190634839395445756365",
+        "macd": "0.001765282392667863688050180534",
+        "macd_signal": "0.001030519195160079285673276494",
+        "macd_histogram": "0.001180555707011252190886493587",
+        "atr14": "0.01174201902233894376860601544",
+        "bb_middle20": "0.004877777777777777777777777778",
+        "bb_upper20": "0.006279872142309046483154386251",
+        "bb_lower20": "0.008197348524502683435221073471",
+        "price_change_pct": "0.03254252598235250135201697357",
+        "volume_change_pct": "65.03277192030340095607082621",
+        "return_volatility20_pct": "0.005839104788645186919044810832"
+      },
+      "overlap": 4320,
+      "pairs": 4319,
+      "r": "0.9983535618590268944398280864",
+      "sd": [
+        "0.5173091828353259644688282159",
+        "0.5171190320941026377698714363"
+      ],
+      "mean_abs_return_delta": "0.02165014600538316832172459854",
+      "flags": {
+        "open": [],
+        "high": [
+          1796328000
+        ],
+        "low": [
+          1791770400
+        ],
+        "close": []
+      },
+      "mean_close": "0.0001565785459586989394797054231",
+      "maximum": {
+        "open": "0.001659598008482389821132215",
+        "high": "0.010804497006862315666520660",
+        "low": "0.028998891762098263760620613",
+        "close": "0.001474654377880184331797235"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 1,
+        "low": 1,
+        "close": 0
+      },
+      "base_totals": [
+        "103558169.96062551",
+        "21707735.99816881811040384105"
+      ]
+    },
+    "gate-SOL-5m-kucoin": {
+      "pearson_check": {
+        "length": 1,
+        "nulls": 0,
+        "worst": {
+          "index": 0,
+          "expected": "0.9914200175683848147774528979905969773258478548000073305117160674557289",
+          "actual": "0.9914200175683848147774528998",
+          "difference": "1.809403022674152145199992669E-27"
+        }
+      },
+      "indicator_mean_abs_delta_last64": {
+        "sma20": "0.007944444444444444444444444444",
+        "ema20": "0.006729013127252553527957970836",
+        "rsi14": "1.553380063333641766167066884",
+        "macd": "0.003160272106962132238224669193",
+        "macd_signal": "0.002593705103916114239208942712",
+        "macd_histogram": "0.001527802431373999108827543983",
+        "atr14": "0.009748375824831257955775799800",
+        "bb_middle20": "0.007944444444444444444444444444",
+        "bb_upper20": "0.008121290570064204763271074066",
+        "bb_lower20": "0.01067919371468702473133849656",
+        "price_change_pct": "0.04229807628754916592326282577",
+        "volume_change_pct": "139.7427675523714134680855551",
+        "return_volatility20_pct": "0.01490674236193495852562814360"
+      },
+      "overlap": 8800,
+      "pairs": 8799,
+      "r": "0.9914200175683848147774528998",
+      "sd": [
+        "0.2880901786798829872327375973",
+        "0.2889771374613738719428983834"
+      ],
+      "mean_abs_return_delta": "0.02702869244138902559452406841",
+      "flags": {
+        "open": [],
+        "high": [
+          1796328600
+        ],
+        "low": [],
+        "close": []
+      },
+      "mean_close": "0.0001872252588058743817013578491",
+      "maximum": {
+        "open": "0.008732813080639167595689335",
+        "high": "0.010804497006862315666520660",
+        "low": "0.009486607142857142857142857",
+        "close": "0.008547008547008547008547009"
+      },
+      "flagged": {
+        "open": 0,
+        "high": 1,
+        "low": 0,
+        "close": 0
+      },
+      "base_totals": [
+        "50211168.05240000",
+        "11472724.31314894195780929848"
+      ]
+    }
+  }
+}
