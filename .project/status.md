@@ -1,4 +1,11 @@
 # وضعیت پروژه CMISS
+
+## CURRENT EXECUTIVE STATE — 2026-12-20 UTC (supersedes historical entries below)
+- AAF pinned: `04e86fcba71291d4d1d14edb77787f9f9b35404c` (unchanged); M-01/M-02 COMPLETE; M-03 PARTIAL; **M-04 ACCEPTED/CLOSED** (offline pre-analysis scope, T-17 closed); **M-05 IN PROGRESS** (second offline implementation increment); M-06/M-07 NOT STARTED.
+- M-05 now includes `tools/m05_assessments.py`, `tests/test_m05_assessments.py` in addition to original `tools/m05_synthesis.py` and baseline tests. Domain assessment handoff validates eight domains, source/evidence lineage, source discrepancies, UTC freshness at observation and evaluation, direction/uncertainty, trade hypotheses/cost/expiry. No external identity verifier is integrated. Without trusted provenance, no authenticated actual conditional signal.
+- Scoped offline local regression: **25 PASS** (7 previous report cases + 18 assessment cases); checked original M04 and M05 module and new assessment Git blob SHAs. **Not full repository CI**; per-test-file byte equality for new tests not claimed. Full evidence/risks: `docs/m05-progress.md`.
+- Authorized next: integrate actual vetted observation-to-assessment production handoff, external verified instrument/identity callback, explicit reference venue tradability, offline end-to-end/negative data tests, then M-05 acceptance and M-06 entry. No online assistant tests, orders, financial changes, new costs or deployment.
+- Last project revision **before** this status write: `e7eb775d3f5ac51cc62b8041dd966de503c5fad3` (will re-read resulting commit separately).
 تاریخ: 2026-12-20
 - چارچوب: elvito2808/Adaptive-Agent-Framework v0.2 @ 04e86fcba71291d4d1d14edb77787f9f9b35404c
 - مبنای مخزن: 5eb91f5f761c0a03893b710257914f3acc1faa7b (README.md)
