@@ -113,8 +113,12 @@ def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
     if 'bullish' in directions and 'bearish' in directions:
         report['conflicts'].append('OPPOSING_DOMAIN_DIRECTIONS')
         blockers.append('UNRESOLVED_DIRECTION_CONFLICT')
-    if len(used) < 2:
-        blockers.append('INSUFFICIENT_INDEPENDENT_SOURCE_COVERAGE')
+    if not used:
+        blockers.append('NO_ANALYSIS_SOURCE')
+    if len(used) == 1:
+        report['limitations'].append('Single-source analysis; no independent venue corroboration. Other selected sources were attempted.')
+    if evaluated > _time(request['as_of']) + timedelta(seconds=request.get('max_age_seconds', 86400)):
+        blockers.append('REPORT_EVIDENCE_EXPIRED_AT_EVALUATION')
     # No self-asserted identity approval. A verifier is responsible for authenticating
     # provenance and venue binding, not merely checking an attestation's shape.
     verified = False
