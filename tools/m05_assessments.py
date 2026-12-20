@@ -5,7 +5,7 @@ The optional identity_verifier is a trusted integration boundary, not a shortcut
 """
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 
 from tools.m04_contract import DOMAINS, ALLOWED_DIRECTIONS, _time
@@ -27,7 +27,8 @@ def _decimal(value):
 def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
                           identity_attestation: dict | None = None,
                           identity_verifier=None, scenario: dict | None = None,
-                          reference_venue: str | None = None) -> dict:
+                          reference_venue: str | None = None,
+                          evaluation_as_of: str | None = None) -> dict:
     """Validate performed assessments, then produce NO_SIGNAL or a gated Spot scenario.
 
     Directions and scenario are externally calculated/interpreted assertions; this
@@ -35,6 +36,8 @@ def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
     verifier supplied by the calling runtime can attest canonical identity.
     """
     report = build_report(request, plan, reference_venue=reference_venue)
+    evaluated = _time(evaluation_as_of) if evaluation_as_of is not None else datetime.now(timezone.utc)
+    report['evaluated_at'] = evaluated.isoformat().replace('+00:00', 'Z')
     if not isinstance(assessments, list) or len(assessments) != len(DOMAINS):
         raise ValueError('EIGHT_ASSESSMENTS_REQUIRED')
     inventory = {row['id']: row for row in request['observations']}
@@ -56,22 +59,34 @@ def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
         refs = item.get('evidence_ids')
         rationale = item.get('rationale')
         limits = item.get('limitations')
+        source_directions = item.get('source_directions')
+        uncertainty = item.get('uncertainty')
         if (state not in ('ASSESSED', 'NOT_EXECUTED', 'INSUFFICIENT') or
                 direction not in ALLOWED_DIRECTIONS or applicability not in ('applicable', 'not_applicable', 'unknown') or
                 relevance not in ('high', 'medium', 'low', 'unknown') or
                 not isinstance(refs, list) or len(refs) != len(set(map(str, refs))) or
                 not isinstance(limits, list) or not all(isinstance(s, str) and s.strip() for s in limits) or
-                not isinstance(rationale, str) or not rationale.strip()):
+                not isinstance(rationale, str) or not rationale.strip() or
+                uncertainty not in ('low', 'moderate', 'high', 'unknown') or
+                not isinstance(source_directions, dict)):
             raise ValueError('INVALID_DOMAIN_ASSESSMENT')
         if any(not isinstance(ref, str) or ref not in selection[domain]['evidence_ids'] for ref in refs):
             raise ValueError('UNSELECTED_ASSESSMENT_EVIDENCE')
-        if state != 'ASSESSED' and (direction != 'unknown' or refs):
+        if state != 'ASSESSED' and (direction != 'unknown' or refs or source_directions):
             raise ValueError('UNEXECUTED_ASSESSMENT_CLAIM')
         if state == 'ASSESSED':
             if selection[domain]['state'] != 'SELECT' or not refs or applicability != 'applicable':
                 raise ValueError('UNSUPPORTED_ASSESSMENT')
             if direction == 'unknown':
                 blockers.append('UNKNOWN_DIRECTION:'+domain)
+            if set(source_directions) != set(refs) or any(v not in ALLOWED_DIRECTIONS for v in source_directions.values()):
+                raise ValueError('SOURCE_DIRECTION_EVIDENCE_MISMATCH')
+            views = set(source_directions.values())
+            if 'bullish' in views and 'bearish' in views:
+                blockers.append('UNRESOLVED_SOURCE_CONFLICT:'+domain)
+                report['conflicts'].append('SOURCE_DISAGREEMENT:'+domain)
+            if uncertainty in ('high', 'unknown'):
+                blockers.append('HIGH_ASSESSMENT_UNCERTAINTY:'+domain)
             for ref in refs:
                 row = inventory[ref]
                 if (row['domain'] != domain or row['status'] != 'OK' or
@@ -82,7 +97,7 @@ def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
                 used.add(row['source_id'])
         elif selection[domain]['state'] == 'SELECT':
             blockers.append('DOMAIN_NOT_ASSESSED:'+domain)
-        accepted.append({key: item[key] for key in ('domain','status','direction','applicability','relevance','evidence_ids','rationale','limitations')})
+        accepted.append({key: item[key] for key in ('domain','status','direction','applicability','relevance','evidence_ids','rationale','limitations','source_directions','uncertainty')})
     if seen != set(DOMAINS):
         raise ValueError('EIGHT_ASSESSMENTS_REQUIRED')
     report['schema_version'] = 'm05-assessed-v0.2'
@@ -131,7 +146,7 @@ def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
         trigger, stop, target = (_decimal(scenario[k]) for k in ('trigger_price', 'stop', 'target'))
         fee, slippage = _decimal(scenario['fee_pct']), _decimal(scenario['slippage_pct'])
         # Expiry must be later than as_of, not a date already elapsed.
-        if not (_time(request['as_of']) < _time(scenario['expiry']) <= _time(request['as_of']) + timedelta(days=7)):
+        if not (max(_time(request['as_of']), evaluated) < _time(scenario['expiry']) <= _time(request['as_of']) + timedelta(days=7)):
             raise ValueError('EXPIRED_SCENARIO')
         technical = next(a for a in accepted if a['domain'] == 'technical')
         liquidity = next(a for a in accepted if a['domain'] == 'liquidity')
