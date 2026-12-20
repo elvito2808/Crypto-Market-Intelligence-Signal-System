@@ -1,0 +1,150 @@
+"""Multi-venue closed Spot candles; no trading or credentials."""
+import argparse
+import json
+import re
+import time
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+from typing import Protocol
+from urllib.parse import urlencode
+from urllib.request import urlopen
+from urllib.error import HTTPError
+from tools.kucoin import utc
+
+INTERVALS = {'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'6h':21600,'8h':28800,'12h':43200,'1d':86400}
+KU = {k: k[:-1]+{'m':'min','h':'hour','d':'day'}[k[-1]] for k in INTERVALS}
+ALIASES = {'BITCOIN':'BTC','ETHEREUM':'ETH','SOLANA':'SOL'}
+def pair(asset):
+    parts = asset.strip().upper().replace('/','-').split('-')
+    if len(parts)==1: parts.append('USDT')
+    parts[0]=ALIASES.get(parts[0],parts[0])
+    if len(parts)!=2 or not all(re.fullmatch('[A-Z0-9]{1,20}',p) for p in parts) or parts[0]==parts[1]:
+        raise ValueError('INVALID_PAIR')
+    return tuple(parts)
+
+@dataclass(frozen=True)
+class Query:
+    base: str
+    quote: str
+    interval: str
+    start: int
+    end: int
+    as_of: int
+    @property
+    def step(self): return INTERVALS[self.interval]
+    @property
+    def count(self): return (self.end-self.start)//self.step
+
+class Provider(Protocol):
+    name: str
+    intervals: dict
+    limit: int
+    endpoint: str
+    def rows(self, q: Query, opener): ...
+
+def get(url, params, opener):
+    with opener(url+'?'+urlencode(params),timeout=10) as response:
+        raw=response.read(2000001)
+    if len(raw)>2000000: raise ValueError('RESPONSE_TOO_LARGE')
+    return json.loads(raw,parse_float=Decimal)
+
+class KuCoin:
+    name='kucoin'
+    endpoint='https://api.kucoin.com/api/v1/market/candles'
+    intervals=KU
+    limit=1500
+    def rows(self,q,opener):
+        p=get(self.endpoint,dict(symbol=q.base+'-'+q.quote,type=self.intervals[q.interval],startAt=q.start,endAt=q.end-1),opener)
+        if not isinstance(p,dict) or p.get('code')!='200000' or not isinstance(p.get('data'),list): raise ValueError('SOURCE_RESPONSE')
+        for r in p['data']:
+            if not isinstance(r,list) or len(r)!=7 or not all(isinstance(x,str) for x in r): raise ValueError('ROW_SCHEMA')
+            yield int(r[0]),r[1],r[3],r[4],r[2],r[5],r[6]
+
+class Binance:
+    name='binance'
+    endpoint='https://data-api.binance.vision/api/v3/klines'
+    intervals=INTERVALS
+    limit=1000
+    def rows(self,q,opener):
+        p=get(self.endpoint,dict(symbol=q.base+q.quote,interval=q.interval,startTime=q.start*1000,endTime=q.end*1000-1,limit=q.count,timeZone=0),opener)
+        if not isinstance(p,list): raise ValueError('SOURCE_RESPONSE')
+        for r in p:
+            if not isinstance(r,list) or len(r)!=12 or type(r[0]) is not int or type(r[6]) is not int or r[0]%1000 or r[6]!=r[0]+q.step*1000-1: raise ValueError('ROW_SCHEMA')
+            yield r[0]//1000,r[1],r[2],r[3],r[4],r[5],r[7]
+
+class Coinbase:
+    name='coinbase'
+    endpoint='https://api.exchange.coinbase.com/products'
+    intervals={k:INTERVALS[k] for k in ('1m','5m','15m','1h','6h','1d')}
+    limit=300
+    def rows(self,q,opener):
+        p=get(self.endpoint+'/'+q.base+'-'+q.quote+'/candles',dict(start=utc(q.start),end=utc(q.end-1),granularity=q.step),opener)
+        if not isinstance(p,list): raise ValueError('SOURCE_RESPONSE')
+        for r in p:
+            if not isinstance(r,list) or len(r)!=6 or type(r[0]) is not int: raise ValueError('ROW_SCHEMA')
+            if r[0]<q.start: continue # documented preceding buckets
+            yield r[0],r[3],r[2],r[1],r[4],r[5],None
+
+REGISTRY=(KuCoin(),Binance(),Coinbase())
+
+def normalize(rows,q):
+    found={}
+    for t,o,h,l,c,v,a in rows:
+        if type(t) is not int or t%q.step or not q.start<=t<q.end or t in found: raise ValueError('INVALID_TIMESTAMP')
+        try:
+            if any(isinstance(x,(bool,float)) for x in (o,h,l,c,v,a)): raise ValueError('INVALID_NUMBER')
+            o,h,l,c,v=map(Decimal,(o,h,l,c,v))
+            a=None if a is None else Decimal(a)
+        except (InvalidOperation,TypeError) as e: raise ValueError('INVALID_NUMBER') from e
+        if not all(x.is_finite() for x in (o,h,l,c,v)) or not 0<l<=min(o,c)<=max(o,c)<=h or v<0 or (a is not None and (not a.is_finite() or a<0)): raise ValueError('INVALID_OHLCV')
+        found[t]=dict(open_at=utc(t),close_at=utc(t+q.step),closed=True,open=str(o),high=str(h),low=str(l),close=str(c),base_volume=str(v),quote_turnover=None if a is None else str(a))
+    missing=[utc(t) for t in range(q.start,q.end,q.step) if t not in found]
+    status='OK' if not missing else ('STALE' if found and q.end-q.step not in found else 'MISSING')
+    return status,[found[t] for t in sorted(found)],missing
+
+def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,opener=urlopen):
+    base,quote=pair(asset)
+    if interval not in INTERVALS or type(count) is not int or not 1<=count<=300: raise ValueError('INVALID_INTERVAL_OR_COUNT')
+    now=int(clock()); step=INTERVALS[interval]; end=now//step*step
+    q=Query(base,quote,interval,end-count*step,end,now)
+    providers=tuple(providers)
+    if len({p.name for p in providers})!=len(providers): raise ValueError('DUPLICATE_PROVIDER')
+    results=[]
+    for p in providers:
+        item=dict(source_id=p.name,source_locator=p.endpoint,attempted=False,response_valid=False,status='SKIPPED',reason=None,candles=[],missing_intervals=[])
+        results.append(item)
+        if interval not in p.intervals or count>p.limit:
+            item['reason']='UNSUPPORTED_INTERVAL_OR_COUNT'; continue
+        item['attempted']=True
+        try:
+            status,candles,missing=normalize(p.rows(q,opener),q)
+            item.update(status=status,candles=candles,missing_intervals=missing,response_valid=True,reason=None if status=='OK' else 'INCOMPLETE_WINDOW')
+        except HTTPError as e:
+            item.update(status='ERROR',reason='HTTP_'+str(e.code))
+        except (OSError,ValueError,TypeError,ArithmeticError) as e:
+            item.update(status='ERROR',reason=type(e).__name__)
+        except Exception as e:
+            item.update(status='ERROR',reason='PROVIDER_FAILURE:'+type(e).__name__)
+        item['retrieved_at']=utc(int(clock()))
+    usable=[x for x in results if x['status']=='OK']
+    names=lambda xs:[x['source_id'] for x in xs]
+    coverage=dict(registered=names(results),selected=names([x for x in results if x['attempted']]),attempted=names([x for x in results if x['attempted']]),successful=names([x for x in results if x['response_valid']]),used_for_comparison=names(usable),failed=names([x for x in results if x['attempted'] and x['status']!='OK']),excluded=names([x for x in results if not x['attempted']]))
+    coverage['counts']={k:len(v) for k,v in coverage.items()}
+    comparisons=[]
+    if len(usable)>1:
+        for i in range(count):
+            closes={x['source_id']:x['candles'][i]['close'] for x in usable}
+            values=list(map(Decimal,closes.values()))
+            comparisons.append(dict(open_at=usable[0]['candles'][i]['open_at'],closes=closes,spread_absolute=str(max(values)-min(values)),spread_pct_of_min=str((max(values)-min(values))/min(values)*100)))
+    return dict(schema_version='0.2',pair=base+'-'+quote,market='spot',identity_status='SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION',interval=interval,as_of=utc(now),window_start=utc(q.start),window_end_exclusive=utc(end),price_unit=quote+'/'+base,base_volume_unit=base,quote_turnover_unit=quote,coverage=coverage,mode='MULTI_SOURCE' if len(usable)>1 else 'SINGLE_SOURCE' if usable else 'NO_DATA',sources=results,comparisons=comparisons,analysis_used_sources=None)
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument('asset'); p.add_argument('--interval',default='1h',choices=INTERVALS); p.add_argument('--count',type=int,default=24)
+    a=p.parse_args()
+    try: result=collect(a.asset,a.interval,a.count)
+    except ValueError as e:
+        print(json.dumps(dict(status='ERROR',reason=str(e)))); return 1
+    print(json.dumps(result,indent=2)); return 2 if result['mode']=='NO_DATA' else 0
+
+if __name__=='__main__': raise SystemExit(main())
