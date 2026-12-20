@@ -121,6 +121,12 @@ class AssessmentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'EXPIRED_SCENARIO'):
             evaluate(reference_venue='a',scenario=scenario(), evaluation_as_of='2026-12-20T14:00:00Z')
 
+    def test_old_report_evidence_fails_closed(self):
+        r=evaluate(reference_venue='a',scenario=scenario() | {'expiry':'2026-12-20T20:00:00Z'},
+                   evaluation_as_of='2026-12-20T14:00:00Z', identity_attestation={},identity_verifier=lambda *_: True)
+        self.assertEqual(r['scenario_status'],'NO_SIGNAL')
+        self.assertIn('REPORT_EVIDENCE_EXPIRED_AT_EVALUATION',r['missing_data'])
+
     def test_missing_venue_blocks(self):
         r=evaluate(reference_venue=None,scenario=scenario(),identity_attestation={},identity_verifier=lambda *_: True)
         self.assertEqual(r['scenario_status'],'NO_SIGNAL')
@@ -146,7 +152,7 @@ class AssessmentTests(unittest.TestCase):
         r=evaluate(scenario=sc,reference_venue='a', identity_attestation={},identity_verifier=lambda *_: True)
         self.assertIn('COST_EXCEEDS_GROSS_REWARD',r['missing_data'])
 
-    def test_no_independent_corroboration_blocks(self):
+    def test_single_source_conditional_labeled_without_fixed_minimum(self):
         req=fixture();req['coverage']['successful']=['a'];req['coverage']['failed']=['b'];req['coverage']['used_for_comparison']=['a']
         req['source_outcomes'][1]={'source_id':'b','status':'ERROR','reason':'TIMEOUT'}
         rows=assessments()
@@ -156,7 +162,8 @@ class AssessmentTests(unittest.TestCase):
                 row['source_directions']={row['domain']+'_a': row['source_directions'][row['domain']+'_a']}
         r=evaluate(req=req,domain_rows=rows,reference_venue='a',scenario=scenario() | {'evidence_ids':['technical_a','liquidity_a']},
                    identity_attestation={},identity_verifier=lambda *_: True)
-        self.assertEqual(r['scenario_status'],'NO_SIGNAL')
-        self.assertIn('INSUFFICIENT_INDEPENDENT_SOURCE_COVERAGE',r['missing_data'])
+        self.assertEqual(r['scenario_status'],'CONDITIONAL')
+        self.assertTrue(r['evidence_quality']['single_source'])
+        self.assertTrue(any('Single-source analysis' in x for x in r['limitations']))
 
 if __name__ == '__main__': unittest.main()
