@@ -47,6 +47,32 @@ def _coverage(c):
     return result
 
 
+def _outcomes(request, coverage):
+    rows = request.get('source_outcomes')
+    if not isinstance(rows, list) or len(rows) != len(coverage['registered']):
+        raise ValueError('SOURCE_OUTCOMES_REQUIRED')
+    found = set()
+    for item in rows:
+        if not isinstance(item, dict):
+            raise ValueError('INVALID_SOURCE_OUTCOME')
+        name = item.get('source_id')
+        if name in found or name not in coverage['registered']:
+            raise ValueError('INVALID_SOURCE_OUTCOME')
+        found.add(name)
+        if name in coverage['successful']:
+            if item.get('status') != 'OK' or item.get('reason') is not None:
+                raise ValueError('INCONSISTENT_SOURCE_OUTCOME')
+        elif name in coverage['failed']:
+            if item.get('status') in (None, 'OK', 'SKIPPED') or not item.get('reason'):
+                raise ValueError('INCONSISTENT_SOURCE_OUTCOME')
+        elif name in coverage['excluded']:
+            if item.get('status') != 'SKIPPED' or not item.get('reason'):
+                raise ValueError('INCONSISTENT_SOURCE_OUTCOME')
+        else:
+            raise ValueError('INCONSISTENT_SOURCE_OUTCOME')
+    return rows
+
+
 def _inventory(request, coverage):
     if not isinstance(request.get('observations'), list):
         raise ValueError('OBSERVATIONS_REQUIRED')
@@ -72,7 +98,10 @@ def _inventory(request, coverage):
 
 def validate_plan(request, plan):
     """Return machine-readable violations. Missing data fail closed, never raise on plan faults."""
+    if not isinstance(request, dict) or request.get('market') != 'SPOT':
+        raise ValueError('SPOT_MARKET_REQUIRED')
     coverage = _coverage(request['coverage'])
+    outcomes = _outcomes(request, coverage)
     inventory = _inventory(request, coverage)
     issues = []
     if not isinstance(plan, dict):
@@ -87,6 +116,8 @@ def validate_plan(request, plan):
         issues.append('IDENTITY_STATUS_MISMATCH')
     if plan.get('coverage') != coverage:
         issues.append('COVERAGE_MISMATCH')
+    if plan.get('source_outcomes') != outcomes:
+        issues.append('SOURCE_OUTCOMES_MISMATCH')
     if plan.get('analysis_used_sources') not in ([], None):
         issues.append('UNEXECUTED_ANALYSIS_CLAIMED')
     if plan.get('horizon') not in ('intraday', 'swing', 'longer_term', 'undetermined'):
@@ -141,7 +172,10 @@ def validate_plan(request, plan):
 
 def build_conservative_plan(request):
     """Produce a safe pre-analysis domain selection from the explicit input inventory."""
+    if not isinstance(request, dict) or request.get('market') != 'SPOT':
+        raise ValueError('SPOT_MARKET_REQUIRED')
     coverage = _coverage(request['coverage'])
+    outcomes = _outcomes(request, coverage)
     observations = _inventory(request, coverage)
     safe = {}
     for oid, row in observations.items():
@@ -160,7 +194,7 @@ def build_conservative_plan(request):
         'identity_status': request.get('identity_status'), 'identity_approved': False,
         'signal_status': 'NO_SIGNAL', 'horizon': horizon,
         'horizon_reason': 'Candidate from provided candle interval; no measured trading suitability or confirmed identity.',
-        'coverage': coverage, 'analysis_used_sources': None,
+        'coverage': coverage, 'source_outcomes': outcomes, 'analysis_used_sources': None,
         'domains': [
             {'domain': domain, 'state': 'SELECT' if safe.get(domain) else 'DEFER',
              'reason': ('Input observation available for planning; no indicator interpretation has run.'
