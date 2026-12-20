@@ -165,7 +165,7 @@ def test_documented_identity_example_selects_only_mapped_venues():
     calls,opener=opener_for()
     r=collect('SOL',count=2,clock=lambda:E,opener=opener,identity=identity)
     assert sorted(calls)==['binance','kucoin']
-    assert r['coverage']['excluded']==['coinbase']
+    assert r['coverage']['excluded']==['coinbase','okx']
     assert r['sources'][2]['reason']=='IDENTITY_BINDING_MISSING'
     assert r['mode']=='MULTI_SOURCE'
     assert r['identity_status']=='SUPPLIED_BINDINGS_REQUIRE_EXTERNAL_VERIFICATION'
