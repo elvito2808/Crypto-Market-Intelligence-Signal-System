@@ -51,6 +51,7 @@ def scenario():
 def evaluate(req=None, domain_rows=None, **kw):
     req = fixture() if req is None else req
     kw.setdefault('evaluation_as_of', req['as_of'])
+    kw.setdefault('scenario_verifier', lambda *_: True)  # synthetic only
     return build_assessed_report(req, build_conservative_plan(req),
                                  assessments() if domain_rows is None else domain_rows, **kw)
 
@@ -71,6 +72,12 @@ class AssessmentTests(unittest.TestCase):
         self.assertEqual(r['scenario_status'], 'CONDITIONAL')
         self.assertEqual(r['targets'], ['120'])
         self.assertEqual(r['missing_data'], [])
+
+    def test_unverified_levels_fail_closed(self):
+        r=evaluate(reference_venue='a',scenario=scenario(),
+                   identity_attestation={},identity_verifier=lambda *_: True,scenario_verifier=None)
+        self.assertIn('SCENARIO_MARKET_PROVENANCE_NOT_VERIFIED',r['missing_data'])
+        self.assertEqual(r['scenario_status'],'NO_SIGNAL')
 
     def test_attestation_without_verifier_fails_closed(self):
         r = evaluate(reference_venue='a',scenario=scenario(),identity_attestation={'verified':True})
