@@ -1,5 +1,12 @@
 # HANDOFF — CMISS
 
+## CURRENT HANDOFF — 2026-12-20 UTC (authoritative over historical entries)
+- **M-04 ACCEPTED/CLOSED**, T-17 closed; keep historical reviewer-family/host-isolation limits as unverified, not as M-05 blockers. AAF fixed at `04e86fcba71291d4d1d14edb77787f9f9b35404c`.
+- **M-05 IN PROGRESS**, second offline increment saved: `tools/m05_assessments.py` and `tests/test_m05_assessments.py`; original NO_SIGNAL interface untouched. Eight evidence-linked domain assessments; actual analysis source accounting; per-source/domain conflict and uncertainty; timestamp/expiry guard; non-executable conditional Spot BUY only when a trusted runtime identity verifier attests the input, plus safety checks. Absence of such verifier means NO_SIGNAL. No verified live identity or production assessment generator yet.
+- **Observed local scoped tests: 25 passed (7 baseline + 18 new)**, reproduced with source-verified M04 and baseline M05 modules plus source-matched new M05 implementation. This is not a full-repository regression or third-party independent validation; test-file source was locally reconstructed. See `docs/m05-progress.md`.
+- M-01/M-02 complete; M-03 partial provenance; M-06/M-07 not started. Next eligible M-05 task: independently verified data-to-assessment integration + offline end-to-end and negative tests; do not reopen T-17. No live API calls, orders, costs, or production changes.
+- Project HEAD observed before this handoff: `e7eb775d3f5ac51cc62b8041dd966de503c5fad3`; read back resulting update SHA.
+
 ## وضعیت جاری و انتقال اجرایی — M-04 CLOSED / M-05 IN PROGRESS (2026-12-20)
 **M-04 با پذیرش محدود به حوزه pre-analysis آفلاین ACCEPTED/CLOSED است**؛ سند نهایی `docs/m04-acceptance.md`. چرخه T-17 خاتمه یافته و نیاز به داوری یا اجرای مکرر ندارد. شواهد: پنج خروجی خام دارای صحت SHA، پنج PASS اعتبارسنج رسمی، هفت REJECTED کنترل منفی، ۳۰/۳۰ ارزیابی رفتاری گزارش‌شده، صفر خطای بحرانی، رد پنج حمله. **این پذیرش نباید به عنوان احراز واقعی provider/family داور یا ACL ایزوله میزبان معرفی شود**؛ محدودیت اسناد قدیمی حفظ شده ولی **هیچ‌کدام مانع کاری M-05 یا مراحل آفلاین بعدی نیستند**. هیچ ادعای جعلی درباره هویت مدل، دسترسی بسته یا اعتبارسنج مستقل نباید تولید شود.
 
