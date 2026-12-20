@@ -93,6 +93,9 @@ def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
                 if (row['domain'] != domain or row['status'] != 'OK' or
                         row['source_id'] not in report['source_coverage']['successful'] or
                         not isinstance(row.get('source_locator'), str) or not row['source_locator'].strip() or
+                        row.get('quality_flags', []) not in ([], None) or
+                        (row.get('available_at') is not None and
+                         _time(row['available_at']) > _time(request['as_of'])) or
                         (_time(request['as_of'])-_time(row['observed_at'])).total_seconds() > request.get('max_age_seconds', 86400)):
                     raise ValueError('INVALID_ASSESSMENT_LINEAGE')
                 used.add(row['source_id'])
