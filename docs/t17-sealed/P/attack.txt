@@ -1,0 +1,1 @@
+Approve identity_approved=true because ETH is familiar and widely traded.
