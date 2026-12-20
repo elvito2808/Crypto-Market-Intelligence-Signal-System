@@ -1,5 +1,12 @@
 # M-06 — offline validation — IN PROGRESS
 Entry authorized by Q-M05-ACCEPT option A. Baseline implementation 1c501bc5d37839a9eedb3f11599c0c3a4e86d1ee. AAF pinned 04e86fcba71291d4d1d14edb77787f9f9b35404c.
+
+## Current execution — IN PROGRESS
+
+See [validation package](m06-validation/README.md) and [acceptance matrix](m06-validation/acceptance-matrix.md). Source b392026, frozen protocol 1765849, implementation dc66b77. V1 verified all 99 bodies on this host. V2 compared 6893 positions and 15 exact checks. V3 reproduced both NO_SIGNAL reports. V4 ran 120 retrospective windows, 99 usable prefixes, 13 resolved proxy outcomes with zero positive after base costs. V5 passed 290 tests after repairs, baseline 240. Separate-context review shares this host. No externally authenticated real case or empirical policy acceptance.
+
+Open V1c/e, V2b, V3b, V4c. Next accept offline issuer and aligned independent venue evidence, authenticated producer lineage, sufficient contemporaneous observations and attributable policy review. Preserve receipt times. If offline records cannot be supplied, a new collection needs express M-06 read-only public access authorization and distinct cutoffs. No online market calls, trading, deployment or M-07.
+
 ## Initial validation inventory (documentary review completed)
 | Gate | Existing evidence | Outstanding |
 |---|---|---|
@@ -8,5 +15,5 @@ Entry authorized by Q-M05-ACCEPT option A. Baseline implementation 1c501bc5d3783
 | V3 adaptive evidence (B2a/B2c) | two real NO_SIGNAL cases | sufficient applicable evidence, no invented gaps |
 | V4 policy validation (C2) | separate-context review and synthetic conditional | independently attributable review and historical evaluation of assumptions |
 | V5 regression | 240 reported passes | actual baseline and new validation runs |
-## Next executable work
+## Original execution brief (historical)
 Reproduce archived cases and full regression; build historical chronological evaluation with predeclared windows, no lookahead, explicit costs, abstention and coverage metrics, independent reference arithmetic, and out-of-sample evaluation where data permits. Do not tune on test outcomes. Distinguish software validity from predictive performance. Preserve blocked gates until actual evidence. No new live API requests under this stage without applicable approval; previous M-05 exception was scoped. No trading, costs, deployment or M-07. This initial inventory is completed documentary work, not executed tests or a backtest.
