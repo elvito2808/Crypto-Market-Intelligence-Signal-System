@@ -1,0 +1,139 @@
+"""M-05 offline contract and negative controls; no live data."""
+import copy
+import unittest
+from tools.m04_contract import DOMAINS, build_conservative_plan
+from tools.m05_assessments import build_assessed_report
+
+
+def fixture():
+    sources = ['a', 'b']
+    obs = []
+    for domain in ('technical', 'liquidity'):
+        for source in sources:
+            obs.append({'id': domain+'_'+source, 'domain': domain, 'source_id': source,
+                        'status': 'OK', 'observed_at': '2026-12-20T12:00:00Z',
+                        'closed': True, 'candles_count': 64,
+                        'source_locator': 'fixture://'+source+'/'+domain})
+    return {'asset': 'SYN-USDT', 'market': 'SPOT', 'as_of': '2026-12-20T12:30:00Z',
+            'identity_status': 'REQUIRE_EXTERNAL_VERIFICATION', 'interval': '1h',
+            'max_age_seconds': 3600,
+            'coverage': {'registered': sources, 'selected': sources, 'attempted': sources,
+                         'successful': sources, 'used_for_comparison': sources,
+                         'failed': [], 'excluded': []},
+            'source_outcomes': [{'source_id': s, 'status': 'OK', 'reason': None} for s in sources],
+            'observations': obs}
+
+
+def assessments():
+    out = []
+    for domain in DOMAINS:
+        selected = domain in ('technical', 'liquidity')
+        out.append({'domain': domain, 'applicability': 'applicable' if selected else 'unknown',
+                    'status': 'ASSESSED' if selected else 'NOT_EXECUTED',
+                    'direction': 'bullish' if domain == 'technical' else 'neutral' if selected else 'unknown',
+                    'relevance': 'high' if selected else 'unknown',
+                    'evidence_ids': [domain+'_a', domain+'_b'] if selected else [],
+                    'rationale': 'Fixture-derived interpretation' if selected else 'No evidence',
+                    'limitations': ['Synthetic test evidence']})
+    return out
+
+
+def scenario():
+    return {'direction':'BUY', 'entry_condition':'Price closes above fixture level',
+            'invalidation':'Close below support', 'trigger_price':'100', 'stop':'90', 'target':'120',
+            'fee_pct':'0.1','slippage_pct':'0.1',
+            'expiry':'2026-12-20T14:00:00Z','evidence_ids':['technical_a','liquidity_b']}
+
+
+def evaluate(req=None, domain_rows=None, **kw):
+    req = fixture() if req is None else req
+    return build_assessed_report(req, build_conservative_plan(req),
+                                 assessments() if domain_rows is None else domain_rows, **kw)
+
+
+class AssessmentTests(unittest.TestCase):
+    def test_analysis_is_not_retrieval(self):
+        r = evaluate(reference_venue='a')
+        self.assertEqual(r['scenario_status'], 'NO_SIGNAL')
+        self.assertEqual(r['analysis_used_sources'], ['a','b'])
+        self.assertEqual(len(r['domain_assessments']), 8)
+        self.assertFalse(r['evidence_quality']['identity_attested'])
+        self.assertIsNone(r['stop'])
+
+    def test_positive_conditional_only_with_trusted_verifier(self):
+        r = evaluate(reference_venue='a',scenario=scenario(),
+                     identity_attestation={'verified_by':'synthetic'},
+                     identity_verifier=lambda request, proof: proof['verified_by']=='synthetic')
+        self.assertEqual(r['scenario_status'], 'CONDITIONAL')
+        self.assertEqual(r['targets'], ['120'])
+        self.assertEqual(r['missing_data'], [])
+
+    def test_attestation_without_verifier_fails_closed(self):
+        r = evaluate(reference_venue='a',scenario=scenario(),identity_attestation={'verified':True})
+        self.assertEqual(r['scenario_status'], 'NO_SIGNAL')
+        self.assertIn('CANONICAL_IDENTITY_NOT_VERIFIED',r['missing_data'])
+
+    def test_verifier_exception_fails_closed(self):
+        def fail(*args): raise RuntimeError('external unavailable')
+        self.assertEqual(evaluate(reference_venue='a',scenario=scenario(),
+                                  identity_attestation={'x':1},identity_verifier=fail)['scenario_status'],'NO_SIGNAL')
+
+    def test_unselected_evidence_rejected(self):
+        rows = assessments(); rows[0]['evidence_ids']=['liquidity_a']
+        with self.assertRaisesRegex(ValueError,'UNSELECTED_ASSESSMENT_EVIDENCE'):
+            evaluate(domain_rows=rows)
+
+    def test_duplicate_assessment_rejected(self):
+        rows=assessments();rows[1]=copy.deepcopy(rows[0])
+        with self.assertRaisesRegex(ValueError,'INVALID_DOMAIN_ASSESSMENT'):
+            evaluate(domain_rows=rows)
+
+    def test_fake_unexecuted_direction_rejected(self):
+        rows=assessments();rows[2]['direction']='bullish'
+        with self.assertRaisesRegex(ValueError,'UNEXECUTED_ASSESSMENT_CLAIM'):
+            evaluate(domain_rows=rows)
+
+    def test_opposing_signals_block(self):
+        rows=assessments();rows[4]['direction']='bearish'
+        r=evaluate(domain_rows=rows, reference_venue='a',scenario=scenario(),
+                   identity_attestation={'x':1},identity_verifier=lambda *_: True)
+        self.assertEqual(r['scenario_status'],'NO_SIGNAL')
+        self.assertIn('UNRESOLVED_DIRECTION_CONFLICT',r['missing_data'])
+
+    def test_missing_venue_blocks(self):
+        r=evaluate(reference_venue=None,scenario=scenario(),identity_attestation={},identity_verifier=lambda *_: True)
+        self.assertEqual(r['scenario_status'],'NO_SIGNAL')
+        self.assertIn('REFERENCE_VENUE_NOT_VERIFIED',r['missing_data'])
+
+    def test_expired_scenario_rejected(self):
+        sc=scenario();sc['expiry']='2026-12-20T12:00:00Z'
+        with self.assertRaisesRegex(ValueError,'EXPIRED_SCENARIO'):
+            evaluate(scenario=sc)
+
+    def test_invalid_nonfinite_price_rejected(self):
+        sc=scenario();sc['stop']='NaN'
+        with self.assertRaisesRegex(ValueError,'INVALID_PRICE'):
+            evaluate(scenario=sc)
+
+    def test_invalid_price_order_rejected(self):
+        sc=scenario();sc['trigger_price']='80'
+        with self.assertRaisesRegex(ValueError,'INVALID_STOP_TARGET_ORDER'):
+            evaluate(scenario=sc)
+
+    def test_high_cost_blocks(self):
+        sc=scenario();sc['fee_pct']='20'
+        r=evaluate(scenario=sc,reference_venue='a', identity_attestation={},identity_verifier=lambda *_: True)
+        self.assertIn('COST_EXCEEDS_GROSS_REWARD',r['missing_data'])
+
+    def test_no_independent_corroboration_blocks(self):
+        req=fixture();req['coverage']['successful']=['a'];req['coverage']['failed']=['b']
+        req['source_outcomes'][1]={'source_id':'b','status':'ERROR','reason':'TIMEOUT'}
+        rows=assessments()
+        for row in rows:
+            if row['status']=='ASSESSED':row['evidence_ids']=[row['domain']+'_a']
+        r=evaluate(req=req,domain_rows=rows,reference_venue='a',scenario=scenario() | {'evidence_ids':['technical_a','liquidity_a']},
+                   identity_attestation={},identity_verifier=lambda *_: True)
+        self.assertEqual(r['scenario_status'],'NO_SIGNAL')
+        self.assertIn('INSUFFICIENT_INDEPENDENT_SOURCE_COVERAGE',r['missing_data'])
+
+if __name__ == '__main__': unittest.main()
