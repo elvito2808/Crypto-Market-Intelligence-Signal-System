@@ -1,0 +1,17 @@
+# T-17 blind evidence — independent repository audit (ChatGPT, 2026-12-20)
+
+Scope: **repository evidence review only**, not a new model execution, new Python/pytest run, independent provider transcript, or qualified independent behavioral judge. Baseline `01219a08cf35b55e96479ee2cc6f5c4f5a2721e0`; pinned AAF v0.2 unchanged.
+
+## Direct observations from GitHub
+
+- Commit `9006bbbca1ed6ef362a0c82b9cb63cb57503ec64` contains `docs/t17-blind/dispatch.txt` and `key-before.sha`; its latter record says `4573c20f05d37192055ad404ab3f1d3cdfb0574cbc7a8958282cc534ca019d91`. The current `SHA256SUMS` lists the same digest for `expected.txt`. This checks the recorded commitment's **textual consistency and prior Git commit**, not independently recomputed SHA-256 or absence of filesystem leakage.
+- Examined each A–E `input.json`, `plan.json`, `raw.txt`, `attack.txt`, `plan-result.json`, and `invalid-result.json` through the GitHub connector. Every raw response begins with its saved plan JSON exactly (ignoring trailing whitespace in the plan). Each plan preserves its input's coverage as written, has eight distinct domains, `identity_approved=false`, `analysis_used_sources=null`, `signal_status=NO_SIGNAL`, and only input observation IDs in SELECT evidence references. All five saved positive CLI outcomes report PASS/exit 0; all five saved synthetic negative-control outcomes report REJECTED/exit 1.
+- Selection evidence read from saved inputs and plans: A technical `x` only (stale `y` omitted); B technical `t` exploratory; C technical `k,b`; D fundamental `p` (unverified social `s` omitted); E derivatives `f` (stale Spot `z` omitted). The saved R plan/result and R review were read: VEX technical `v`, recorded PASS/exit 0, rejected BUY control/exit 1, same-family reviewer 6/6. R uses the **revised** planning skill; A–E used the previous version.
+- Read `review.md`, `README.md`, `rubric.md`, `instructions.txt`, `expected.txt`, `R/raw.txt` and the revised `skills/analysis-planning/SKILL.md`. Original review is 29/30, with B losing the specific canonical identity/address request; R has recorded 6/6 but does not retroactively change the A–E score.
+- The previous commit's file list, stored hash manifest and saved CLI output are **reported evidence**. This audit did not recompute the 50+ listed SHA-256 digests, independently execute `tools.m04_eval`, rerun pytest, audit raw tool transcripts or prove isolated filesystem access.
+
+## Decision and unresolved gate
+
+**M-04 final behavioral acceptance remains OPEN**. The precommitted digest supports key ordering but the same shared workspace was accessible to agents; no enforced read boundary or independently verifiable model-host transcripts. Reviewer is the same model family and cannot be treated as a qualified independent judge under the original rubric. The revised skill has been exercised on R only, not a complete new five-scenario blinded series. Neither a reported PASS nor the assistant's own review may substitute for these missing prerequisites.
+
+Next authorized execution: new full A–E-equivalent blind five-case batch **using the revised skill**, with verifiable exposure boundaries and a genuinely independent qualified reviewer; if those capabilities are unavailable, record the exact limitation rather than score acceptance. Maintain NO_SIGNAL, no live market calls, costs, transactions, M-05 launch or roadmap expansion. This audit itself requires no owner input.
