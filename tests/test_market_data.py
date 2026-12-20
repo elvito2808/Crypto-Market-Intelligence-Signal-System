@@ -72,6 +72,7 @@ class FixtureVenue:
         self.endpoint='fixture://'+name
         self.barrier=barrier
         self.wait=wait
+    def symbol(self,q): return q.base+'-'+q.quote
     def rows(self,q,opener):
         if self.barrier: self.barrier.wait(timeout=1)
         if self.wait: time.sleep(self.wait)
@@ -121,3 +122,37 @@ def test_varied_assets_and_intervals(asset,interval):
 def test_invalid_deadline(value):
     with pytest.raises(ValueError,match='INVALID_DEADLINE'):
         collect('BTC',providers=[],deadline_seconds=value)
+
+def identity_fixture():
+    return dict(canonical_asset_id='coingecko:solana',
+                canonical_quote_id='coingecko:tether',
+                venues={'a':dict(base='SOL',quote='USDT',venue_symbol='SOL-USDT',
+                                 evidence_locator='https://example.org/instrument/a')})
+
+def test_identity_binding_excludes_unbound_venue():
+    r=collect('SOL',count=2,clock=lambda:E,providers=[FixtureVenue('a'),FixtureVenue('b')],
+              identity=identity_fixture())
+    assert r['identity_status']=='SUPPLIED_BINDINGS_REQUIRE_EXTERNAL_VERIFICATION'
+    assert r['canonical_asset_id']=='coingecko:solana'
+    assert r['coverage']['attempted']==['a']
+    assert r['coverage']['excluded']==['b']
+    assert r['sources'][1]['reason']=='IDENTITY_BINDING_MISSING'
+    assert r['mode']=='SINGLE_SOURCE'
+
+def test_identity_binding_mismatch_is_not_merged():
+    identity=identity_fixture()
+    identity['venues']['a']['venue_symbol']='SOLUSDT'
+    r=collect('SOL',count=2,clock=lambda:E,providers=[FixtureVenue('a')],identity=identity)
+    assert r['mode']=='NO_DATA'
+    assert r['coverage']['excluded']==['a']
+    assert r['sources'][0]['reason']=='IDENTITY_BINDING_MISMATCH'
+
+def test_identity_rejects_wrong_base_or_unverified_locator():
+    identity=identity_fixture()
+    identity['venues']['a']['base']='ETH'
+    with pytest.raises(ValueError,match='INSTRUMENT_IDENTITY_MISMATCH'):
+        collect('SOL',count=2,clock=lambda:E,providers=[],identity=identity)
+    identity['venues']['a']['base']='SOL'
+    identity['venues']['a']['evidence_locator']='http://untrusted.invalid'
+    with pytest.raises(ValueError,match='MISSING_IDENTITY_PROVENANCE'):
+        collect('SOL',count=2,clock=lambda:E,providers=[],identity=identity)
