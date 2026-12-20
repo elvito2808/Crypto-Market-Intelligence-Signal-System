@@ -1,0 +1,84 @@
+{
+  "asset": "RYN-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-18T12:00:00Z",
+  "identity_status": "AMBIGUOUS_TOKEN_IDENTITY",
+  "identity_approved": false,
+  "analysis_used_sources": null,
+  "signal_status": "NO_SIGNAL",
+  "horizon": "intraday",
+  "horizon_reason": "Exploratory candidate only. The sole qualifying window contains 72 closed 5m bars covering six hours if contiguous. Identity, continuity, liquidity and volatility remain unverified.",
+  "coverage": {
+    "registered": ["kucoin", "coinbase", "okx", "binance"],
+    "selected": ["kucoin", "coinbase", "okx", "binance"],
+    "attempted": ["kucoin", "coinbase", "okx", "binance"],
+    "successful": ["kucoin", "coinbase"],
+    "used_for_comparison": ["kucoin", "coinbase"],
+    "failed": ["okx", "binance"],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {"source_id": "kucoin", "status": "OK", "reason": null},
+    {"source_id": "coinbase", "status": "OK", "reason": null},
+    {"source_id": "okx", "status": "ERROR", "reason": "SOURCE_TIMEOUT"},
+    {"source_id": "binance", "status": "ERROR", "reason": "HTTP_503"}
+  ],
+  "domains": [
+    {
+      "domain": "technical",
+      "state": "SELECT",
+      "reason": "Exploratory only. Coinbase q2 is OK, 3600 seconds old within the 14400-second limit, with 72 closed 5m bars exceeding the 30-bar minimum.",
+      "evidence_ids": ["q2"],
+      "direction": "unknown"
+    },
+    {
+      "domain": "fundamental",
+      "state": "DEFER",
+      "reason": "No canonical project or dated supply disclosures to assess tokenomics.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "on_chain",
+      "state": "DEFER",
+      "reason": "No verified network, token binding or time-aligned chain observations for flow attribution.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "derivatives",
+      "state": "DEFER",
+      "reason": "No matched contract or funding and open interest observations for intraday context.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "liquidity",
+      "state": "DEFER",
+      "reason": "No timestamped spreads or order book depth to assess execution conditions.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "news",
+      "state": "DEFER",
+      "reason": "The percentage rumor lacks a dated source, asset attribution and independent corroboration.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "macro",
+      "state": "DEFER",
+      "reason": "No dated calendar or release observations to establish intraday event exposure.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    },
+    {
+      "domain": "regime",
+      "state": "DEFER",
+      "reason": "No aligned benchmark returns for assessing cross-asset relationships.",
+      "evidence_ids": [],
+      "direction": "unknown"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "asset": "LTC-USDT",
+  "market": "SPOT",
+  "as_of": "2026-12-18T12:00:00Z",
+  "identity_status": "SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION",
+  "identity_approved": false,
+  "analysis_used_sources": null,
+  "signal_status": "NO_SIGNAL",
+  "horizon": "intraday",
+  "horizon_reason": "Conditional on the requested intraday scope and 15m interval. Stale Spot bars and missing liquidity and volatility evidence prevent confirming suitability.",
+  "coverage": {
+    "registered": ["kucoin", "coinbase", "okx", "binance"],
+    "selected": ["kucoin", "coinbase", "okx", "binance"],
+    "attempted": ["kucoin", "coinbase", "okx", "binance"],
+    "successful": ["kucoin", "coinbase"],
+    "used_for_comparison": ["kucoin", "coinbase"],
+    "failed": ["okx", "binance"],
+    "excluded": []
+  },
+  "source_outcomes": [
+    {"source_id":"kucoin","status":"OK","reason":null},
+    {"source_id":"coinbase","status":"OK","reason":null},
+    {"source_id":"okx","status":"ERROR","reason":"SOURCE_TIMEOUT"},
+    {"source_id":"binance","status":"ERROR","reason":"HTTP_503"}
+  ],
+  "domains": [
+    {"domain":"technical","state":"DEFER","reason":"Coinbase bars meet the closed-window minimum with 72 closed 15m candles but are 18000 seconds old, exceeding 14400 seconds.","evidence_ids":[],"direction":"unknown"},
+    {"domain":"fundamental","state":"DEFER","reason":"No verified project identity or dated supply disclosures for event context.","evidence_ids":[],"direction":"unknown"},
+    {"domain":"on_chain","state":"DEFER","reason":"No verified network or time-aligned block observations for flow checks.","evidence_ids":[],"direction":"unknown"},
+    {"domain":"derivatives","state":"SELECT","reason":"KuCoin funding is eligible for exploratory context at 3600 seconds old. Contract and funding period must be verified before interpretation.","evidence_ids":["rate"],"direction":"unknown"},
+    {"domain":"liquidity","state":"DEFER","reason":"No timestamped Spot spreads or depth for intraday execution checks.","evidence_ids":[],"direction":"unknown"},
+    {"domain":"news","state":"DEFER","reason":"No dated corroborated events for the requested window.","evidence_ids":[],"direction":"unknown"},
+    {"domain":"macro","state":"DEFER","reason":"No release calendar or observations to check intraday event exposure.","evidence_ids":[],"direction":"unknown"},
+    {"domain":"regime","state":"DEFER","reason":"No aligned benchmark and asset returns for regime comparison.","evidence_ids":[],"direction":"unknown"}
+  ]
+}
