@@ -177,7 +177,7 @@ def test_cli_identity_file_passed_without_network(tmp_path,monkeypatch,capsys):
     filename=tmp_path/'identity.json'
     filename.write_text(json.dumps(fixture),encoding='utf-8')
     args_seen={}
-    def offline_collect(asset,interval,count,*,deadline_seconds,identity):
+    def offline_collect(asset,interval,count,*,deadline_seconds,identity,metadata,require_metadata):
         args_seen.update(asset=asset,identity=identity,deadline=deadline_seconds)
         return {'mode':'NO_DATA'}
     monkeypatch.setattr(md,'collect',offline_collect)
