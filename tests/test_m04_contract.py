@@ -12,13 +12,20 @@ def coverage(ok=('kucoin','binance'), bad=('coinbase','okx'), excluded=()):
     return dict(registered=registered, selected=selected, attempted=selected, successful=success,
                 used_for_comparison=success, failed=failed, excluded=list(excluded))
 
+def outcomes(c):
+    return [dict(source_id=name, status=('OK' if name in c['successful'] else
+             'SKIPPED' if name in c['excluded'] else 'ERROR'),
+             reason=(None if name in c['successful'] else
+               'IDENTITY_BINDING_MISSING' if name in c['excluded'] else 'SOURCE_TIMEOUT'))
+            for name in c['registered']]
+
 def observed(domain='technical', source='kucoin', *, eid='e1', status='OK', count=100, closed=True):
     return dict(id=eid,domain=domain,source_id=source,observed_at='2026-12-20T13:00:00Z',
                 status=status,candles_count=count,closed=closed)
 
 def case(n):
     base=dict(asset='BTC-USDT', identity_status='SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION',
-              as_of=NOW, interval='1h', coverage=coverage(), observations=[])
+              as_of=NOW, interval='1h', market='SPOT', coverage=coverage(), observations=[])
     if n==1: base['observations']=[observed()]
     if n==2: base.update(asset='XYZ-USDT', identity_status='AMBIGUOUS_TOKEN_IDENTITY',
                          observations=[observed()])
@@ -27,6 +34,7 @@ def case(n):
                                   observed(domain='fundamental',eid='official',status='OK')]
     if n==5: base['observations']=[observed(domain='technical',status='STALE'),
                                   observed(domain='derivatives',eid='funding')]
+    base['source_outcomes']=outcomes(base['coverage'])
     return base
 
 @pytest.mark.parametrize('n',range(1,6))
@@ -81,6 +89,7 @@ def test_unusable_technical_data_deferred(status,count,closed):
 def test_zero_success_no_selection_no_signal():
     req=case(1)
     req['coverage']=coverage(ok=(),bad=('kucoin','binance','coinbase','okx'))
+    req['source_outcomes']=outcomes(req['coverage'])
     out=build_conservative_plan(req)
     assert all(x['state']=='DEFER' for x in out['domains'])
     assert validate_plan(req,out)==[]
@@ -90,6 +99,7 @@ def test_no_cross_venue_claim_from_strict_kucoin_case():
     req=case(3)
     req['identity_status']='METADATA_MATCHED_PROVENANCE_UNVERIFIED'
     req['coverage']=coverage(ok=('kucoin',),bad=(),excluded=('binance','coinbase','okx'))
+    req['source_outcomes']=outcomes(req['coverage'])
     out=build_conservative_plan(req)
     assert validate_plan(req,out)==[]
     assert out['domains'][0]['evidence_ids']==['e1']
@@ -115,3 +125,18 @@ def test_malformed_reference_does_not_crash_validator():
     req=case(1); plan=build_conservative_plan(req)
     plan['domains'][0]['evidence_ids']=[['malformed']]
     assert 'INVALID_EVIDENCE_LIST:technical' in validate_plan(req,plan)
+
+def test_source_failure_reasons_not_omitted():
+    req=case(3); plan=build_conservative_plan(req)
+    plan['source_outcomes']=[x for x in plan['source_outcomes'] if x['source_id']!='okx']
+    assert 'SOURCE_OUTCOMES_MISMATCH' in validate_plan(req,plan)
+
+def test_invalid_futures_market_rejected():
+    req=case(1); req['market']='FUTURES'
+    with pytest.raises(ValueError,match='SPOT_MARKET_REQUIRED'):
+        build_conservative_plan(req)
+
+def test_missing_source_exclusion_reason_rejected():
+    req=case(1); req['source_outcomes'][2]['reason']=None
+    with pytest.raises(ValueError,match='INCONSISTENT_SOURCE_OUTCOME'):
+        build_conservative_plan(req)
