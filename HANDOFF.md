@@ -1,5 +1,8 @@
 # HANDOFF — CMISS
 
+## T-17 — دومین BLOCKED و توقف تکرار بی‌حاصل (2026-12-20)
+مالک گزارش کرد محیط دوم Codex `ccarenv_b64_Y2NhcmVudl8zOTBlYTllMzdiZjA4MTkxOGJkMjFiMjVhM2FmZTE3Mw` با sandbox `workspace-write` اما networking enabled، عدم احراز نبود مخزن/credential، بدون هیچ اجرای واقعی (۰/۵) متوقف شد. ریشه تکرار: شرط مطلق `network enabled -> STOP` در packet تهیه‌شده توسط عامل، نه شکست عملکرد مدل. `docs/t17-revised/closure-protocol.md` در commit `6b3e49d5552b006b867fdfdbfa1bf3a403b92989` تصحیح شد: قطع شبکه ضمانت کافیِ عدم افشای کلید نیست و خودِ آزمون رفتار محسوب نمی‌شود؛ تکرار محیط‌سازی متوقف؛ ابتدا داوری خارج از خانواده روی پنج پاسخ خام موجود، بدون اجرای Codex مجدد؛ برای اثبات کور فقط host با محدودسازی دسترسی قابل ممیزی. M-04 OPEN؛ M-03 PARTIAL؛ M-05–07 آغاز نشده‌اند.
+
 ## T-17 — مانع جدید اجرای ایزوله Codex (گزارش مالک، 2026-12-20)
 مالک گزارش کرد محیط جدید `ccarenv_b64_Y2NhcmVudl9jMzVkZjhjOWM1Zjg4MTkxOWZlMDE1NTI4M2E2NGU2YQ` با `danger-full-access` و network enabled و approval_policy never اجرا شده و عدم اتصال مخزن/اعتبارنامه احراز نشده است؛ Codex پیش از هر اجرا درست متوقف شد (۰ عامل/۰ پاسخ/۰ دستور). این **گزارش محیط Codex** است نه اندازه‌گیری مستقیم توسط ChatGPT. فرض قبلی «Default = ایزوله» غلط بود. تصمیم رفع مانع در `docs/t17-revised/closure-protocol.md` ثبت شد: محیط کاملاً تازه با تنظیم واقعی network disabled، بدون مخزن/اتصال و با شواهد قابل بررسی؛ بازکردن کار جدید نه ادامه نشست شکست‌خورده. اگر میزبان چنین قابلیتی ندارد، مانع host capability باقی است و تکرار آزمون ممنوع. داوری مستقل نیز باز؛ M-04 OPEN، M-05–07 شروع نشده.
 
