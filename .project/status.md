@@ -1,6 +1,10 @@
 # وضعیت پروژه CMISS
 
-## CURRENT — Q-M05-ACCEPT option A — 2026-12-20
+## CURRENT — M-06 IN PROGRESS
+b392026 reproduced offline. 240/240, 99 raw hashes, two byte-identical NO_SIGNAL reports, synthetic positive in both coverage modes. Protocol frozen in docs/m06-validation/historical-evaluation-protocol.md. Next run numerical and chronological checks. Q-M05-ACCEPT A stands, no M-07 or online authorization.
+
+
+## Historical — Q-M05-ACCEPT option A — 2026-12-20
 Owner explicitly approved scoped M-05 engineering and safe replay acceptance and M-06 entry. M-05 ACCEPTED/CLOSED within that scope; see docs/m05-acceptance.md. M-06 IN PROGRESS: initial validation inventory in docs/m06-progress.md; unresolved identity/provenance, evidence sufficiency and independent policy validation transferred, not waived. M-03 PARTIAL; M-04/T-17 closed; M-07 not started. 240 tests reported, not rerun here. No runtime gate changed, no production approval or new online-test permission.
 
 
