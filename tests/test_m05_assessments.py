@@ -45,7 +45,7 @@ def scenario():
     return {'direction':'BUY', 'entry_condition':'Price closes above fixture level',
             'invalidation':'Close below support', 'trigger_price':'100', 'stop':'90', 'target':'120',
             'fee_pct':'0.1','slippage_pct':'0.1',
-            'expiry':'2026-12-20T14:00:00Z','evidence_ids':['technical_a','liquidity_b']}
+            'expiry':'2026-12-20T14:00:00Z','evidence_ids':['technical_a','liquidity_a']}
 
 
 def evaluate(req=None, domain_rows=None, **kw):

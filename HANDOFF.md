@@ -1,5 +1,15 @@
 # HANDOFF — CMISS
 
+## Current M-05 offline integration — IN PROGRESS
+
+Supersedes historical pending-test notes below. Baseline CMISS 03a562bf066a62527572c79fee6a64e31d86930c, AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. Full offline regression from the CMISS root with Python 3.12 and pytest 9.0.2:
+
+    /workspace/.cmiss-venv/bin/python -B -m pytest -q -p no:cacheprovider
+
+156 passed before, 207 passed after, zero failures or skips in both completed runs. Intermediate failures exposed a cross-venue fixture, invalid test setup before the replay boundary, and lost domain-specific error detail. All repaired. M-01/02 complete, M-03 partial, M-04 accepted/closed, T-17 closed, M-06/07 not started.
+
+Authenticated offline replay now integrates eight domain contracts, two closed intervals, registry and instrument metadata checks, book depth and conditional Spot risk calculations. Only synthetic evidence tested. Production output stays NO_SIGNAL. See docs/m05-progress.md for policy and limits. Next evidence needed for acceptance is independently sourced canonical asset/network and active Spot bindings, a vetted producer and matching dated evidence bundle, and independent validation of domain interpretations and scenario policy. No market requests, orders, deployment or new costs. No independent sign-off claimed.
+
 ## M-05 authenticated offline replay increment — 2026-12-20
 Added `tools/m05_replay.py` and six negative cases in `tests/test_m05_replay.py`. Runtime-configured HMAC trust keys bind snapshot to request, expiry, identity, venue and deterministic indicator interpretation; replay always suppresses production signals. HMAC proves producer authentication only, not market truth. No production trust keys or independent identity evidence supplied. Technical/liquidity adapter is partial; remaining domains explicitly insufficient. New tests authored but NOT executed; local git network DNS unavailable, no full regression or positive replay verified. M-05 IN PROGRESS; M-04 CLOSED; M-06 NOT STARTED. No live market calls, costs or orders.
 

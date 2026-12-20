@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
+import re
 
 from tools.m04_contract import DOMAINS, ALLOWED_DIRECTIONS, _time
 from tools.m05_synthesis import build_report
@@ -15,11 +16,13 @@ from tools.m05_synthesis import build_report
 def _decimal(value):
     if not isinstance(value, str):
         raise ValueError('DECIMAL_STRING_REQUIRED')
+    if not re.fullmatch(r'[0-9]{1,20}(?:[.][0-9]{1,40})?(?:[eE][+-]?[0-9]{1,2})?', value):
+        raise ValueError('INVALID_PRICE')
     try:
         result = Decimal(value)
     except InvalidOperation as exc:
         raise ValueError('INVALID_PRICE') from exc
-    if not result.is_finite() or result <= 0:
+    if not result.is_finite() or result <= 0 or result.as_tuple().exponent < -40 or result.adjusted() > 19:
         raise ValueError('INVALID_PRICE')
     return result
 
@@ -83,9 +86,14 @@ def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
             if set(source_directions) != set(refs) or any(v not in ALLOWED_DIRECTIONS for v in source_directions.values()):
                 raise ValueError('SOURCE_DIRECTION_EVIDENCE_MISMATCH')
             views = set(source_directions.values())
+            if set(refs) != set(selection[domain]['evidence_ids']):
+                blockers.append('PARTIAL_COVERAGE:'+domain)
+            if relevance in ('unknown', 'low') or views != {direction} or direction == 'mixed':
+                blockers.append('UNRESOLVED_ASSESSMENT:'+domain)
+            if len(views) > 1:
+                report['conflicts'].append('SOURCE_DISAGREEMENT:'+domain)
             if 'bullish' in views and 'bearish' in views:
                 blockers.append('UNRESOLVED_SOURCE_CONFLICT:'+domain)
-                report['conflicts'].append('SOURCE_DISAGREEMENT:'+domain)
             if uncertainty in ('high', 'unknown'):
                 blockers.append('HIGH_ASSESSMENT_UNCERTAINTY:'+domain)
             for ref in refs:
@@ -98,12 +106,18 @@ def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
                          _time(row['available_at']) > _time(request['as_of'])) or
                         (_time(request['as_of'])-_time(row['observed_at'])).total_seconds() > request.get('max_age_seconds', 86400)):
                     raise ValueError('INVALID_ASSESSMENT_LINEAGE')
+                observed = _time(row['observed_at'])
+                if evaluated < _time(request['as_of']) or (evaluated-observed).total_seconds() > request.get('max_age_seconds', 86400):
+                    blockers.append('STALE_OR_FUTURE:'+ref)
+                if row.get('available_at') and _time(row['available_at']) < observed:
+                    raise ValueError('INVALID_ASSESSMENT_LINEAGE')
                 used.add(row['source_id'])
         elif selection[domain]['state'] == 'SELECT':
             blockers.append('DOMAIN_NOT_ASSESSED:'+domain)
         accepted.append({key: item[key] for key in ('domain','status','direction','applicability','relevance','evidence_ids','rationale','limitations','source_directions','uncertainty')})
     if seen != set(DOMAINS):
         raise ValueError('EIGHT_ASSESSMENTS_REQUIRED')
+    report['production_authorized'] = False
     report['schema_version'] = 'm05-assessed-v0.2'
     report['domain_assessments'] = sorted(accepted, key=lambda a: DOMAINS.index(a['domain']))
     report['analysis_used_sources'] = sorted(used)
@@ -160,6 +174,12 @@ def build_assessed_report(request: dict, plan: dict, assessments: list[dict], *,
         liquidity = next(a for a in accepted if a['domain'] == 'liquidity')
         if technical['direction'] != 'bullish' or liquidity['status'] != 'ASSESSED':
             blockers.append('SPOT_ENTRY_EVIDENCE_INSUFFICIENT')
+        for assessment in (technical, liquidity):
+            if not any(inventory[r]['source_id'] == reference_venue for r in
+                       set(assessment['evidence_ids']).intersection(scenario['evidence_ids'])):
+                blockers.append('REFERENCE_EVIDENCE_MISSING')
+        if len(set(scenario['evidence_ids'])) != len(scenario['evidence_ids']):
+            raise ValueError('INVALID_SCENARIO')
         if reference_venue is None or reference_venue not in used:
             blockers.append('REFERENCE_VENUE_NOT_VERIFIED')
         # Data-driven price entry must be independently checked by execution-side

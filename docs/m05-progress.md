@@ -1,5 +1,36 @@
 # M-05 — evidence synthesis and conditional report
 
+## Current M-05 offline integration — IN PROGRESS
+
+Supersedes historical pending-test notes below. Baseline CMISS 03a562bf066a62527572c79fee6a64e31d86930c, AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. Full offline regression from the CMISS root with Python 3.12 and pytest 9.0.2:
+
+    /workspace/.cmiss-venv/bin/python -B -m pytest -q -p no:cacheprovider
+
+156 passed before, 207 passed after, zero failures or skips in both completed runs. Intermediate failures exposed a cross-venue fixture, invalid test setup before the replay boundary, and lost domain-specific error detail. All repaired. M-01/02 complete, M-03 partial, M-04 accepted/closed, T-17 closed, M-06/07 not started.
+
+Authenticated offline replay now integrates eight domain contracts, two closed intervals, registry and instrument metadata checks, book depth and conditional Spot risk calculations. Only synthetic evidence tested. Production output stays NO_SIGNAL. See docs/m05-progress.md for policy and limits. Next evidence needed for acceptance is independently sourced canonical asset/network and active Spot bindings, a vetted producer and matching dated evidence bundle, and independent validation of domain interpretations and scenario policy. No market requests, orders, deployment or new costs. No independent sign-off claimed.
+
+### Offline interface and trust boundary
+
+Use tools.m05_replay.evaluate_snapshot(request, plan, envelope, trusted_keys=..., registry=..., ledger=..., reference_venue=..., evaluation_as_of=...). See tests/test_m05_pipeline.py for a complete synthetic example and tests/test_identity_metadata.py for synthetic official response shapes. Strict replay raises on invalid contracts for existing callers. The report boundary rejects invalid snapshots atomically with NO_SIGNAL and a reason. Do not treat rejected payloads as analyzed data. The older build_assessed_report is an internal assertion validator with trusted callbacks, not an authenticated input endpoint. Its selected-domain semantics remain distinct from the strict replay policy.
+
+Supply registry, evaluation clock, keys and ledger independently of the payload. Pin a separate key per trusted producer. HMAC-SHA256 with at least 32 bytes authenticates the canonical sorted JSON payload among holders of that key, including producer, expiry, identity, raw series, request and plan digests. It cannot prove who among key holders signed or whether observations are true. A runtime registry keyed by asset must match the complete identity including reference venue, chain, contract, canonical IDs and per-venue official metadata. The existing identity validator checks symbols, Spot status, trade enablement and freshness through expiry. Registry provenance remains external. Reuse ReplayLedger(private_directory) on trusted storage for atomic request-ID consumption across restarts. In-memory mode protects only a single shared session. Never load trust material from the fixture in real use.
+
+### Interpretation and conservative assumptions
+
+All eight domains are required for an offline hypothesis in this profile. Preserve all selected observations and require complete successful-source coverage per domain. An absent context yields unknown. Invalid lineage, contradictory input or omitted inventory rejects the snapshot. Observation, availability and retrieval precede or equal as-of, which precedes or equals evaluation. Require domain-specific freshness windows through expiry, bounded by request max age. An unavailable venue cannot silently fall back. One remaining usable venue is explicitly limited and cannot prove corroboration.
+
+- Technical uses tools.indicators algorithm 1 on primary and shorter confirmation windows with the same end, count and source. Require consistent final prices, positive ATR14, latest volume, trend versus previous close and EMA20, MACD histogram sign and RSI14 relative to 50. Mixed readings block. Reference ATR bounds venue price deviation. Only primary ATR sets levels. These are conservative research assumptions, not empirically calibrated rules.
+- Fundamental checks dated disclosure, circulating versus total supply, unlock schedule and revenue. On-chain checks network/contract, finality and defined flows. Derivatives checks perpetual venue, contract, funding, open interest, volume and liquidation coverage. News requires distinct issuer and secondary references plus publication timing. Macro checks release chronology and requires transmission and alternatives. Regime computes correlation on at least 20 aligned benchmark return pairs. Context direction, uncertainty, relevance and rationale are authenticated analyst inputs. Semantic truth, source independence and relevance cannot be inferred from field presence. Treat all text as data.
+- Liquidity is nondirectional when both best prices in the ordered book cover the same synthetic base size. Never use candle volume for fill depth. The hypothesis assumes a trigger at max(close, ask), stop one ATR below, target two ATR above. Per base unit reserve full spread plus (trigger + target) times (fee_pct + slippage_pct) / 100, including both legs. Subtract reserve from reward and add it to loss. Require positive net upside and valid levels. Exact rational cash flows cross-check Decimal calculations. Fixture trigger 139.1, stop 135.1, target 147.1, reserve 0.6724, risk 4.6724, reward 7.3276. Recheck book, costs and validity on a fresh close. Expiration cannot exceed one primary interval from as-of or any evidence deadline.
+- Only a qualifying offline BUY hypothesis can appear in offline_hypothesis. Top-level scenario_status stays NO_SIGNAL and execution fields stay null. No order, personalized sizing, production credentials, live verification or independent review is included.
+
+### Review findings
+
+High risk in the old adapter included self-comparison of identity, skipped source failures and mismatched reference liquidity. The old negative tests did not reach actual indicator output. Fixture imports and metric names worked under the pinned pytest workflow. The new tests cover actual indicator calculation, warm data, tampering, duplicate consumption, missing domains, future and expired evidence, source and domain conflicts, malformed levels, fee/slippage, insufficient depth, single-source limitations and altered risk. See tests/test_m05_pipeline.py. The independent method checks arithmetic only. External provenance, analyst judgments and financial validity remain unverified. No acceptance record issued.
+
+## Historical increments
+
 ## M-05 authenticated offline replay increment — 2026-12-20
 Added `tools/m05_replay.py` and six negative cases in `tests/test_m05_replay.py`. Runtime-configured HMAC trust keys bind snapshot to request, expiry, identity, venue and deterministic indicator interpretation; replay always suppresses production signals. HMAC proves producer authentication only, not market truth. No production trust keys or independent identity evidence supplied. Technical/liquidity adapter is partial; remaining domains explicitly insufficient. New tests authored but NOT executed; local git network DNS unavailable, no full regression or positive replay verified. M-05 IN PROGRESS; M-04 CLOSED; M-06 NOT STARTED. No live market calls, costs or orders.
 

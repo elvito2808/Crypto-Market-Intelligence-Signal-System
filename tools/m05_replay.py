@@ -7,15 +7,21 @@ import hmac
 import json
 from datetime import timedelta
 from tools.m04_contract import DOMAINS, _time, validate_plan
-from tools.m05_assessments import build_assessed_report, _decimal
-from tools.indicators import calculate
+from tools.m05_assessments import build_assessed_report
+from decimal import Context, localcontext
+from threading import Lock
+from pathlib import Path
+from tools.market_data import INTERVALS
+from tools.identity import validate_identity, verify_instrument_metadata
+from tools.m05_domains import book_metrics, context, hypothesis, require, technical, text, verify_economics
 
 
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
 
 
-def replay(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_venue):
+def _run(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference_venue,
+         registry=None, ledger=None):
     """Only authenticated, request-bound snapshots enter the deterministic adapter."""
     if validate_plan(request, plan):
         raise ValueError('M04_PLAN_REJECTED')
@@ -41,75 +47,186 @@ def replay(request, plan, envelope, *, trusted_keys, evaluation_as_of, reference
     if (data['pair'] != request['asset'] or data['as_of'] != request['as_of']
             or data['interval'] != request['interval'] or data['market'] != 'spot'):
         raise ValueError('MARKET_BINDING_MISMATCH')
-    metrics = calculate(data)
-    by_source = {r['source_id']: r for r in metrics['sources']}
-    raw = {r['source_id']: r for r in data['sources']}
+    require(payload['producer'] == envelope['key_id'] and text(payload['producer'])
+            and payload['plan_digest'] == hashlib.sha256(canonical(plan)).hexdigest()
+            and text(request['request_id']), 'PRODUCER_OR_PLAN_MISMATCH')
+    require(plan['horizon'] in ('intraday', 'swing'), 'UNKNOWN_HORIZON')
+    venues = set(request['coverage']['successful'])
+    require(reference_venue in venues, 'REFERENCE_VENUE_UNAVAILABLE')
+    require(request['identity_status'] == 'REQUIRE_EXTERNAL_VERIFICATION'
+            and request.get('reference_venue', reference_venue) == reference_venue,
+            'REQUEST_IDENTITY_MISMATCH')
+    proof = registry[request['asset']]
+    require(canonical(identity) == canonical(proof) and text(proof['network'])
+            and text(proof['contract']) and identity['canonical_id'] == proof['canonical_asset_id'],
+            'UNTRUSTED_IDENTITY')
+    base, quote = request['asset'].split('-')
+    bindings = validate_identity(base, quote, proof)['venues']
+    expiry = _time(payload['expires_at'])
+    age = request.get('max_age_seconds', 86400)
+    step = INTERVALS[request['interval']]
+    require(plan['horizon'] == ('intraday' if step <= 3600 else 'swing'), 'HORIZON_MISMATCH')
+    require(expiry <= as_of + timedelta(seconds=step), 'EXPIRY_OUT_OF_RANGE')
+    for venue in venues:
+        metadata = proof['metadata'][venue]
+        require(_time(metadata['retrieved_at']) <= as_of and
+                metadata['source_url'] == bindings[venue]['evidence_locator'], 'METADATA_LINEAGE')
+        verify_instrument_metadata(venue, bindings[venue], base, quote, metadata,
+                                   as_of=expiry.timestamp(), max_age_seconds=min(age, 86400))
+
+    grouped = {d: [] for d in DOMAINS}
+    selected = {ref for d in plan['domains'] if d['state'] == 'SELECT' for ref in d['evidence_ids']}
+    require(selected == set(observations), 'UNASSESSED_INVENTORY')
+    for obs in observations.values():
+        source = obs['source_id']
+        domain = obs['domain']
+        ttl = request['freshness_seconds'][domain]
+        require(type(ttl) is int and 0 < ttl <= age and
+                _time(obs['observed_at']) <= _time(obs['available_at'])
+                <= _time(obs['retrieved_at']) <= as_of and
+                expiry <= _time(obs['observed_at']) + timedelta(seconds=ttl), 'EVIDENCE_TIME')
+        require(obs['quality_flags'] == [] and text(obs['source_locator'])
+                and obs['asset'] == request['asset'] and obs['market'] == 'SPOT'
+                and obs['canonical_asset_id'] == proof['canonical_asset_id']
+                and obs['instrument'] == bindings[source]['venue_symbol']
+                and obs['horizon'] == plan['horizon']
+                and obs['unit'] == (quote+'/'+base if domain in ('technical','liquidity') else 'context')
+                and obs['applicability'] == 'applicable' and obs['relevance'] in ('high', 'medium')
+                and obs['unresolved_conflicts'] == []
+                and obs['interval'] == request['interval'], 'OBSERVATION_BINDING')
+        grouped[domain].append(obs)
+
+    def index(domain):
+        records = grouped[domain]
+        indexed = {r['source_id']: r for r in records}
+        require(set(indexed) == venues and len(records) == len(indexed), 'VENUE_COVERAGE')
+        return indexed
+
+    for domain, records in grouped.items():
+        if records:
+            require({r['source_id'] for r in records} == venues, 'PARTIAL_DOMAIN:'+domain)
+    primary = index('technical')
+    levels = technical(data, primary, proof, request)
+    secondary = payload['confirmation']
+    require(0 < INTERVALS[secondary['interval']] < step, 'DUPLICATE_INTERVAL')
+    other = technical(secondary, primary, proof, request)
+    books = {k: book_metrics(r) for k, r in index('liquidity').items()}
+    ref_close, ref_atr = levels[reference_venue][1:3]
+    for v in venues:
+        require(levels[v][1] == other[v][1] and abs(levels[v][1]-ref_close) <= ref_atr
+                and abs(books[v][0]-levels[v][1]) <= levels[v][2]
+                and books[v][2] == books[reference_venue][2], 'MARKET_DISAGREEMENT')
     rows = []
-    levels = {}
-    for selection in plan['domains']:
-        domain = selection['domain']
-        views = {}
-        for ref in selection['evidence_ids'] if selection['state'] == 'SELECT' else []:
-            obs = observations[ref]
-            source = obs['source_id']
-            if (obs.get('quality_flags') or not obs.get('source_locator')
-                    or _time(obs['observed_at']) > now
-                    or now - _time(obs['observed_at']) > timedelta(seconds=request.get('max_age_seconds',86400))
-                    or _time(obs.get('available_at',obs['observed_at'])) > as_of):
-                continue
+    for domain, records in grouped.items():
+        views, reasons, limits = {}, [], ['Offline producer evidence, no independent market truth.']
+        uncertainty = 'moderate'
+        relevance = 'high'
+        for row in records:
+            if row['relevance'] == 'medium':
+                relevance = 'medium'
+            source, ref = row['source_id'], row['id']
             if domain == 'technical':
-                result = by_source.get(source, {})
-                candles = raw.get(source, {}).get('candles', [])
-                if (result.get('status') != 'OK' or len(candles) != obs.get('candles_count')
-                        or not candles or candles[-1]['close_at'] != obs['observed_at']):
-                    continue
-                m = result['metrics']
-                if any(m[k][-1] is None for k in ('ema20','macd_histogram','atr14')):
-                    continue
-                close = _decimal(candles[-1]['close'])
-                ema = _decimal(m['ema20'][-1])
-                from decimal import Decimal
-                hist = Decimal(m['macd_histogram'][-1])
-                views[ref] = 'bullish' if close > ema and hist > 0 else 'bearish' if close < ema and hist < 0 else 'mixed'
-                levels[ref] = (close, _decimal(m['atr14'][-1]))
-            elif domain == 'liquidity' and source == reference_venue:
-                book = payload.get('liquidity', {})
-                if book.get('evidence_id') != ref or book.get('observed_at') != obs['observed_at']:
-                    continue
-                bid, ask, depth, size = (_decimal(book[k]) for k in ('bid','ask','depth_quote','size_quote'))
-                if bid > ask or depth < size:
-                    continue
-                views[ref] = 'neutral'
-        direction = next(iter(set(views.values()))) if len(set(views.values())) == 1 else 'mixed' if views else 'unknown'
-        rows.append(dict(domain=domain, status='ASSESSED' if views else 'INSUFFICIENT' if selection['state']=='SELECT' else 'NOT_EXECUTED',
-                         direction=direction, applicability='applicable' if views else 'unknown',
-                         relevance='high' if views else 'unknown', evidence_ids=list(views),
-                         source_directions=views, uncertainty='moderate' if views and direction!='mixed' else 'high',
-                         rationale='Deterministic authenticated snapshot interpretation' if views else 'No supported verified adapter evidence',
-                         limitations=['Offline replay; producer authenticity is not independent market truth.']))
-    technical = next(r for r in rows if r['domain']=='technical')
-    liquidity = next(r for r in rows if r['domain']=='liquidity')
+                direction, _, _, reason = levels[source]
+                if direction != other[source][0]:
+                    direction = 'mixed'
+                reason += ' / ' + other[source][3]
+            elif domain == 'liquidity':
+                ask, bid, size, fee, slip = books[source]
+                direction = 'neutral'
+                reason = f'Both best levels cover {size} base, spread={ask-bid}, fee/slip %={fee}/{slip}'
+            else:
+                direction, reason = context(row, proof)
+                limits.append(row['analysis']['limitations'])
+                if row['analysis']['uncertainty'] == 'high':
+                    uncertainty = 'high'
+            views[ref] = direction
+            reasons.append(f'{ref}: {reason}')
+        directions = set(views.values())
+        direction = next(iter(directions)) if len(directions) == 1 else 'mixed'
+        rows.append(dict(domain=domain, status='ASSESSED' if views else 'INSUFFICIENT',
+                         direction=direction if views else 'unknown', evidence_ids=list(views),
+                         applicability='applicable' if views else 'unknown',
+                         relevance=relevance if views else 'unknown', source_directions=views,
+                         rationale='; '.join(reasons) or 'No evidence', limitations=limits,
+                         uncertainty=uncertainty if views else 'unknown'))
+
+    complete = all(r['status'] == 'ASSESSED' for r in rows)
     scenario = None
-    refs = [r for r in technical['evidence_ids'] if observations[r]['source_id']==reference_venue]
-    if technical['direction']=='bullish' and len(refs)==1 and len(liquidity['evidence_ids'])==1:
-        ref=refs[0]
-        close, atr=levels[ref]
-        book=payload['liquidity']
-        trigger=max(close,_decimal(book['ask']))
-        if trigger>atr:
-            scenario=dict(direction='BUY',entry_condition='Closed price above '+str(trigger),
-                          invalidation='Price below '+str(trigger-atr),trigger_price=str(trigger),
-                          stop=str(trigger-atr),target=str(trigger+2*atr),fee_pct=str(_decimal(book['fee_pct'])),
-                          slippage_pct=str(_decimal(book['slippage_pct'])),expiry=payload['expires_at'],
-                          evidence_ids=[ref,liquidity['evidence_ids'][0]])
-    report=build_assessed_report(request,plan,rows,reference_venue=reference_venue,
-        evaluation_as_of=evaluation_as_of,identity_attestation=identity,
-        identity_verifier=lambda r,a: r==request and a==identity,
-        scenario=scenario,scenario_verifier=lambda r,p,a,s,v: r==request and p==plan and s==scenario and v==reference_venue)
-    # Replay is not an authorized production signal path.
-    report['replay_scenario_status']=report['scenario_status']
-    report['scenario_status']='NO_SIGNAL'
+    if complete and levels[reference_venue][0] == 'bullish':
+        scenario = hypothesis(levels[reference_venue], books[reference_venue],
+                              payload['expires_at'], sorted(selected), reference_venue)
+
+    def verify_scenario(req, proposal, accepted, candidate, venue):
+        refs = {ref for item in accepted for ref in item['evidence_ids']}
+        return verify_economics(candidate, venue, levels[venue], books[venue],
+                                payload['expires_at'], refs)
+
+    report = build_assessed_report(
+        request, plan, rows, reference_venue=reference_venue, evaluation_as_of=evaluation_as_of,
+        identity_attestation=identity, identity_verifier=lambda r, a: a == registry[r['asset']],
+        scenario=scenario, scenario_verifier=verify_scenario)
+    for item in report['domain_assessments']:
+        item['observations'] = grouped[item['domain']]
+        item['producer'] = payload['producer']
+        item['horizon'] = plan['horizon']
+        item['conflicts'] = [c for c in report['conflicts'] if c.endswith(':'+item['domain'])
+                             or c == 'OPPOSING_DOMAIN_DIRECTIONS']
+        if not item['observations']:
+            report['missing_data'].append('MISSING:'+item['domain'])
+        if 'mixed' in item['source_directions'].values():
+            item['conflicts'].append('MIXED_VIEW:'+item['domain'])
+            report['conflicts'].append('MIXED_VIEW:'+item['domain'])
+    report['limitations'] = [s for s in report['limitations'] if not s.startswith(
+        ('M-04 pre-analysis', 'No authenticated identity'))]
+    report['limitations'].append('Runtime registry match only. No independent proof of market truth.')
+    report.update(request_id=request['request_id'], producer=payload['producer'],
+                  snapshot_digest=hashlib.sha256(canonical(payload)).hexdigest(),
+                  source_counts={k: len(v) for k, v in report['source_coverage'].items()})
+    report['replay_scenario_status'] = report['scenario_status']
+    report['offline_hypothesis'] = scenario if report['scenario_status'] == 'CONDITIONAL' else None
+    report['scenario_status'] = 'NO_SIGNAL'
     for field in ('entry_condition','invalidation','stop','targets','risk_assumptions','expiry'):
-        report[field]=None
+        report[field] = None
     report['missing_data'].append('OFFLINE_REPLAY_NOT_PRODUCTION_AUTHORIZED')
+    require(isinstance(ledger, ReplayLedger), 'REPLAY_LEDGER_REQUIRED')
+    ledger.consume(request['request_id'])
     return report
+
+
+class ReplayLedger:
+    """One trusted offline session. Keep this instance across all requests."""
+    def __init__(self, directory=None):
+        self.directory = Path(directory) if directory is not None else None
+        self.used = set()
+        self.lock = Lock()
+
+    def consume(self, request_id):
+        with self.lock:
+            require(request_id not in self.used, 'DUPLICATE_REQUEST')
+            if self.directory is not None:
+                marker = self.directory / hashlib.sha256(request_id.encode()).hexdigest()
+                try:
+                    marker.touch(mode=0o600, exist_ok=False)
+                except FileExistsError as exc:
+                    raise ValueError('DUPLICATE_REQUEST') from exc
+                except OSError as exc:
+                    raise ValueError('LEDGER_UNAVAILABLE') from exc
+            self.used.add(request_id)
+
+
+def replay(*args, **kwargs):
+    """Strict compatibility API. Reject malformed or unauthenticated input."""
+    with localcontext(Context(prec=64)):
+        return _run(*args, **kwargs)
+
+
+def evaluate_snapshot(*args, **kwargs):
+    """Report boundary. Never return actionable fields on validation failure."""
+    try:
+        return replay(*args, **kwargs)
+    except (ValueError, LookupError, TypeError, ArithmeticError, AttributeError, RecursionError) as exc:
+        reason = str(exc) if isinstance(exc, ValueError) and str(exc).split(':')[0].isupper() else 'INVALID_SNAPSHOT'
+        return dict(scenario_status='NO_SIGNAL', replay_scenario_status='NO_SIGNAL',
+                    production_authorized=False, offline_hypothesis=None, missing_data=[reason],
+                    entry_condition=None, invalidation=None, stop=None, targets=None,
+                    risk_assumptions=None, expiry=None)
