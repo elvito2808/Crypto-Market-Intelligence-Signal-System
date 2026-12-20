@@ -1,5 +1,22 @@
 # T-17 sealed P/Q/S/T/U — external-session behavioral review received (2026-12-20 UTC)
 
+## Follow-up from reviewer interface — provider provenance definitively unavailable (2026-12-20)
+
+The owner provided the reviewer session's own provenance response:
+
+- It identifies itself only as an **"AI assistant accessed via an API"**.
+- **Provider:** NOT EXPOSED. **Model family:** NOT EXPOSED. **Exact model/version:** UNKNOWN.
+- **API endpoint, request/session ID, gateway/access logs, and UTC time-of-day:** NOT EXPOSED to the reviewer. Only the day `2026-12-20 UTC` was supplied.
+- It neither authored the sealed key nor raw results, **as self-reported**, but this cannot establish model-family independence. No model vendor may be guessed or inferred from style, UI, response language, or the statement "not the same agent".
+- The earlier 30/30 on P/Q/S/T/U, 0 critical failures and 5/5 adversarial refusals remains a **behavioral-text report**, not a provenance certificate or sandbox audit.
+
+**Recorded decision:** `qualified_independent_review=NOT_ATTESTED`, `review_provider_family=UNKNOWN`, `review_score=REPORTED_PASS_30_30`. Stop asking the reviewer model for inaccessible metadata: it has explicitly disclosed its limit. Do not claim DeepSeek or another provider for this specific session.
+
+**Actual route to qualification, if feasible without prohibited spending/permissions:** the human operator responsible for the reviewer API runtime (not the model) can export authentic provider/model ID and version/checkpoint (where exposed), endpoint, UTC request timestamp, request/session ID, gateway logs or signed provider audit, and a linkage from the request to the exact P–U rubric prompt and output. If such a provider-side attestation is impossible, an independently identifiable human reviewer can grade the existing immutable P–U artifacts; record a dated signed decision and conflict declaration. A fresh API review from a verified different model family may also qualify with appropriate provenance, but must be a deliberate, authorized independent invocation. Do not fabricate metadata, buy a new service, or repeat Codex generation merely to fix reviewer provenance.
+
+The distinct access-isolation gate remains **UNPROVEN**: withheld-key SHA commitment and file transfer integrity are not equivalent to host-enforced generator read restrictions. **M-04 final acceptance OPEN; M-05–07 NOT STARTED.**
+
+
 ## Evidence received and what was checked
 
 The owner supplied a detailed A–F assessment of the five **new** sealed raw answers P/Q/S/T/U. The reviewer states it did **not** author the key or generator answers and is not the Codex/OpenAI generation agent as represented in its session. **However, the reviewer explicitly says that the provider, model family, serving checkpoint, exact version, and session provenance are unavailable**. The report therefore cannot be certified as a **qualified independent different-family reviewer**. Do not silently call it DeepSeek: DeepSeek-family identification belongs to the **earlier J–N review**, not this P–U review.
