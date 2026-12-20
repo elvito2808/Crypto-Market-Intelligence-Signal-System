@@ -1,5 +1,8 @@
 # وضعیت پروژه CMISS
 
+## M-05 authenticated offline replay increment — 2026-12-20
+Added `tools/m05_replay.py` and six negative cases in `tests/test_m05_replay.py`. Runtime-configured HMAC trust keys bind snapshot to request, expiry, identity, venue and deterministic indicator interpretation; replay always suppresses production signals. HMAC proves producer authentication only, not market truth. No production trust keys or independent identity evidence supplied. Technical/liquidity adapter is partial; remaining domains explicitly insufficient. New tests authored but NOT executed; local git network DNS unavailable, no full regression or positive replay verified. M-05 IN PROGRESS; M-04 CLOSED; M-06 NOT STARTED. No live market calls, costs or orders.
+
 ## CURRENT EXECUTIVE STATE — 2026-12-20 UTC (supersedes historical entries below)
 - AAF pinned: `04e86fcba71291d4d1d14edb77787f9f9b35404c` (unchanged); M-01/M-02 COMPLETE; M-03 PARTIAL; **M-04 ACCEPTED/CLOSED** (offline pre-analysis scope, T-17 closed); **M-05 IN PROGRESS** (second offline implementation increment); M-06/M-07 NOT STARTED.
 - M-05 now includes `tools/m05_assessments.py`, `tests/test_m05_assessments.py` in addition to original `tools/m05_synthesis.py` and baseline tests. Domain assessment handoff validates eight domains, source/evidence lineage, source discrepancies, UTC freshness at observation and evaluation, direction/uncertainty, trade hypotheses/cost/expiry. No external identity or market-scenario verifier is integrated; both are required for an actual conditional report. Quality flags and future availability are rejected. Without trusted provenance, no authenticated actual conditional signal.
