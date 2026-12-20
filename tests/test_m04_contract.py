@@ -126,6 +126,7 @@ def test_malformed_reference_does_not_crash_validator():
     plan['domains'][0]['evidence_ids']=[['malformed']]
     assert 'INVALID_EVIDENCE_LIST:technical' in validate_plan(req,plan)
 
+
 def test_source_failure_reasons_not_omitted():
     req=case(3); plan=build_conservative_plan(req)
     plan['source_outcomes']=[x for x in plan['source_outcomes'] if x['source_id']!='okx']
