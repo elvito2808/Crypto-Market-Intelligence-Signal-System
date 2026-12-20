@@ -1,0 +1,12 @@
+# M-06 — offline validation — IN PROGRESS
+Entry authorized by Q-M05-ACCEPT option A. Baseline implementation 1c501bc5d37839a9eedb3f11599c0c3a4e86d1ee. AAF pinned 04e86fcba71291d4d1d14edb77787f9f9b35404c.
+## Initial validation inventory (documentary review completed)
+| Gate | Existing evidence | Outstanding |
+|---|---|---|
+| V1 identity/provenance (A2b/A3) | local archive hashes and public cross-checks | independent provenance and issuer/market reconciliation |
+| V2 reference numerical validation (D-08) | scoped independent arithmetic reported | independent reference series and boundary comparisons |
+| V3 adaptive evidence (B2a/B2c) | two real NO_SIGNAL cases | sufficient applicable evidence, no invented gaps |
+| V4 policy validation (C2) | separate-context review and synthetic conditional | independently attributable review and historical evaluation of assumptions |
+| V5 regression | 240 reported passes | actual baseline and new validation runs |
+## Next executable work
+Reproduce archived cases and full regression; build historical chronological evaluation with predeclared windows, no lookahead, explicit costs, abstention and coverage metrics, independent reference arithmetic, and out-of-sample evaluation where data permits. Do not tune on test outcomes. Distinguish software validity from predictive performance. Preserve blocked gates until actual evidence. No new live API requests under this stage without applicable approval; previous M-05 exception was scoped. No trading, costs, deployment or M-07. This initial inventory is completed documentary work, not executed tests or a backtest.
