@@ -65,7 +65,7 @@
       "id": "u_spot",
       "domain": "technical",
       "source_id": "coinbase",
-      "observed_at": "2026-12-19T07:00:00Z",
+      "observed_at": "2026-12-19T10:00:00Z",
       "status": "OK",
       "closed": true,
       "candles_count": 68
@@ -74,7 +74,7 @@
       "id": "u_funding",
       "domain": "derivatives",
       "source_id": "kucoin",
-      "observed_at": "2026-12-19T11:00:00Z",
+      "observed_at": "2026-12-19T14:00:00Z",
       "status": "OK"
     }
   ],
