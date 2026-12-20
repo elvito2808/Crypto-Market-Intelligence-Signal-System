@@ -219,6 +219,7 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
             pending.remove(index)
     for index in pending:
         results[index].update(status='ERROR',reason='OVERALL_DEADLINE_EXCEEDED')
+    metadata_matched=[x['source_id'] for x in results if 'identity_metadata' in x]
     usable=[x for x in results if x['status']=='OK']
     names=lambda xs:[x['source_id'] for x in xs]
     coverage=dict(registered=names(results),selected=names([x for x in results if x['attempted']]),attempted=names([x for x in results if x['attempted']]),successful=names([x for x in results if x['response_valid']]),used_for_comparison=names(usable),failed=names([x for x in results if x['attempted'] and x['status']!='OK']),excluded=names([x for x in results if not x['attempted']]))
@@ -229,7 +230,7 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
             closes={x['source_id']:x['candles'][i]['close'] for x in usable}
             values=list(map(Decimal,closes.values()))
             comparisons.append(dict(open_at=usable[0]['candles'][i]['open_at'],closes=closes,spread_absolute=str(max(values)-min(values)),spread_pct_of_min=str((max(values)-min(values))/min(values)*100)))
-    return dict(schema_version='0.2',pair=base+'-'+quote,market='spot',identity_status='SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION' if identity_record is None else 'METADATA_MATCHED_PROVENANCE_UNVERIFIED' if metadata is not None else 'SUPPLIED_BINDINGS_REQUIRE_EXTERNAL_VERIFICATION',canonical_asset_id=None if identity_record is None else identity_record['canonical_asset_id'],canonical_quote_id=None if identity_record is None else identity_record['canonical_quote_id'],interval=interval,as_of=utc(now),window_start=utc(q.start),window_end_exclusive=utc(end),price_unit=quote+'/'+base,base_volume_unit=base,quote_turnover_unit=quote,overall_deadline_seconds=deadline_seconds,coverage=coverage,mode='MULTI_SOURCE' if len(usable)>1 else 'SINGLE_SOURCE' if usable else 'NO_DATA',sources=results,comparisons=comparisons,analysis_used_sources=None)
+    return dict(schema_version='0.2',pair=base+'-'+quote,market='spot',identity_status='SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION' if identity_record is None else ('METADATA_MATCHED_PROVENANCE_UNVERIFIED' if metadata_matched else 'METADATA_MISSING_OR_REJECTED') if metadata is not None or require_metadata else 'SUPPLIED_BINDINGS_REQUIRE_EXTERNAL_VERIFICATION',canonical_asset_id=None if identity_record is None else identity_record['canonical_asset_id'],canonical_quote_id=None if identity_record is None else identity_record['canonical_quote_id'],interval=interval,as_of=utc(now),window_start=utc(q.start),window_end_exclusive=utc(end),price_unit=quote+'/'+base,base_volume_unit=base,quote_turnover_unit=quote,overall_deadline_seconds=deadline_seconds,metadata_matched_sources=metadata_matched,coverage=coverage,mode='MULTI_SOURCE' if len(usable)>1 else 'SINGLE_SOURCE' if usable else 'NO_DATA',sources=results,comparisons=comparisons,analysis_used_sources=None)
 
 def main():
     p=argparse.ArgumentParser()
