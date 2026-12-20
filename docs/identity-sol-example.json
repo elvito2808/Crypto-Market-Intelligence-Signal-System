@@ -14,5 +14,7 @@
       "venue_symbol": "SOLUSDT",
       "evidence_locator": "https://www.binance.com/en/trade/SOL_USDT"
     }
-  }
+  },
+  "base": "SOL",
+  "quote": "USDT"
 }
