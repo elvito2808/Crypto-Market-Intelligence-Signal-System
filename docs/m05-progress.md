@@ -1,5 +1,9 @@
 # M-05 — evidence synthesis and conditional report
 
+## CURRENT — Q-M05-ACCEPT option A — 2026-12-20
+Owner explicitly approved scoped M-05 engineering and safe replay acceptance and M-06 entry. M-05 ACCEPTED/CLOSED within that scope; see docs/m05-acceptance.md. M-06 IN PROGRESS: initial validation inventory in docs/m06-progress.md; unresolved identity/provenance, evidence sufficiency and independent policy validation transferred, not waived. M-03 PARTIAL; M-04/T-17 closed; M-07 not started. 240 tests reported, not rerun here. No runtime gate changed, no production approval or new online-test permission.
+
+
 ## M-05 acceptance basis audit — decision pending
 See docs/m05-validation/acceptance-basis-audit.md. AAF level 3 proportional verification and original adaptive project scope reconciled with later stricter integrated directive. Existing BLOCKED criteria preserved pending explicit owner decision Q-M05-ACCEPT on scoped engineering acceptance versus retaining external producer/reviewer requirements. No functional safety gate waived; no tests rerun. M-05 IN PROGRESS, M-03 PARTIAL, M-04/T-17 closed, M-06/07 not started.
 
