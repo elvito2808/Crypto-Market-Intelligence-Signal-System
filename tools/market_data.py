@@ -199,10 +199,14 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument('asset'); p.add_argument('--interval',default='1h',choices=INTERVALS); p.add_argument('--count',type=int,default=24); p.add_argument('--deadline',type=float,default=12)
+    p.add_argument('asset'); p.add_argument('--interval',default='1h',choices=INTERVALS); p.add_argument('--count',type=int,default=24); p.add_argument('--deadline',type=float,default=12); p.add_argument('--identity-file',help='UTF-8 JSON with canonical IDs and per-venue bindings')
     a=p.parse_args()
-    try: result=collect(a.asset,a.interval,a.count,deadline_seconds=a.deadline)
-    except ValueError as e:
+    try:
+        identity=None
+        if a.identity_file:
+            with open(a.identity_file,encoding='utf-8-sig') as file: identity=json.load(file)
+        result=collect(a.asset,a.interval,a.count,deadline_seconds=a.deadline,identity=identity)
+    except (ValueError,OSError) as e:
         print(json.dumps(dict(status='ERROR',reason=str(e)))); return 1
     print(json.dumps(result,indent=2)); return 2 if result['mode']=='NO_DATA' else 0
 
