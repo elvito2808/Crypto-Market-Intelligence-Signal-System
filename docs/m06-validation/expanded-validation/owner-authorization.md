@@ -1,0 +1,1 @@
+Q-M06-DATA-01 approved by owner for M-06 only. Free public read-only SOL/USDT and BTC/USDT history, venue, issuer, chain and context evidence, offline validation and Git. Respect restrictions. No private credentials, bypass, fees, trading, deployment or production signals.
