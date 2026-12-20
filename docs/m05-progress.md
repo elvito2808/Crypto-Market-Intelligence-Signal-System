@@ -1,5 +1,8 @@
 # M-05 — evidence synthesis and conditional report
 
+## M-05 authenticated offline replay increment — 2026-12-20
+Added `tools/m05_replay.py` and six negative cases in `tests/test_m05_replay.py`. Runtime-configured HMAC trust keys bind snapshot to request, expiry, identity, venue and deterministic indicator interpretation; replay always suppresses production signals. HMAC proves producer authentication only, not market truth. No production trust keys or independent identity evidence supplied. Technical/liquidity adapter is partial; remaining domains explicitly insufficient. New tests authored but NOT executed; local git network DNS unavailable, no full regression or positive replay verified. M-05 IN PROGRESS; M-04 CLOSED; M-06 NOT STARTED. No live market calls, costs or orders.
+
 **Current state: IN PROGRESS (initial offline implementation delivered 2026-12-20).**
 
 M-04 is **ACCEPTED / CLOSED** per `docs/m04-acceptance.md`. Historical reviewer identity or Codex host access-trace limitations are not M-05 project-execution blockers. Functional evidence/identity quality protections remain mandatory for actual analysis and signals.
