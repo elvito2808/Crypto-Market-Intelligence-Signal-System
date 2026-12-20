@@ -1,5 +1,9 @@
 # وضعیت پروژه CMISS
 
+## M-05 — owner authorization and public endpoint access attempt (2026-12-20)
+Owner explicitly authorized agent-run public, free, read-only market requests for M-05 validation only; no trades, private keys, new costs or deployment. This is specific approval under AGENTS.md, not a general policy change. Selected SOL/USDT existing example for technical validation. Direct curl --max-time 8 requests to KuCoin /api/v2/symbols/SOL-USDT, Binance /api/v3/exchangeInfo?symbol=SOLUSDT, OKX /api/v5/public/instruments?instType=SPOT&instId=SOL-USDT and Coinbase /products/SOL-USDT all failed DNS resolution (curl 6, HTTP 000); no response body or market evidence. Web access to first three endpoints also failed. OKX/Coinbase were connectivity probes, not verified canonical bindings. No bypass or repeated direct retries. Next use authorized Codex environment with network access for public evidence capture; verify independent canonical identity, dated raw evidence and producer trust separately, then independent policy review. 207 offline passes remain reported by Codex, not rerun here. M-05 IN PROGRESS; M-04/T-17 closed; M-06/07 not started.
+
+
 ## Current M-05 offline integration — IN PROGRESS
 
 Supersedes historical pending-test notes below. Baseline CMISS 03a562bf066a62527572c79fee6a64e31d86930c, AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. Full offline regression from the CMISS root with Python 3.12 and pytest 9.0.2:
