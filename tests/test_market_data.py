@@ -13,15 +13,16 @@ def opener_for(failed=()):
         if name in failed: raise OSError('fixture')
         if name=='kucoin': data={'code':'200000','data':[[str(t),'100','101','102','99','1','100'] for t in (S,S+3600)]}
         elif name=='binance': data=[[t*1000,'100','103','99','102','1',(t+3600)*1000-1,'101',1,'0','0','0'] for t in (S,S+3600)]
-        else: data=[[t,99,104,100,103,1] for t in (S,S+3600)]
+        elif name=='coinbase': data=[[t,99,104,100,103,1] for t in (S,S+3600)]
+        else: data={'code':'0','msg':'','data':[[str(t*1000),'100','102','99','101','1','101','101','1'] for t in (S,S+3600)]}
         return io.BytesIO(json.dumps(data).encode())
     return calls,opener
 
-@pytest.mark.parametrize('failed,mode,n',[((), 'MULTI_SOURCE',3),(('kucoin',),'MULTI_SOURCE',2),(('binance','coinbase'),'SINGLE_SOURCE',1),(('kucoin','binance'),'SINGLE_SOURCE',1),(('kucoin','binance','coinbase'),'NO_DATA',0)])
+@pytest.mark.parametrize('failed,mode,n',[((), 'MULTI_SOURCE',4),(('kucoin',),'MULTI_SOURCE',3),(('binance','coinbase','okx'),'SINGLE_SOURCE',1),(('kucoin','binance','okx'),'SINGLE_SOURCE',1),(('kucoin','binance','coinbase','okx'),'NO_DATA',0)])
 def test_all_attempted(failed,mode,n):
     calls,opener=opener_for(failed)
     r=collect('SOL',count=2,clock=lambda:E,opener=opener)
-    assert sorted(calls)==['binance','coinbase','kucoin']
+    assert sorted(calls)==['binance','coinbase','kucoin','okx']
     assert r['mode']==mode and r['coverage']['counts']['used_for_comparison']==n
     assert r['coverage']['failed']==list(failed)
     assert r['analysis_used_sources'] is None
@@ -38,8 +39,8 @@ def test_mapping():
 def test_unsupported():
     calls,opener=opener_for()
     r=collect('SOL',interval='4h',count=2,clock=lambda:E,opener=opener)
-    assert sorted(calls)==['binance','kucoin']
-    assert r['coverage']['excluded']==['coinbase']
+    assert sorted(calls)==['binance','kucoin','okx']
+    assert r['coverage']['excluded']==['coinbase','okx']
 
 def test_pair():
     assert pair('ETH/BTC')==('ETH','BTC')
@@ -184,3 +185,31 @@ def test_cli_identity_file_passed_without_network(tmp_path,monkeypatch,capsys):
     assert md.main()==2
     assert args_seen=={'asset':'SOL','identity':fixture,'deadline':5.0}
     assert json.loads(capsys.readouterr().out)=={'mode':'NO_DATA'}
+
+def test_okx_rejects_unconfirmed_candle():
+    import tools.market_data as md
+    def bad(url,timeout):
+        rows=[[str(t*1000),'100','102','99','101','1','101','101',
+               '0' if t==S else '1'] for t in (S,S+3600)]
+        return io.BytesIO(json.dumps({'code':'0','data':rows}).encode())
+    r=collect('SOL',count=2,clock=lambda:E,providers=[md.OKX()],opener=bad)
+    assert r['mode']=='NO_DATA'
+    assert r['sources'][0]['status']=='ERROR'
+    assert r['sources'][0]['reason']=='ValueError'
+
+def test_okx_does_not_use_current_open_candle():
+    import tools.market_data as md
+    def fixture(url,timeout):
+        rows=[[str(t*1000),'100','102','99','101','1','101','101',
+               '1' if t<E else '0'] for t in (S,S+3600,E)]
+        return io.BytesIO(json.dumps({'code':'0','data':rows}).encode())
+    r=collect('SOL',count=2,clock=lambda:E,providers=[md.OKX()],opener=fixture)
+    assert r['mode']=='SINGLE_SOURCE'
+    assert len(r['sources'][0]['candles'])==2
+
+def test_okx_unsupported_count_explicit():
+    import tools.market_data as md
+    r=collect('SOL',count=300,clock=lambda:E,providers=[md.OKX()],
+              opener=lambda *args,**kwargs: (_ for _ in ()).throw(AssertionError('no call')))
+    assert r['coverage']['excluded']==['okx']
+    assert r['sources'][0]['reason']=='UNSUPPORTED_INTERVAL_OR_COUNT'
