@@ -1,5 +1,16 @@
 # T-17 / M-04 — concrete closure protocol (2026-12-20)
 
+## Observed failed isolation attempt — T-17 (owner-supplied runtime report)
+
+An attempted new Codex environment identified as `ccarenv_b64_Y2NhcmVudl9jMzVkZjhjOWM1Zjg4MTkxOWZlMDE1NTI4M2E2NGU2YQ` reported: working directory `/workspace`, sandbox `danger-full-access`, unrestricted filesystem, network **enabled**, approval policy `never`; absence of repository, GitHub connection and credentials **unverified**. The report states no commands, agent runs, files inspected, network requests or model responses (0/5). These are **owner-provided observations**, not independently probed permissions or logs. Stopping before running the five cases was the correct fail-closed behavior; it does not count as a new M-04 test.
+
+**Correction to previous guidance:** selecting "Default" or a new conversation **does not by itself establish** filesystem isolation or network denial. The actual effective environment permission configuration is authoritative. Re-sending the packet to this environment is not a solution.
+
+**Remediation without modifying the project architecture:** from Codex Cloud **environment settings**, create/edit a *new dedicated environment* (do not reuse the failed task); choose no project repository or integrations/credentials; configure command networking **disabled**; avoid `danger-full-access` and use bounded sandbox permissions if the product exposes them. Publish the corrected environment, and start an entirely **new task** with it (existing tasks keep old effective settings). Verify in actual task runtime that the sandbox/network values are restricted, and capture read-only workspace listing, mounted repository and credentials presence/absence *without printing secrets*, UTC timestamp and task/environment IDs before any case. A configuration value or access probe must be collected; do not make unsupported assertions about available controls. Official product documentation indicates environment settings can be edited/published for new tasks, but UI controls and account permissions vary.
+
+If this Codex Cloud configuration is not available, mark the isolation gate **BLOCKED (host capability)**. Do not retry in the permissive environment and do not claim that generic Codex `config.toml` settings necessarily override Cloud task network policy. A sandbox/host that offers an enforceable offline isolated runtime using already approved infrastructure is an alternative **subject to actual owner authorizations**, not an assumed capability. The separate qualified external-judge gate remains open and unaffected.
+
+
 **Goal:** close the two remaining, separate acceptance gates. Existing five-case 30/30 is **diagnostic**; it cannot establish either gate. Do not run another same-workspace Codex subagent batch merely to improve a score.
 
 ## Prepared concrete payloads (no owner JSON, Python or file editing)
