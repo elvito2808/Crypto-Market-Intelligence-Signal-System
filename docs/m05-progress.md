@@ -1,5 +1,9 @@
 # M-05 — evidence synthesis and conditional report
 
+## M-05 acceptance basis audit — decision pending
+See docs/m05-validation/acceptance-basis-audit.md. AAF level 3 proportional verification and original adaptive project scope reconciled with later stricter integrated directive. Existing BLOCKED criteria preserved pending explicit owner decision Q-M05-ACCEPT on scoped engineering acceptance versus retaining external producer/reviewer requirements. No functional safety gate waived; no tests rerun. M-05 IN PROGRESS, M-03 PARTIAL, M-04/T-17 closed, M-06/07 not started.
+
+
 ## M-05 integrated validation — 2026-12-20 UTC — IN PROGRESS
 
 See docs/m05-validation/README.md and acceptance-matrix.md. Baseline 5f51fb4, AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. All 53 original hashes matched including eight workspace bodies. Historical report reproduced. New SOL-USDT 5m/1m case at 21:12:52.418334Z, 43 responses plus 3 excluded later diagnostics. Only KuCoin usable. Missing 20:48 candle and incomplete evidence, both cases NO_SIGNAL. No external producer attestation. Narrow runtime-approved exclusions, contract/time/benchmark/trigger checks and two-sided book validation added. 215 baseline and 240 final offline passes. Separate shared-host review identified defects, no external acceptance. Remaining work requires independently authenticated capture, sufficient contemporaneous observations and independent policy validation. M-03 partial, M-04/T-17 closed, M-06/M-07 not started. No orders, private exchange credentials, deployment or new costs.
