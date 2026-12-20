@@ -29,4 +29,4 @@ def test_integration():
     assert result['sources'][2]['metrics'] is None
     assert result['return_correlations'][0]['value'] is None
     data['sources'][0]['candles'][0]['closed']=False
-    assert calculate(data)['source_ids']==['binance']
+    assert calculate(data)['source_ids']==['binance','okx']
