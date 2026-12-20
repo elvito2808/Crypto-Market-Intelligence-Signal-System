@@ -139,6 +139,16 @@ class AssessmentTests(unittest.TestCase):
         self.assertEqual(r['scenario_status'],'NO_SIGNAL')
         self.assertIn('REFERENCE_VENUE_NOT_VERIFIED',r['missing_data'])
 
+    def test_quality_flagged_evidence_rejected(self):
+        req=fixture();req['observations'][0]['quality_flags']=['UNRELIABLE']
+        with self.assertRaisesRegex(ValueError,'INVALID_ASSESSMENT_LINEAGE'):
+            evaluate(req=req)
+
+    def test_future_available_evidence_rejected(self):
+        req=fixture();req['observations'][0]['available_at']='2026-12-20T13:00:00Z'
+        with self.assertRaisesRegex(ValueError,'INVALID_ASSESSMENT_LINEAGE'):
+            evaluate(req=req)
+
     def test_expired_scenario_rejected(self):
         sc=scenario();sc['expiry']='2026-12-20T12:00:00Z'
         with self.assertRaisesRegex(ValueError,'EXPIRED_SCENARIO'):
