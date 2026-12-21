@@ -1,6 +1,7 @@
-"""One offline Spot request. No collection, implicit fallback or operational output."""
+"""On-demand public Spot diagnostics; offline inputs remain supported."""
 import argparse
 import json
+import tempfile
 from pathlib import Path
 
 from tools import indicators, m05_sol_case
@@ -9,7 +10,7 @@ from tools.m05_domains import require
 from tools.m05_public import utc
 from tools.m05_synthesis import build_report
 from tools.m06_intake import _admit, digest
-from tools.market_data import INTERVALS, REGISTRY, Query, pair
+from tools.market_data import INTERVALS, REGISTRY, Query, pair, collect
 
 DOCS = Path(__file__).resolve().parents[1] / 'docs'
 SKILLS = ['skills/analysis-planning/SKILL.md', 'skills/domain-evidence/SKILL.md']
@@ -149,11 +150,11 @@ def snapshot(asset, path, now):
                 assessment_origin='Pending host agent review', missing_data=draft['missing_data'])
 
 
-def analyze(asset, *, market=None, bundle=None, trust=None):
+def analyze(asset, *, market=None, bundle=None, trust=None, live=False, interval='1h'):
     out = dict(asset=None, market='SPOT', skills=SKILLS, **SAFE)
     try:
         symbol = out['asset'] = '-'.join(pair(asset))
-        if (bundle is None) != (trust is None) or (market and bundle):
+        if (bundle is None) != (trust is None) or (market and bundle) or (live and (market or bundle)):
             return dict(out, admission='REJECTED', reason='INVALID_INPUT_COMBINATION')
         if bundle is not None:
             packet = decode(bundle.read_bytes())
@@ -167,6 +168,16 @@ def analyze(asset, *, market=None, bundle=None, trust=None):
                        horizon_reason=packet['plan']['horizon_reason'])
         elif market is not None:
             out.update(snapshot(symbol, market, utc()))
+        elif live:
+            data = collect(symbol, interval=interval, count=64)
+            # Collection cutoff must follow receipt, not precede network requests.
+            data['as_of'] = utc()
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / 'market.json'
+                path.write_text(json.dumps(data), encoding='utf-8')
+                out.update(snapshot(symbol, path, utc()))
+            out.update(mode='LIVE_PUBLIC_DIAGNOSTIC', admission='UNAUTHENTICATED',
+                       assessment_origin='Pending host agent review of current public candles')
         elif symbol == m05_sol_case.PAIR:
             out.update(archive())
         else:
@@ -184,6 +195,8 @@ def main():
     parser.add_argument('--market', type=Path, help='offline market_data 0.2 JSON')
     parser.add_argument('--bundle', type=Path, help='M06 offline producer packet')
     parser.add_argument('--trust', type=Path, help='verifier-controlled registry and ledger directory')
+    parser.add_argument('--live', action='store_true', help='on-demand free public read-only candles')
+    parser.add_argument('--interval', choices=INTERVALS, default='1h')
     result = analyze(**vars(parser.parse_args()))
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return int(result['admission']=='REJECTED' or result.get('calculations') == {})
