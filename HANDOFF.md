@@ -1,5 +1,6 @@
 # HANDOFF — CMISS
 
+M-06.2 W1 baseline 341 passed, original replays matched. Expanded and final raw archives missing. M062/1 frozen before assessment, next offline diagnostics only.
 ## CURRENT — Q-M061-ACCEPT / Q-M062-START — 2026-12-21
 Owner explicitly approved option A: M-06.1 ACCEPTED/CLOSED for offline engineering, controlled adaptability and completed exploratory research only. A/B PASS, C1 FAIL, C2/D BLOCKED remain unchanged; structure-v1 research-only; all negative results and runtime controls preserved. M-06.2 IN PROGRESS, offline agent-led multi-domain analytical validation only. See docs/m061-acceptance.md and docs/m062-progress.md. M-03 PARTIAL; M-04/T-17 closed; M-05/M-06 scoped CLOSED; D-08 PASS; V1c/V1e/V3b/V4c BLOCKED; M-07 NOT STARTED. No new market requests, trades, private keys, costs, deployment or promotion. Documentary transition; 341 tests reported, not rerun here.
 

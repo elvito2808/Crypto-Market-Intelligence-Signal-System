@@ -1,0 +1,7 @@
+# M062/1 • frozen diagnostic study
+
+Q-M062-START A. Single primary Codex context, visible controls, known outcomes, no sampling inference. Ask whether SOL-USDT Spot continuation merits conditional study, on what horizon, and what defeats it. Use both project skills. No acquisition. Reuse all five historical diagnostic reports in order (M05 SOL, validation, both expanded cases, final target), only receipt-bounded report facts, no later prices. Missing bodies block raw replication, never impute. Compare reported technical states, intervals and denial reasons where compatible.
+
+Controlled two-venue synthetic baseline with closed continuation, contextual evidence and one-unit book. Compare individually changed book age, fees, second venue direction, volatility, event, identity, missing supply/chain packet, late receipt and hostile text. These isolate judgment from rejection. Use M04 planning on eligible observations and M05 arithmetic with independent rational cash flows. No live synthesis. Require NO_SIGNAL, production false, no actionable admission even on valid geometry. No scenario quota.
+
+Persist first primary judgments keyed by case alongside version, inputs, provenance, references, rationale and checked calculations. Serialization may join facts by ID. Never script judgments. Preserve repeats and score separately, no best-of. Log repairs, retain failed judgments, changes to criteria require new prospective version. Request separate read-only review of outputs and controls on same host. No provider attestation or external independence assumed.
