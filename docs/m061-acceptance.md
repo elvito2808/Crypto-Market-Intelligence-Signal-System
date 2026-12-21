@@ -1,0 +1,3 @@
+# M-06.1 — scoped acceptance
+
+Owner decision Q-M061-ACCEPT option A, 2026-12-21. ACCEPTED/CLOSED for engineering, controlled adaptability and completed exploratory research only. Baseline 2cc95f1d3050a0b8745a53d77b18a35b28447e7a. A/B PASS; C1 FAIL (negative net results across all three venues); C2/D BLOCKED. Preserve original matrix, reports, protocol and research-only structure-v1. No empirical fitness, profitability, authenticated real evidence or operational authorization inferred. V1c/V1e/V3b/V4c remain blocked; D-08 PASS and all runtime gates retained. 341 tests reported by Codex, not rerun in this documentary transition. M-06.2 separately approved offline; M-07 not started.
