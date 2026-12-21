@@ -1,7 +1,7 @@
-# M-06.2 — Agent-Led Multi-Domain Analytical Validation — IN PROGRESS
+# M-06.2 — Agent-Led Multi-Domain Analytical Validation — ACCEPTED/CLOSED
 
-## CURRENT — Q-M062-START A • M-06.2 IN PROGRESS
-M062/1 frozen f6fe615, implementation 0bf76d0. See docs/m062-validation/README.md. 341 → 377 passed. Original M05 and initial M06 matched, 623 raw bodies unavailable for expanded/final and M061 reproduction. Five historical and ten synthetic assessments, two synthetic research hypotheses, all NO_SIGNAL and production false. A–E PASS in stated offline scopes, F/G BLOCKED. Q-M062-ACCEPT proposed A pending owner. No collection or promotion.
+## CURRENT — Q-M062-ACCEPT A • M-06.2 ACCEPTED/CLOSED
+M062/1 frozen f6fe615, implementation 0bf76d0. See docs/m062-validation/README.md. 341 → 377 passed. Original M05 and initial M06 matched, 623 raw bodies unavailable for expanded/final and M061 reproduction. Five historical and ten synthetic assessments, two synthetic research hypotheses, all NO_SIGNAL and production false. A–E PASS in stated offline scopes, F/G BLOCKED. Owner accepted offline engineering, agent execution, controlled adaptability, safety and prospective design only. See docs/m062-acceptance.md. No collection or promotion.
 D-08 PASS, M-06 11 PASS / 4 BLOCKED (V1c/V1e/V3b/V4c). M-06.1 scoped CLOSED A/B PASS C1 FAIL C2/D BLOCKED. M-07 NOT STARTED.
 
 Owner decision Q-M062-START option A, 2026-12-21. Offline only. Entry evidence baseline 2cc95f1d3050a0b8745a53d77b18a35b28447e7a; AAF pinned 04e86fcba71291d4d1d14edb77787f9f9b35404c. Preserve M-06.1 scoped closure, negative findings, all historical matrices and runtime gates. M-07 NOT STARTED.

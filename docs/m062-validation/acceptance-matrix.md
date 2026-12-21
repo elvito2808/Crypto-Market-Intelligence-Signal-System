@@ -1,4 +1,4 @@
-# M-06.2 • offline findings pending owner disposition
+# M-06.2 • offline findings accepted under Q-M062-ACCEPT A
 
 |Criterion|Result|Evidence and boundary|
 |---|---|---|
@@ -10,4 +10,4 @@
 |F Independent predictive and economic validity|BLOCKED|No unseen pre-outcome cohort|
 |G Real authentication and readiness|BLOCKED|Issuer, producer, timely evidence and external fitness absent|
 
-Historical D-08 PASS, M-06 11 PASS / 4 BLOCKED. M-06.1 scoped CLOSED. M-06.2 IN PROGRESS, M-07 NOT STARTED.
+Historical D-08 PASS, M-06 11 PASS / 4 BLOCKED. M-06.1 scoped CLOSED. M-06.2 ACCEPTED/CLOSED within offline scope, M-07 NOT STARTED.

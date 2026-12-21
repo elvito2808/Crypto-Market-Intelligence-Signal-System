@@ -5,4 +5,4 @@
 - V3b BLOCKED. Contemporaneous authenticated applicable domains, all eligible attempts, matched closed intervals, resolved conflicts and executable depth, fees and slippage.
 - V4c BLOCKED. Independently reviewed unseen pre-outcome cohort with adequate effective sample and conservative paired comparisons.
 
-Restoring the original files in evidence-inventory enables raw replay only. Q-M062-ACCEPT proposed A — accept the scoped offline record and retain all dependencies. Alternatively keep open for original archive restoration and recheck. Neither option authorizes collection, deployment, promotion or M-07.
+Restoring the original files in evidence-inventory enables raw replay only. [Q-M062-ACCEPT A](../m062-acceptance.md) closes the offline scope with these dependencies retained. M-07 remains NOT STARTED.
