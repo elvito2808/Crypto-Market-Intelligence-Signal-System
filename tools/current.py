@@ -1,5 +1,6 @@
 """Public, on-demand evidence for the host analyst. No credentials or signal authority."""
 import json
+from http.client import HTTPException
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -11,13 +12,14 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlencode
 from urllib.request import build_opener
 
+from tools import adaptive
 from tools import indicators as ind
 from tools.identity import verify_instrument_metadata
 from tools.instrument_metadata import endpoint
 from tools.kucoin import utc
 from tools.m04_contract import _time, build_conservative_plan
 from tools.m05_domains import require, sweep
-from tools.m05_public import SOURCES, CHAIN, NoRedirect, capture, supplement
+from tools.m05_public import SOURCES, CHAIN, NoRedirect, capture, supplement, rpc, FINALIZED
 from tools.m06_expand import GATE, STEPS, active
 from tools.m06_study import decode
 from tools.m05_synthesis import build_report
@@ -28,6 +30,11 @@ NATIVE = {'SOL':'solana', 'BTC':'bitcoin', 'ETH':'ethereum', 'ADA':'cardano',
           'DOGE':'dogecoin', 'LTC':'litecoin', 'AVAX':'avalanche-2', 'DOT':'polkadot'}
 ALIASES = {'بیتکوین':'BTC', 'دوج‌کوین':'DOGE', 'سولانا':'SOL','بیت کوین':'BTC','بیت‌کوین':'BTC','اتریوم':'ETH',
            'کاردانو':'ADA','دوج کوین':'DOGE', 'avalanche':'AVAX'}
+NATIVE.update(BNB='binancecoin', XRP='ripple', TRX='tron')
+ALIASES.update({'بیت کوین':'BTC','اتر':'ETH','اتريوم':'ETH','دوج کوین':'DOGE','ریپل':'XRP',
+                'ترون':'TRX','لایت کوین':'LTC','پولکادات':'DOT','آوالانچ':'AVAX',
+                'بایننس کوین':'BNB','شیبا':'shiba inu','رپد بیت کوین':'wrapped bitcoin',
+                'رپد اتر':'weth','ether':'ETH','bnb coin':'BNB','xbt':'BTC'})
 COINS = 'https://api.coingecko.com/api/v3/'
 ERRORS = (ValueError, KeyError, TypeError, ArithmeticError, AttributeError, IndexError,
           OSError, OverflowError, RecursionError)
@@ -36,7 +43,7 @@ ERRORS = (ValueError, KeyError, TypeError, ArithmeticError, AttributeError, Inde
 class Gate:
     name = 'gate'
     endpoint = GATE+'candlesticks'
-    intervals = STEPS
+    intervals = {**STEPS,'15m':900,'4h':14400,'1d':86400}
     limit = 1000
 
     def symbol(self, q):
@@ -58,7 +65,12 @@ def fetch(sources):
         jobs = {k:pool.submit(capture, folder, k, v) for k,v in sources.items()}
         records, data = {}, {}
         for k, job in jobs.items():
-            r = records[k] = job.result()
+            try:
+                r = records[k] = job.result()
+            except (HTTPException, OSError, ValueError) as exc:
+                records[k]=dict(url=sources[k],received_at=utc(time.time()),http=None,
+                                outcome=type(exc).__name__)
+                continue
             if r['http'] != 200:
                 continue
             try:
@@ -68,16 +80,31 @@ def fetch(sources):
                         and 0 <= int(r['age'] or 0) <= 300, 'STALE')
                 body = (folder/(k+'.raw')).read_bytes()
                 require(sha256(body).hexdigest()==r['sha256'], 'DIGEST')
-                data[k] = json.loads(body, parse_float=str)
+                if k in adaptive.FEEDS:
+                    data[k]=adaptive.rss(body)
+                elif k=='policy':
+                    data[k]=body.decode('utf8')
+                else:
+                    data[k] = json.loads(body, parse_float=str)
             except ERRORS:
                 r['outcome']='INVALID_OR_STALE'
     return records, data
 
 
+class LookupFailure(ValueError):
+    def __init__(self, records, candidates):
+        self.records=records
+        self.candidates=candidates
+
+
 def resolve(asset):
-    name = asset.strip().casefold()
+    name = ' '.join(asset.casefold().replace('ي','ی').replace('ك','ک').replace('‌',' ').split())
+    if name.endswith('usdt') and name[:-4].upper() in NATIVE:
+        name=name[:-4]
     known = {**{v:k for k,v in NATIVE.items()}, **ALIASES}
     token, sep, quote = name.replace('/', '-').partition('-')
+    if sep and '/' not in name and quote!='usdt' and token.upper() not in NATIVE:
+        token,sep,quote=name,'',''
     if name in known:
         token, sep, quote = known[name], '', ''
     token = known.get(token, token)
@@ -86,15 +113,30 @@ def resolve(asset):
     require(token.upper() != 'USDT', 'PAIR')
     if token.upper() in NATIVE:
         return token.upper(), NATIVE[token.upper()], {}
-    require(re.fullmatch(r'[a-z0-9 ]{1,48}', token), 'NAME')
+    token=token.casefold()
+    require(re.fullmatch(r'[a-z0-9 -]{1,48}', token), 'NAME')
     records, data = fetch({'lookup':COINS+'search?'+urlencode({'query':token})})
+    if 'lookup' not in data:
+        if records.get('lookup',{}).get('http')==429:
+            raise LookupFailure(records,[])
+        backup,body=fetch({'catalog':COINS+'coins/list'})
+        records.update(backup)
+        if not isinstance(body.get('catalog'),list):
+            raise LookupFailure(records,[])
+        data['lookup']=dict(coins=body['catalog'])
     candidates = [x for x in data['lookup']['coins']
                   if token in (x['name'].casefold(), x['symbol'].casefold())]
-    require(len(candidates)==1, 'AMBIGUOUS')
+    if len(candidates)!=1:
+        raise LookupFailure(records, [dict(name=x.get('name'),symbol=x.get('symbol'),id=x.get('id'))
+                                      for x in candidates])
     coin = candidates[0]
     require(re.fullmatch('[a-z0-9-]+',coin['id']), 'ID')
     base, _ = pair(coin['symbol'])
     require(base == coin['symbol'].upper() and base not in NATIVE, 'SYMBOL')
+    for key in ('catalog','lookup'):
+        if key in records:
+            records[key]['binding']='UNIQUE_LOOKUP'
+            break
     return base, coin['id'], records
 
 
@@ -133,6 +175,8 @@ def book(raw, venue, cutoff):
         require(raw['code']=='0','BOOK')
         raw = raw['data'][0]
         stamp = raw['ts']
+    elif venue=='coinbase':
+        stamp = _time(raw['time']).timestamp()*1000
     elif venue=='gate':
         stamp = raw['update']
     else:
@@ -149,6 +193,11 @@ def book(raw, venue, cutoff):
 def public(asset, interval):
     try:
         base, coin, records = resolve(asset)
+    except LookupFailure as exc:
+        return dict(admission='REJECTED',reason='UNRESOLVED_OR_AMBIGUOUS_ASSET',
+                    provenance=exc.records,candidates=exc.candidates,
+                    prerequisite='Exact project name, chain and contract/mint' if exc.candidates
+                    else 'Successful public project lookup and exact name or symbol')
     except ERRORS:
         return dict(admission='REJECTED',reason='UNRESOLVED_OR_AMBIGUOUS_ASSET')
     symbol = base+'-USDT'
@@ -161,6 +210,7 @@ def public(asset, interval):
     sources = {**metadata(q), **{'ref_'+k:v for k,v in metadata(bq).items()},
                'project':COINS+'coins/'+coin, 'macro':supplement(0)['bank'],
                'perp':supplement(0)['perp'].replace('SOLUSDTM',('XBT' if base=='BTC' else base)+'USDTM')}
+    sources.update(adaptive.extra(base,coin))
     if base=='SOL':
         sources.update(chain=CHAIN['supply_final'], status='https://status.solana.com/api/v2/incidents.json')
     def series(ticker):
@@ -173,9 +223,60 @@ def public(asset, interval):
         meta, data = fetch(sources)
         main, ref = primary.result(), reference.result()
     records.update(meta)
-    books = {'book_'+p.name:SOURCES['book_'+p.name].replace('SOL-USDT',symbol)
-             for p in REGISTRY if p.name in ('kucoin','okx')}
-    books['book_gate'] = GATE+'order_book?currency_pair='+base+'_USDT&limit=20'
+    initial={}
+    if not any(row['status']=='OK' for row in main['sources']) and any(
+            row['status'] in ('STALE','MISSING') for row in main['sources']):
+        # One alternative sampling window for sparse or short listing histories.
+        initial=dict(interval=interval,outcomes=[{k:r[k] for k in ('source_id','status','reason','retrieved_at')}
+                     for r in main['sources']])
+        interval='30m' if interval!='30m' else '5m'
+        step=INTERVALS[interval]
+        main=series(symbol)
+        ref=series(benchmark+'-USDT')
+        end=int(_time(main['window_end_exclusive']).timestamp())
+    preliminary=matched(q,records,data,time.time())
+    metrics=[r['metrics'] for r in ind.calculate(main)['sources']
+             if r['status']=='OK' and r['source_id'] in preliminary]
+    event=False
+    for key in adaptive.FEEDS.intersection(data):
+        try:
+            screen=[]
+            adaptive.context(key,data[key],base,coin,base in NATIVE,time.time(),
+                             lambda domain,source,stamp,values,ttl:screen.append(values))
+            event |= screen[0]['material_event']
+        except ERRORS:
+            continue
+    try:
+        incident=data['status']['incidents'][0]
+        if incident['status'] in ('investigating','identified','monitoring'):
+            event |= 0<=time.time()-_time(incident['updated_at'].replace('+00:00','Z')).timestamp()<=86400
+    except ERRORS:
+        pass
+    frame=adaptive.choose(metrics,interval,event) if metrics else None
+    secondary=None
+    out_frame_reason='recent_event' if event else 'range_expansion_or_momentum_turn' if frame and INTERVALS[frame]<step else 'trend_persistence'
+    if frame:
+        secondary=collect(symbol,interval=frame,count=64,providers=VENUES,
+                          clock=time.time,opener=build_opener(NoRedirect).open)
+    books = {'book_'+p.name:SOURCES['book_'+p.name].replace('SOL-USDT',symbol).replace('SOLUSDT',base+'USDT')
+             for p in REGISTRY if p.name in preliminary}
+    if 'gate' in preliminary:
+        books['book_gate'] = GATE+'order_book?currency_pair='+base+'_USDT&limit=20'
+    try:
+        candidate=data['project']
+        platform_id=candidate['asset_platform_id']
+        explorers={'ethereum':'eth.blockscout.com','base':'base.blockscout.com',
+                   'optimistic-ethereum':'optimism.blockscout.com','arbitrum-one':'arbitrum.blockscout.com',
+                   'polygon-pos':'polygon.blockscout.com'}
+        mint=candidate['platforms'][platform_id]
+        require(candidate['id']==coin and candidate['symbol'].upper()==base,'PROJECT')
+        if platform_id in explorers and re.fullmatch('0x[0-9a-fA-F]{40}',mint):
+            books['explorer']='https://'+explorers[platform_id]+'/api/v2/tokens/'+mint
+        if (candidate['id']==coin and candidate['symbol'].upper()==base and
+                candidate['asset_platform_id']=='solana' and re.fullmatch('[1-9A-HJ-NP-Za-km-z]{32,44}',mint)):
+            books['token_supply']=rpc('getTokenSupply',[mint,FINALIZED])
+    except ERRORS:
+        pass
     more, raw = fetch(books)
     records.update(more)
     data.update(raw)
@@ -184,13 +285,24 @@ def public(asset, interval):
     out = dict(asset=symbol, mode='LIVE_PUBLIC_DIAGNOSTIC', as_of=as_of, interval=interval,
                window_end=utc(end), provenance=records, admission='REJECTED',
                assessment_origin='Public observations for host agent, no authenticated producer')
+    out['initial_window']=initial
     good = matched(q,records,data,cutoff)
     refs = matched(bq,{k:records['ref_'+k] for k in metadata(bq)},
                    {k:data['ref_'+k] for k in metadata(bq) if 'ref_'+k in data},cutoff)
+    currency=data.get('currency',{}).get('data',{}) if isinstance(data.get('currency'),dict) else {}
     try:
-        project = data['project']
+        if 'project' not in data and base in NATIVE:
+            require(0<=cutoff-_time(records['currency']['received_at']).timestamp()<=300,'CURRENCY_TIME')
+            require(data['currency']['code']=='200000' and currency['currency']==base and
+                    currency['fullName'].casefold() in (coin,coin.split('-')[0],base.casefold())
+                    and 'kucoin' in good,'CURRENCY')
+            records['currency']['binding']='EXCHANGE_NAME_ONLY'
+            project=dict(id=coin,symbol=base,asset_platform_id=None)
+        else:
+            project=data['project']
+            require(0 <= cutoff-_time(records['project']['received_at']).timestamp() <= 300,'PROJECT_AGE')
+            records['project']['binding']='CANDIDATE'
         require(project['id']==coin and project['symbol'].upper()==base, 'PROJECT')
-        require(0 <= cutoff-_time(records['project']['received_at']).timestamp() <= 300,'PROJECT_AGE')
         platform = project['asset_platform_id']
         if base in NATIVE:
             require(platform is None, 'CHAIN')
@@ -199,6 +311,16 @@ def public(asset, interval):
         out['identity'] = dict(candidate='coingecko:'+coin, platform=platform,
                                contract=project['platforms'].get(platform) if platform else 'native',
                                approved=False, quote='exchange USDT, transfer network unresolved')
+        out['identity'].update(kind='wrapped' if 'wrapped' in coin or base in ('WETH','WBTC','WSOL')
+            else 'token' if platform else 'native_candidate', network_candidate=platform or coin,
+            evidence='project' if 'project' in data else 'currency', market='SPOT')
+        if platform:
+            contract=project['platforms'][platform]
+            require(isinstance(contract,str) and re.fullmatch('[a-zA-Z0-9._:-]{3,160}',contract),'CONTRACT')
+            if platform in ('ethereum','base','polygon-pos','binance-smart-chain'):
+                require(re.fullmatch('0x[0-9a-fA-F]{40}',contract),'EVM')
+            if platform=='solana':
+                require(re.fullmatch('[1-9A-HJ-NP-Za-km-z]{32,44}',contract),'MINT')
         if base not in NATIVE:
             # Require direct exchange association for names outside the curated native set.
             linked = {x['market']['identifier'] for x in project['tickers']
@@ -206,7 +328,21 @@ def public(asset, interval):
                       and not x['is_anomaly']}
             good &= {p.name for p in VENUES if {'gate':'gate','coinbase':'gdax',
                       'okx':'okex'}.get(p.name,p.name) in linked}
+            if platform and 'kucoin' in good and isinstance(currency,dict) and currency.get('currency')==base and data['currency'].get('code')=='200000':
+                contracts=[c.get('contractAddress') for c in currency.get('chains',[]) if c.get('contractAddress')]
+                if contract.startswith('0x'):
+                    contracts=[a.lower() for a in contracts]
+                    contract=contract.lower()
+                if contracts and contract not in contracts:
+                    good.discard('kucoin')
+                    records['currency']['excluded']='CONTRACT_MISMATCH'
+                elif contracts:
+                    records['currency']['binding']='CONTRACT_MATCH'
+        if 'project' in data:
+            records['project']['binding']='PUBLIC_PROJECT'
+        out['identity']['venues']=sorted(good)
     except ERRORS:
+        out.pop('identity',None)
         good.clear()
     rows, facts, outcomes = [], {}, []
     def add(domain, source, stamp, values, available, key):
@@ -217,12 +353,14 @@ def public(asset, interval):
         facts[eid] = dict(values, observed_at=stamp, available_at=available, provenance=key)
 
     def valid_series(market):
-        if market['window_end_exclusive']!=utc(end) or not 0 <= cutoff-end < step:
+        if (market['interval']!=interval or market['window_end_exclusive']!=utc(end)
+                or market['window_start']!=utc(end-64*step) or not 0 <= cutoff-end < step):
             return {}
         calculated = ind.calculate(market)
         return {r['source_id']: (r, c['metrics']) for r,c in zip(market['sources'],calculated['sources'])
                 if c['status']=='OK' and _time(utc(end)) <= _time(r['retrieved_at']) <= _time(as_of)}
-    series_main, series_ref = valid_series(main), valid_series(ref)
+    series_main=valid_series(main) if main['pair']==symbol else {}
+    series_ref=valid_series(ref) if ref['pair']==benchmark+'-USDT' else {}
     for prefix, market in (('bars_',main),('benchmark_',ref)):
         for row in market['sources']:
             records[prefix+row['source_id']] = dict(pair=market['pair'], url=row['source_locator'],
@@ -244,7 +382,7 @@ def public(asset, interval):
             used.append(v)
             bars,m = series_main[v]
             candles = bars['candles']
-            add('technical',v,utc(end),dict(close=candles[-1]['close'],previous=candles[-2]['close'],
+            add('technical',v,utc(end),dict(relative_volume=adaptive.activity(candles),close=candles[-1]['close'],previous=candles[-2]['close'],
                 **{k:m[k][-1] for k in ('ema20','atr14','rsi14','macd_histogram','return_volatility20_pct')}),
                 bars['retrieved_at'],'bars_'+v)
             if v in refs and v in series_ref:
@@ -269,14 +407,31 @@ def public(asset, interval):
     out.update(source_coverage=coverage, source_outcomes=outcomes,
                source_counts={k:len(v) for k,v in coverage.items()}, analysis_used_sources=None)
     if not used:
-        return dict(out,reason='NO_VERIFIED_CURRENT_WINDOW')
+        return dict(out,reason='NO_VERIFIED_CURRENT_WINDOW' if good else 'NO_VERIFIED_SPOT_IDENTITY',
+                    prerequisite='Fresh closed bars and active USDT Spot metadata linked to the exact project, network and contract')
+    if secondary and secondary['interval']==frame and secondary['pair']==symbol:
+        size=INTERVALS[frame]
+        close_at=secondary['window_end_exclusive']
+        out['supplemental_interval']=frame
+        out['supplemental_reason']=out_frame_reason
+        for row,calc in zip(secondary['sources'],ind.calculate(secondary)['sources'],strict=True):
+            venue=row['source_id']
+            key='confirm_'+venue
+            records[key]=dict(url=row['source_locator'],status=calc['status'],reason=calc['reason'],
+                interval=frame,received_at=row['retrieved_at'],window_end=close_at)
+            if (venue in used and calc['status']=='OK' and len(row['candles'])==64
+                    and 0<=cutoff-_time(close_at).timestamp()<size
+                    and _time(close_at)<=_time(row['retrieved_at'])<=_time(as_of)):
+                facts['confirmation/'+venue]=dict(interval=frame,observed_at=close_at,
+                    available_at=row['retrieved_at'],provenance=key,close=row['candles'][-1]['close'],
+                    ema20=calc['metrics']['ema20'][-1])
     context = {}
     def include(domain, key, stamp, values, ttl):
         received=records[key]['received_at']
         require(_time(stamp)<=_time(received)<=_time(as_of) and
                 0 <= cutoff-_time(stamp).timestamp() <= ttl,'TIME')
         context[domain+'/'+key] = dict(values, observed_at=stamp,available_at=received,provenance=key)
-    for k in ('project','perp','chain','macro','status'):
+    for k in ('project','perp','chain','macro','status','oi','derivatives','tvl','news','secondary','fed','policy','wire','search_news','token_supply','explorer'):
         if k not in data:
             continue
         try:
@@ -284,9 +439,12 @@ def public(asset, interval):
             if k=='project':
                 supply=D(value['market_data']['circulating_supply'])
                 require(supply.is_finite() and supply>0,'SUPPLY')
-                include('fundamental', k, value['last_updated'], dict(circulating=str(supply),unit=base),3600)
+                total=value['market_data'].get('total_supply')
+                outside=str(D(total)-supply) if total and D(total)>supply else None
+                include('fundamental', k, value['last_updated'], dict(circulating=str(supply),unit=base,outside=outside),3600)
             elif k=='perp':
-                require(base in NATIVE, 'UNRESOLVED_DERIVATIVE')
+                require(base in NATIVE or records['currency'].get('binding')=='CONTRACT_MATCH',
+                        'UNRESOLVED_DERIVATIVE')
                 x=value['data']
                 require(value['code']=='200000' and x['symbol']==sources[k].split('/')[-1]
                         and x['status']=='Open' and x['quoteCurrency']=='USDT','PERP')
@@ -304,15 +462,34 @@ def public(asset, interval):
             elif k=='macro':
                 x=value['refRates'][0]
                 require(x['type']=='EFFR' and D(x['percentRate']).is_finite(),'RATE')
+                change=None
+                if len(value['refRates'])>1:
+                    prev=value['refRates'][1]
+                    if prev['type']=='EFFR' and prev['effectiveDate']<x['effectiveDate'] and D(prev['percentRate']).is_finite():
+                        change=str(100*(D(x['percentRate'])-D(prev['percentRate'])))
                 include('macro',k,x['effectiveDate']+'T00:00:00Z',
-                        dict(effr_pct=str(x['percentRate']),time_basis='effective date only'),7*86400)
-            else:
+                        dict(change_bp=change,effr_pct=str(x['percentRate']),time_basis='effective date only'),7*86400)
+            elif k=='status':
                 incident=value['incidents'][0]
                 require(incident['status'] in ('investigating','identified','monitoring','resolved','postmortem'),'STATUS')
                 include('news',k,incident['updated_at'].replace('+00:00','Z'),
                         dict(incident_status=incident['status'],corroborated=False),86400)
-        except ERRORS:
-            records[k]['excluded']='Missing, invalid or outside freshness window'
+            elif k=='explorer':
+                require(value['address_hash'].lower()==mint.lower() and value['symbol'].upper()==base
+                        and value['type']=='ERC-20','EXPLORER_ID')
+                decimals=int(value['decimals'])
+                supply=D(value['total_supply'])
+                require(0<=decimals<=255 and supply.is_finite() and supply>0,'TOKEN_SUPPLY')
+                include('on_chain',k,utc(parsedate_to_datetime(records[k]['server_date']).timestamp()),
+                        dict(contract=mint,supply=str(supply.scaleb(-decimals)),network=platform_id,
+                             time_basis='HTTP response, indexed block unknown'),60)
+            elif k=='token_supply':
+                values=adaptive.context(k,value,base,coin,False,cutoff,include)
+                include('on_chain',k,records[k]['received_at'],dict(values,mint=mint,time_basis='receipt'),60)
+            else:
+                adaptive.context(k,value,base,coin,base in NATIVE,cutoff,include)
+        except ERRORS as exc:
+            records[k]['excluded']=str(exc) if type(exc)==ValueError and re.fullmatch('[A-Z_]+',str(exc)) else type(exc).__name__
     # Keep non-exchange context out of the venue registry. Validate a separate inventory.
     def plan(items, cov, results, age):
         req = dict(asset=symbol,market='SPOT',interval=interval,as_of=as_of,coverage=cov,
@@ -336,10 +513,10 @@ def public(asset, interval):
         conflicts.append('OPPOSING_LAST_MOVES')
     if max(closes)-min(closes) > min(D(x['atr14']) for x in views):
         conflicts.append('MARKET_DISAGREEMENT')
-    return dict(out,admission='UNAUTHENTICATED', calculations=facts|context,domains=domains,
+    return adaptive.assess(dict(out,admission='UNAUTHENTICATED', calculations=facts|context,domains=domains,
                 conflicts=conflicts, price_unit='USDT/'+base,
                 horizon_candidate=primary_plan['horizon'],missing_data=[d['domain'] for d in domains
-                if d['state']!='SELECT']+['INDEPENDENT_PRODUCER','EXECUTION_COSTS'])
+                if d['state']!='SELECT']+['INDEPENDENT_PRODUCER','EXECUTION_COSTS']))
 
 
 def persian(report):
@@ -357,15 +534,33 @@ def persian(report):
                 lines.append(f"{row['source_id']} — {row['reason']}")
     if report['admission']=='REJECTED':
         lines.append('هویت یا شواهد جاری کافی نیست. ' + report['reason'])
-        if report['reason']=='UNRESOLVED_OR_AMBIGUOUS_ASSET':
+        if report['reason'] in ('UNRESOLVED_OR_AMBIGUOUS_ASSET','NO_VERIFIED_SPOT_IDENTITY'):
+            for candidate in report.get('candidates',[]):
+                lines.append(f"{candidate['name']} ({candidate['symbol']})")
             lines.append('نام دقیق پروژه و نماد را با شبکه یا قرارداد توکن بررسی کنید. ارز مقابل باید USDT باشد.')
         return '\n'.join(lines)
+    identity=report['identity']
+    lines.append(f"نامزد {identity['candidate']}، شبکه {identity['network_candidate']}، نوع {identity['kind']}، شناسه {identity['contract']}، بدون احراز مستقل")
+    lines.append('منابع تحلیل — '+', '.join(report['analysis_used_sources']))
     facts = report['calculations']
     lines.append(f"آخرین کندل بستهٔ {report['interval']} در {report['window_end']}، قیمت به تتر")
     changes, trends, books = set(), set(), []
     for ref, x in facts.items():
         domain = ref.split('/')[0]
-        if domain=='technical':
+        lines.append(f"[{ref}] {x['interpretation']}")
+        if domain=='confirmation':
+            lines.append(f"{x['interval']} در {x['observed_at']}، پایانی {x['close']}، میانگین {x['ema20']}")
+        elif 'headlines' in x:
+            lines.append(f"{len(x['headlines'])} عنوان در ۲۴ ساعت اخیر، واژگان مثبت در {x['positive_titles']} و منفی در {x['negative_titles']} عنوان، بدون احراز احساسات")
+        elif 'dff_pct' in x:
+            lines.append(f"نرخ روزانه وجوه فدرال {x['dff_pct']}٪")
+        elif ref=='on_chain/explorer':
+            lines.append(f"عرضه {x['supply']} بر شبکه {x['network']}، زمان بلوک نامعلوم")
+        elif 'mint' in x:
+            lines.append(f"عرضه توکن {x['supply']} در اسلات {x['finalized_slot']}")
+        elif 'tvl_usd' in x:
+            lines.append(f"تغییر روزانه ارزش قفل‌شده {x['change_pct']}٪")
+        elif domain=='technical':
             price, ema = D(x['close']), D(x['ema20'])
             changes.add(price.compare(D(x['previous'])))
             trends.add(price.compare(ema))
@@ -382,8 +577,7 @@ def persian(report):
         elif domain=='on_chain':
             lines.append(f"[{ref}] عرضهٔ کل {x['total_sol']} SOL در اسلات نهایی {x['finalized_slot']}، جریان صرافی نامعلوم است.")
         elif domain=='derivatives':
-            lines.append(f"[{ref}] تعداد موقعیت‌های باز {x['open_interest_contracts']} قرارداد {x['contract']}، "
-                         f"نرخ تأمین مالی {100*D(x['funding_fraction'])}٪، بدون شاهد تغییر موقعیت‌ها")
+            lines.append(f"{x['contract']} تعداد باز {x.get('open_interest_contracts','نامعلوم')}، نرخ کسری {x.get('funding_fraction','نامعلوم')}")
         elif domain=='macro':
             lines.append(f"[{ref}] نرخ مؤثر وجوه فدرال {x['effr_pct']}٪ در {x['observed_at'][:10]}، اثر بر دارایی نامعلوم است.")
         elif domain=='news':
@@ -398,8 +592,14 @@ def persian(report):
         lines.append('فقط یک منبع قابل استفاده است و تأیید بین صرافی‌ها نداریم.')
     if not books:
         lines.append('دفتر سفارش تازه و معتبر در دسترس نیست.')
-    lines.append('بازبینی پس از بسته‌شدن کندل بعدی ' + report['interval'] +
-                 ' برای سنجش دوام حرکت مناسب است. دفتر سفارش فقط در لحظهٔ ثبت اعتبار دارد.')
+    lines.append(report['synthesis']['competing'])
+    review=report['review']
+    lines.append(f"اعتبار تا {review['valid_until'] or 'نامشخص'}، بازبینی {review['review_at'] or 'نامشخص'}، {review['reason']}")
+    lines.append('شرایط ابطال — '+review['invalidate'])
+    for d in report['domains']:
+        lines.append(f"{d['domain']} {d['status']} {d['impact'] or ''}")
+        if d['unavailable']:
+            lines.append('کنارگذاشته‌شده — '+', '.join(k+' '+str(v) for k,v in d['unavailable'].items()))
     labels = dict(fundamental='بنیادی', on_chain='آن‌چین', derivatives='مشتقات',
                   liquidity='نقدشوندگی', news='خبر', macro='اقتصاد کلان', regime='رژیم بازار',
                   INDEPENDENT_PRODUCER='احراز مستقل منبع', EXECUTION_COSTS='هزینهٔ اجرا')

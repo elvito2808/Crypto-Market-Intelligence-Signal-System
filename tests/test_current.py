@@ -112,3 +112,99 @@ def test_lookup_requires_unique_exact_project(monkeypatch):
 def test_empty_transport_has_no_fallback(monkeypatch):
     monkeypatch.setattr(current,'fetch',lambda urls:({},{}))
     assert analyze.analyze('unknown name')['admission']=='REJECTED'
+
+
+def test_supplement_and_bounded_review(live,monkeypatch):
+    original=current.collect
+    calls=[]
+    def scaled(symbol,**opts):
+        calls.append(opts['interval'])
+        market=original(symbol,**opts)
+        step=current.INTERVALS[opts['interval']]
+        market.update(interval=opts['interval'],window_start=at(-64*step))
+        for src in market['sources']:
+            for i,bar in enumerate(src['candles']):
+                bar.update(open_at=at((i-64)*step),close_at=at((i-63)*step))
+        return market
+    monkeypatch.setattr(current,'collect',scaled)
+    r=analyze.analyze('SOLUSDT')
+    assert len(calls)==3 and calls[-1]!='1h'
+    assert r['review']['valid_until'] and r['review']['review_at']<=r['review']['valid_until']
+    assert 'confirm_kucoin' in r['analysis_used_sources']
+    assert all(d['status'] for d in r['domains'])
+    live['conflict']=True
+    assert analyze.analyze('SOL')['review']['valid_until'] is None
+
+
+def test_news_and_time():
+    from tools import adaptive
+    raw=adaptive.rss(b'<rss><channel><item><title>Solana outage</title>'
+                     b'<pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate></item></channel></rss>')
+    now=current._time(at()).timestamp()
+    result=[]
+    adaptive.context('wire',raw,'SOL','solana',True,now,lambda *a:result.append(a))
+    assert result[0][3]['negative_titles']==1
+    for offset in (-1,86401):
+        with pytest.raises(ValueError):
+            adaptive.context('wire',raw,'SOL','solana',True,now+offset,None)
+    with pytest.raises(ValueError):
+        adaptive.rss(b'<!DOCTYPE test><rss/>')
+
+
+def test_adaptive_choice_and_alias():
+    from tools import adaptive
+    steady=dict(atr14=['1']*6,macd_histogram=['1','2'])
+    assert adaptive.choose([steady],'1h',False)=='4h'
+    assert adaptive.choose([steady],'1h',True)=='30m'
+    assert current.resolve('لايت‌کوين')[0]=='LTC'
+
+
+@pytest.mark.parametrize('mismatch',[False,True])
+def test_wrapped_contract_binding(live,monkeypatch,mismatch):
+    original=current.fetch
+    address='0x'+'a'*40
+    def wrapped(urls):
+        records,data=original(urls)
+        if 'lookup' in urls:
+            return records,dict(lookup=dict(coins=[dict(name='Wrapped Test',symbol='WTEST',id='wrapped-test')]))
+        data['project'].update(id='wrapped-test',symbol='wtest',asset_platform_id='ethereum',
+            platforms=dict(ethereum=address),tickers=[dict(base='WTEST',target='USDT',
+                market=dict(identifier='kucoin'),is_stale=False,is_anomaly=False)])
+        data['currency']=dict(code='200000',data=dict(currency='WTEST',chains=[
+            dict(contractAddress='0x'+'b'*40 if mismatch else address)]))
+        data['meta_kucoin']['data'].update(symbol='WTEST-USDT',baseCurrency='WTEST')
+        if 'explorer' in urls:
+            records['explorer']['server_date']='Sun, 20 Dec 2026 12:00:00 GMT'
+            data['explorer']=dict(address_hash=address,symbol='WTEST',type='ERC-20',
+                                  decimals='2',total_supply='500')
+        return records,data
+    monkeypatch.setattr(current,'fetch',wrapped)
+    r=analyze.analyze('Wrapped Test')
+    if mismatch:
+        assert r['admission']=='REJECTED' and 'calculations' not in r
+    else:
+        assert r['identity']['kind']=='wrapped' and r['identity']['approved'] is False
+        assert r['identity']['venues']==['kucoin']
+        assert current.D(r['calculations']['on_chain/explorer']['supply'])==5
+        assert 'on_chain/explorer' in current.persian(r)
+
+
+def test_partial_window_recovers_once(live,monkeypatch):
+    original=current.collect
+    calls=[]
+    def sparse(symbol,**opts):
+        frame=opts['interval']
+        calls.append(frame)
+        market=original(symbol,**opts)
+        step=current.INTERVALS[frame]
+        market.update(interval=frame,window_start=at(-64*step))
+        for src in market['sources']:
+            if frame=='1h':
+                src.update(status='MISSING',reason='INCOMPLETE_WINDOW',candles=[])
+            for i,bar in enumerate(src['candles']):
+                bar.update(open_at=at((i-64)*step),close_at=at((i-63)*step))
+        return market
+    monkeypatch.setattr(current,'collect',sparse)
+    r=analyze.analyze('SOL')
+    assert r['admission']=='UNAUTHENTICATED' and r['interval']=='30m'
+    assert r['initial_window']['interval']=='1h' and len(calls)<=5
