@@ -1,6 +1,10 @@
 # وضعیت پروژه CMISS
 
-## CURRENT — M-06.1 offline results · Q-M061-START
+## CURRENT — Q-M061-ACCEPT / Q-M062-START — 2026-12-21
+Owner explicitly approved option A: M-06.1 ACCEPTED/CLOSED for offline engineering, controlled adaptability and completed exploratory research only. A/B PASS, C1 FAIL, C2/D BLOCKED remain unchanged; structure-v1 research-only; all negative results and runtime controls preserved. M-06.2 IN PROGRESS, offline agent-led multi-domain analytical validation only. See docs/m061-acceptance.md and docs/m062-progress.md. M-03 PARTIAL; M-04/T-17 closed; M-05/M-06 scoped CLOSED; D-08 PASS; V1c/V1e/V3b/V4c BLOCKED; M-07 NOT STARTED. No new market requests, trades, private keys, costs, deployment or promotion. Documentary transition; 341 tests reported, not rerun here.
+
+
+## Historical — M-06.1 offline results · Q-M061-START
 IN PROGRESS pending owner decision on scoped research acceptance. Protocol 97e1d0d, implementation e85241b, 327 → 341 passing tests and byte-matched reports. See docs/m061-validation/README.md and acceptance-matrix.md. Controlled duration adaptation passed. All three exploratory upper net means negative. No untouched confirmation. Recommend accepting completed offline work only. No promotion or new market requests.
 M-01/02 complete, M-03 PARTIAL, M-04/T-17 closed, M-05 and M-06 scoped CLOSED, D-08 PASS, M-06 11 PASS / 4 BLOCKED (V1c/V1e/V3b/V4c). M-07 NOT STARTED.
 
