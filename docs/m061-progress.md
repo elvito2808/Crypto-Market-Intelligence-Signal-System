@@ -1,4 +1,10 @@
 # M-06.1 — adaptive analytical policy research — IN PROGRESS
+
+## CURRENT — M-06.1 offline results · Q-M061-START
+IN PROGRESS pending owner decision on scoped research acceptance. Protocol 97e1d0d, implementation e85241b, 327 → 341 passing tests and byte-matched reports. See docs/m061-validation/README.md and acceptance-matrix.md. Controlled duration adaptation passed. All three exploratory upper net means negative. No untouched confirmation. Recommend accepting completed offline work only. No promotion or new market requests.
+M-01/02 complete, M-03 PARTIAL, M-04/T-17 closed, M-05 and M-06 scoped CLOSED, D-08 PASS, M-06 11 PASS / 4 BLOCKED (V1c/V1e/V3b/V4c). M-07 NOT STARTED.
+
+## Prior entry
 Owner decision Q-M061-START, 2026-12-21: approved supplemental offline research, development and validation before M-07. Entry baseline cd9ddf50db8dd1684093b5e64f43c47388926d41; AAF pinned 04e86fcba71291d4d1d14edb77787f9f9b35404c.
 M-06 remains scoped CLOSED; M-03 PARTIAL; M-04/T-17 and M-05 closed; M-07 NOT STARTED. Preserve M-06 historical 11 PASS / 4 BLOCKED, D-08 PASS, 327 reported tests and negative results of all nine optimistic proxy bounds. V1c issuer/network claims, V1e independent producer admission, V3b sufficient authenticated real evidence, V4c independent policy fitness remain gates. No production policy promotion.
 ## Authorized work and priority

@@ -1,0 +1,7 @@
+# Level 3 verification
+
+A separate Codex context (m061review), same host and archives, independently reconstructed KuCoin evaluation from raw observations and protocol before comparison. Matched 1,086 opportunities, 79 proposals, 22 cancellations, 57 entries, 4/30/23 active durations, no monetary ambiguity, gross +0.057101% per entry and +0.002997% per opportunity. No independent producer or organizational attestation.
+
+Cost denominator mattered. Reviewer reported −0.012749% per block for flat 30 bp and −0.012734% for a two-sided variant. The latter is consistent at reported precision with dividing by fee-inclusive entry capital. We retain M06 entry notional as denominator. For gross g and rate r, net equals g(1−r)−2r. At 15 bp this gives −0.012753% per block. test_frozen_cost_reconciliation independently uses Fraction on aggregate gross and activation share for both complete evaluation venues at three costs, tolerance 1e−24 for Decimal rounding. The sign is invariant.
+
+Local review checked reset boundaries, disjoint forward windows, same-close peer alignment, archived refinement consistency, exact-touch continuation, adverse gaps, denominator and uncertainty limits, scope isolation and production denial. Hardening added manifest pinning, missing peer and malformed plan checks and incomplete outcome rejection. After adding path and capital summaries a recursive comparison preserved all original result fields. No strategy changes. Separate raw reconstruction covered the primary sample only.
