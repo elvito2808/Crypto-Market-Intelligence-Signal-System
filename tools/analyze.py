@@ -1,7 +1,7 @@
 """On-demand public Spot diagnostics; offline inputs remain supported."""
 import argparse
 import json
-import tempfile
+from tools import current
 from pathlib import Path
 
 from tools import indicators, m05_sol_case
@@ -10,7 +10,7 @@ from tools.m05_domains import require
 from tools.m05_public import utc
 from tools.m05_synthesis import build_report
 from tools.m06_intake import _admit, digest
-from tools.market_data import INTERVALS, REGISTRY, Query, pair, collect
+from tools.market_data import INTERVALS, REGISTRY, Query, pair
 
 DOCS = Path(__file__).resolve().parents[1] / 'docs'
 SKILLS = ['skills/analysis-planning/SKILL.md', 'skills/domain-evidence/SKILL.md']
@@ -150,12 +150,17 @@ def snapshot(asset, path, now):
                 assessment_origin='Pending host agent review', missing_data=draft['missing_data'])
 
 
-def analyze(asset, *, market=None, bundle=None, trust=None, live=False, interval='1h'):
+def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historical=False, interval='1h'):
     out = dict(asset=None, market='SPOT', skills=SKILLS, **SAFE)
     try:
-        symbol = out['asset'] = '-'.join(pair(asset))
-        if (bundle is None) != (trust is None) or (market and bundle) or (live and (market or bundle)):
+        if (bundle is None) != (trust is None) or sum(map(bool,(live, historical, bundle, market))) > 1:
             return dict(out, admission='REJECTED', reason='INVALID_INPUT_COMBINATION')
+        if not (market or bundle or historical):
+            out.update(current.public(asset, interval))
+            if out.get('source_counts', {}).get('successful') == 1:
+                out['coverage_warning'] = 'Single usable venue. No cross-venue confirmation.'
+            return out
+        symbol = out['asset'] = '-'.join(pair(asset))
         if bundle is not None:
             packet = decode(bundle.read_bytes())
             require(packet['request']['asset'] == symbol, 'PAIR')
@@ -168,16 +173,6 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, interval
                        horizon_reason=packet['plan']['horizon_reason'])
         elif market is not None:
             out.update(snapshot(symbol, market, utc()))
-        elif live:
-            data = collect(symbol, interval=interval, count=64)
-            # Collection cutoff must follow receipt, not precede network requests.
-            data['as_of'] = utc()
-            with tempfile.TemporaryDirectory() as directory:
-                path = Path(directory) / 'market.json'
-                path.write_text(json.dumps(data), encoding='utf-8')
-                out.update(snapshot(symbol, path, utc()))
-            out.update(mode='LIVE_PUBLIC_DIAGNOSTIC', admission='UNAUTHENTICATED',
-                       assessment_origin='Pending host agent review of current public candles')
         elif symbol == m05_sol_case.PAIR:
             out.update(archive())
         else:
@@ -195,10 +190,17 @@ def main():
     parser.add_argument('--market', type=Path, help='offline market_data 0.2 JSON')
     parser.add_argument('--bundle', type=Path, help='M06 offline producer packet')
     parser.add_argument('--trust', type=Path, help='verifier-controlled registry and ledger directory')
+    parser.add_argument('--archive', dest='historical', action='store_true', help='historical SOL only')
+    parser.add_argument('--json', action='store_true', help='structured evidence for the host agent')
     parser.add_argument('--live', action='store_true', help='on-demand free public read-only candles')
     parser.add_argument('--interval', choices=INTERVALS, default='1h')
-    result = analyze(**vars(parser.parse_args()))
-    print(json.dumps(result, indent=2, ensure_ascii=False))
+    options = vars(parser.parse_args())
+    evidence = options.pop('json')
+    result = analyze(**options)
+    if evidence or any(options[k] for k in ('market','bundle','trust','historical')):
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    else:
+        print(current.persian(result))
     return int(result['admission']=='REJECTED' or result.get('calculations') == {})
 
 

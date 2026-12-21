@@ -1,7 +1,11 @@
 # HANDOFF — CMISS
 
-## CURRENT — Current-market integration
-Owner 2026-12-21 explicitly directed completion of on-demand current-market analysis without redundant approvals. Free public read-only collection for user-requested analysis only; no trading, paid services or deployment. Live candle diagnostic integration f8b7155 is implemented but not runtime-tested here. All authentication and NO_SIGNAL gates retained; full multi-domain live integration and M-07 acceptance remain pending.
+## CURRENT — M-03 / M-07 on-demand public analysis
+Owner authorized completion and essential free public read-only validation. Entry main 244f7426d7df9c0a06a58e882782dbe6cfca0cf3, AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. Implemented the current public diagnostic path and exercised host-agent Persian reporting. Bare name in this project triggers AGENTS.md. Python defaults to public collection and a Persian calculation summary. Use --json for the host, --archive for historical SOL. The Python process does not invoke a model. See README. No formal owner sign-off inferred.
+
+Live سولانا request at 2026-12-21T10:47:03.331500Z, 64 closed hourly bars ending 10:00 UTC. KuCoin, Binance and Gate used, Coinbase and OKX HTTP 403. Seven domain candidates, news deferred. All three closes rose to 58.09–58.11 but remained below EMA20 near 59.17. Later KuCoin/Gate asks of 58.01/58.00 and BTC correlations around 0.85–0.86 leave a temporary broad bounce plausible. Recheck at 11:00 UTC close rather than extrapolate that unfinished hour. Sustained recovery above the updated average with improving momentum would weaken that interpretation. Public context only, NO_SIGNAL and production false. No current applicability after the recorded cutoff.
+
+84 targeted checks passed including identity, time, coverage, conflicts, CLI, regression and replay denial. No historical study rerun. D-08 PASS, M-06.2 scoped closure, negative findings, missing archive limits and V1c/V1e/V3b/V4c BLOCKED retained. Network coverage, independent authentication, issuer evidence, verified costs and empirical fitness remain limited. No orders, private exchange credentials, new paid service or deployment.
 
 ## Historical — prior CURRENT — On-demand offline analysis
 From fd4130351579d9aa4a479d6374866908da3cf3e4 under AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. See README and AGENTS.md. python3 -m tools.analyze SOL checks the historical capture and previous R1 assessment. Other assets require authorized offline market_data 0.2 or a bound M06 packet with separate verifier trust and persistent ledger. CLI invokes no model. The host agent completes the evidence-linked interpretation using both project skills. All paths retain NO_SIGNAL and production false.

@@ -19,12 +19,12 @@ def run(monkeypatch, capsys, *args):
 
 
 def test_example(monkeypatch, capsys):
-    code, r = run(monkeypatch, capsys, 'Solana')
+    code, r = run(monkeypatch, capsys, 'Solana', '--archive')
     assert code == 0 and r['mode']=='HISTORICAL_ONLY' and r['assessment']['decision']=='ABSTAIN'
     assert len(r['domains'])==8 and r['source_counts']['successful']==1
     assert r['domains'][0]['references'][0]['id']=='kucoin-closed-bars'
     for asset in ('ETH','SOL/BTC','../SOL'):
-        code, r = run(monkeypatch, capsys, asset)
+        code, r = run(monkeypatch, capsys, asset, "--archive")
         assert code and 'assessment' not in r
 
 
