@@ -1,0 +1,5 @@
+# Safety boundary
+
+No new intake path. All 15 outputs deny admission. No real geometry. The synthetic calculation uses m05_domains.sweep on both sides, hypothesis and verify_economics, without passing diagnostic content into authenticated replay. Fresh retest, expiry and invalidation are study conditions only. No finding of real fillability. Synthetic book age maximum 15 seconds. The hostile command remains untrusted data.
+
+Existing test_m05_pipeline, test_m06_safety and test_final_audit exercise identity, network, eligible registry, binding, producer validity, authenticated manifests, HMAC, persistent ledger, conflict, high uncertainty, depth, time, expiry and suppression. New test_auth_boundary rejects a bad MAC, accepts an intact fixture and rejects reuse under the same ledger. The local fixture has no external trust. test_evidence and test_judgment mutate coverage, claims, references, freshness, exemptions, identity, costs, horizon and authority. Rejection by corpus equality is a regression defense, not general semantic verification.

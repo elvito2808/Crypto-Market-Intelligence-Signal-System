@@ -1,0 +1,7 @@
+# What remains for the analyst
+
+[Architecture](../architecture.md) and both project skills assign relevance, competing interpretations, horizon and uncertainty to judgment. M04 build_conservative_plan maps interval to bucket and selects usable inventory. Its validator enforces lineage without interpreting meaning. M05 assessments and replay require bound evidence and authenticated synthesis. Identity, closed windows, aligned statistics, depth, time, ledger, costs and denial remain deterministic. m06_cases hardcodes diagnostic refusal. Its output alone cannot demonstrate reasoning.
+
+[Final audit](../m06-validation/final-audit/architecture-policy-audit.md) separates deterministic EMA, MACD, RSI and ATR arithmetic from the research assumptions of agreement around RSI 50, 34-bar samples and 1/2 ATR distances. m061_research adds relative strength and distance/range duration buckets. These encode specific hypotheses. Neither cmiss-technical-v1 nor structure-v1 has demonstrated operational fitness.
+
+M062 keeps inventory filtering and financial constraints, records an agent's choice of material support and objections, and allows it to decline valid geometry. R4 illustrates how window alignment can matter beyond a policy state. The agent saw the fixed states, so agreement is potentially anchored. Automatic inventory selection and later agent relevance notes do not demonstrate autonomous source discovery, native skill dispatch, calibrated horizons, robust repetition or deployment. No runtime import path added.

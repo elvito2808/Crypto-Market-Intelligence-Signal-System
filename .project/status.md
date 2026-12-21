@@ -1,6 +1,10 @@
 # وضعیت پروژه CMISS
 
-## CURRENT — Q-M061-ACCEPT / Q-M062-START — 2026-12-21
+## CURRENT — Q-M062-START A • M-06.2 IN PROGRESS
+M062/1 frozen f6fe615, implementation 0bf76d0. See docs/m062-validation/README.md. 341 → 377 passed. Original M05 and initial M06 matched, 623 raw bodies unavailable for expanded/final and M061 reproduction. Five historical and ten synthetic assessments, two synthetic research hypotheses, all NO_SIGNAL and production false. A–E PASS in stated offline scopes, F/G BLOCKED. Q-M062-ACCEPT proposed A pending owner. No collection or promotion.
+D-08 PASS, M-06 11 PASS / 4 BLOCKED (V1c/V1e/V3b/V4c). M-06.1 scoped CLOSED A/B PASS C1 FAIL C2/D BLOCKED. M-07 NOT STARTED.
+
+## Historical — Q-M061-ACCEPT / Q-M062-START — 2026-12-21
 Owner explicitly approved option A: M-06.1 ACCEPTED/CLOSED for offline engineering, controlled adaptability and completed exploratory research only. A/B PASS, C1 FAIL, C2/D BLOCKED remain unchanged; structure-v1 research-only; all negative results and runtime controls preserved. M-06.2 IN PROGRESS, offline agent-led multi-domain analytical validation only. See docs/m061-acceptance.md and docs/m062-progress.md. M-03 PARTIAL; M-04/T-17 closed; M-05/M-06 scoped CLOSED; D-08 PASS; V1c/V1e/V3b/V4c BLOCKED; M-07 NOT STARTED. No new market requests, trades, private keys, costs, deployment or promotion. Documentary transition; 341 tests reported, not rerun here.
 
 
