@@ -1,6 +1,10 @@
 # HANDOFF — CMISS
 
-## CURRENT — Q-M06-SCOPE / A — 2026-12-21
+## CURRENT — Q-M061-START — 2026-12-21
+Owner approved M-06.1 supplemental offline adaptive analytical policy research, development and validation; IN PROGRESS. See docs/m061-progress.md. M-06 scoped CLOSED unchanged, M-03 PARTIAL, M-04/T-17 and scoped M-05 closed, M-07 NOT STARTED. Preserve negative baseline, D-08 PASS, V1c/V1e/V3b/V4c BLOCKED and all runtime gates. Next execute frozen research protocol and offline validation in Codex; no new market requests or production promotion. Documentary entry only, tests not rerun.
+
+
+## Historical — Q-M06-SCOPE / A — 2026-12-21
 Owner explicitly approved M-06 ACCEPTED/CLOSED for engineering validation execution only. See docs/m06-acceptance.md. Historical 11 PASS / 4 BLOCKED retained: V1c, V1e, V3b, V4c remain functional dependencies; D-08 PASS retained. Negative empirical results preserved; 327 tests reported by Codex, not rerun in closure session. No runtime change or policy promotion. M-03 PARTIAL; M-04/T-17 and scoped M-05 closed; M-07 NOT STARTED. No new-stage live collection authority, trading, cost or deployment. Next proposed (not started): offline adaptive policy feasibility and validation before M-07.
 
 
