@@ -312,6 +312,7 @@ def parse(k,v,p,received,include,facts):
 
 
 TOPICS={
+    'economic':(r'FOMC|rate cut|interest rates?|CPI|inflation','تغییر احتمالی شرایط تأمین مالی'),
     'security':(r'hack|exploit|outage|vulnerability|halt|breach','ریسک اختلال و افت اعتماد'),
     'legal':(r'lawsuit|court|settlement|injunction','تغییر احتمالی ریسک حقوقی'),
     'regulation':(r'SEC|CFTC|regulat\w*|approval|ban','تغییر احتمالی دسترسی بازار'),
@@ -332,18 +333,29 @@ def news_review(context,records,profile):
         articles=[]
         for stamp,title in x['headlines']:
             key=re.sub(r'\W+',' ',title.rsplit(' - ',1)[0].casefold()).strip()
-            if key in seen:
+            edition=x.get('editions',{}).get(title,{})
+            url=x.get('links',{}).get(title,'')
+            keys={('title',stamp[:10],key)}
+            if url:
+                # Preserve article IDs in queries, strip common tracking parameters only.
+                clean=re.sub(r'([?&])(?:utm_[^=]+|gclid|fbclid)=[^&#]*',r'\1',url.split('#')[0])
+                keys.add(('url',clean.rstrip('?&')))
+            if edition.get('story_id'):
+                keys.add(('id',edition['story_id']))
+            duplicate=bool(keys & seen)
+            seen.update(keys)
+            if duplicate:
                 continue
-            seen.add(key)
             body=x.get('feed_text',{}).get(title,'')
             categories=[k for k,(pattern,_) in TOPICS.items()
                         if re.search(r'\b(?:'+pattern+r')\b',title+' '+body,re.I)]
             topics.update(categories)
             rumor=bool(re.search(r'\b(rumou?r|alleged|unconfirmed|reportedly)\b',title,re.I))
-            articles.append(dict(published=stamp,title=title,topics=categories,
+            opinion=bool(re.search(r'\b(opinion|analysis|forecast|prediction|could|may)\b',title,re.I))
+            articles.append(dict(edition,published=stamp,title=title,topics=categories,
                                  locator=x.get('links',{}).get(title),
                                  attribution='rumor' if rumor else 'official_publication' if official
-                                 else 'discovery_only'))
+                                 else 'interpretation' if opinion else 'discovery_only' if ref=='news/search_news' else 'reported_claim'))
         if not articles:
             records[x['provenance']]['excluded']='DUPLICATE_STORIES'
             del context[ref]

@@ -1,6 +1,12 @@
 # HANDOFF — CMISS
 
-## CURRENT — M-03 / M-07 selected assets • 2026-12-21
+## CURRENT — Checklist 2 • diagnostic integration • 2026-12-21
+
+From 2342421b9563f00ff5b677ba4c296493f855b743, AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. Owner authorized T01–T06 in non-operational scope. AUTH-19 notice delivered. Section 1 retained (four capabilities, seven selected assets, max 20). Checklist 2 engineering COMPLETED: T01 conditional states, T02 private hypothetical geometry, T03 relative cost sensitivity, T04 event timing and deduplication, T05 bounded matched-path replay, T06 closed-bar patterns. Current entry tools.analyze → tools.current → tools.scenarios, plus host interpretation. See README for mapping to day-trader-skill 3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd and DAY_TRADER_LICENSE.txt. No external runtime or new service.
+
+Evidence: 12 offline tests in tests/test_scenarios.py passed including synthetic one-name integration, price age, conditional states, no publication of levels, double-count controls, publication timing, matched finer windows and sparse/adequate replay. Four affected tests in tests/test_current.py passed. MIT notice matched upstream. No new live validation, upstream test runs, rerun of historical studies or model attestation. One optional historical extension, non-overlapping outcome windows, conservative stop-first ties. No shuffled candles. Sample count is not calibration. Unknown account fees and future depth, absent event confirmation, unsupported ticks and short windows constrain use. Reassess with fresh evidence on request. Negative findings preserved. V1c/V1e/V3b/V4c BLOCKED, NO_SIGNAL, production_authorized=false, no M-07 acceptance. Section 3 can proceed under existing authority.
+
+## Historical — M-03 / M-07 selected assets • 2026-12-21
 
 From c26d0f36c110f47eb676e387d89ce9275cae1f0e under pinned AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. AUTH-19 priorities notified. Owner narrowed current Spot scope to BTC ETH SOL BNB ADA LINK XRP, 13 vacancies, max 20. CMC top 40 at selection only. No automatic changes. See AGENTS.md. Engineering checklist COMPLETED for selected scope: collection and horizon retained, registry identity and eight-domain coverage implemented. Host analyst still responsible for final report. NO_SIGNAL, production_authorized=false. No M-07 acceptance, V1c/V1e/V3b/V4c remain BLOCKED. No new dependency or reference code.
 

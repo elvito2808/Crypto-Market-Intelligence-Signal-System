@@ -53,6 +53,7 @@ def context(key, raw, base, coin, native, cutoff, include):
         items=[]
         texts={}
         links={}
+        editions={}
         for item in raw:
             title=item.findtext('title','').strip()
             if not title:
@@ -65,9 +66,23 @@ def context(key, raw, base, coin, native, cutoff, include):
                         r'(?<!\w)'+re.escape(base)+r'(?!\w)',title):
                 continue
             try:
-                date=item.findtext('published') or item.findtext('updated')
-                t=_time(date.replace('+00:00','Z')) if date else parsedate_to_datetime(item.findtext('pubDate',''))
+                date=item.findtext('published')
+                updated=item.findtext('updated')
+                if date:
+                    t=_time(date.replace('+00:00','Z'))
+                elif item.findtext('pubDate'):
+                    t=parsedate_to_datetime(item.findtext('pubDate'))
+                elif updated:
+                    t=_time(updated.replace('+00:00','Z'))
+                else:
+                    continue
                 if t.tzinfo and 0<=cutoff-t.timestamp()<=86400:
+                    revision=_time(updated.replace('+00:00','Z')).timestamp() if updated else None
+                    if revision and not t.timestamp()<=revision<=cutoff:
+                        continue
+                    editions[title[:240]]=dict(story_id=item.findtext('guid') or item.findtext('id'),
+                        updated=utc(revision) if revision else None,
+                        time_basis='update_only' if not date and not item.findtext('pubDate') else 'publication')
                     items.append((utc(t.timestamp()),title[:240]))
                     link=item.find('link')
                     if link is not None:
@@ -81,7 +96,7 @@ def context(key, raw, base, coin, native, cutoff, include):
                 continue
         require(items,'NO_RECENT_MATCH')
         include('macro' if key=='fed' else 'news',key,max(items)[0],
-                dict(feed_text=texts,links=links,material_event=key=='fed' or any(re.search(
+                dict(feed_text=texts,links=links,editions=editions,material_event=key=='fed' or any(re.search(
                          r'\b(hack|exploit|outage|delisting|halt|unlock|hard fork|upgrade|lawsuit)\b',t,re.I)
                          for _,t in items),headlines=sorted(set(items),reverse=True),corroborated=False,
                      positive_titles=sum(bool(re.search(r'\b(surges?|rallies|gains|approval)\b',t,re.I)) for _,t in set(items)),

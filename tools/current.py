@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlencode
 from urllib.request import build_opener
 
-from tools import adaptive, selected, domain_sources
+from tools import adaptive, selected, domain_sources, scenarios
 from tools import indicators as ind
 from tools.identity import verify_instrument_metadata
 from tools.instrument_metadata import endpoint
@@ -242,7 +242,8 @@ def public(asset, interval):
         ref=series(benchmark+'-USDT')
         end=int(_time(main['window_end_exclusive']).timestamp())
     preliminary=matched(q,records,data,time.time())
-    metrics=[r['metrics'] for r in ind.calculate(main)['sources']
+    calculated_main=ind.calculate(main)
+    metrics=[r['metrics'] for r in calculated_main['sources']
              if r['status']=='OK' and r['source_id'] in preliminary]
     event=False
     for key in adaptive.FEEDS.intersection(data):
@@ -265,6 +266,18 @@ def public(asset, interval):
     if frame:
         secondary=collect(symbol,interval=frame,count=64,providers=VENUES,
                           clock=time.time,opener=build_opener(NoRedirect).open)
+    history=None
+    if profile and secondary and not event:
+        eligible=scenarios.candidates(main,calculated_main,preliminary)
+        providers=[p for p in VENUES if p.name in eligible]
+        if providers:
+            # With little time left a full bar cannot resolve a short review.
+            remaining=end+step-time.time()
+            finer=[k for k,t in INTERVALS.items() if t<step and step%t==0 and t<=remaining
+                   and all(k in p.intervals for p in providers)]
+            resolution=finer[-1] if finer and remaining<step/2 else interval
+            history=collect(symbol,interval=resolution,count=288,providers=providers,
+                            clock=time.time,opener=build_opener(NoRedirect).open)
     books = {'book_'+p.name:SOURCES['book_'+p.name].replace('SOL-USDT',symbol).replace('SOLUSDT',base+'USDT')
              for p in REGISTRY if p.name in preliminary}
     if 'gate' in preliminary:
@@ -567,10 +580,11 @@ def public(asset, interval):
         conflicts.append('OPPOSING_LAST_MOVES')
     if max(closes)-min(closes) > min(D(x['atr14']) for x in views):
         conflicts.append('MARKET_DISAGREEMENT')
-    return adaptive.assess(dict(out,admission='UNAUTHENTICATED', calculations=facts|context,domains=domains,
+    report=adaptive.assess(dict(out,admission='UNAUTHENTICATED', calculations=facts|context,domains=domains,
                 conflicts=conflicts, price_unit='USDT/'+base,
                 horizon_candidate=primary_plan['horizon'],missing_data=[d['domain'] for d in domains
                 if d['state']!='SELECT']+['INDEPENDENT_PRODUCER','EXECUTION_COSTS']))
+    return scenarios.attach(report,series_main,data,history,secondary) if profile else report
 
 
 def persian(report):
@@ -657,6 +671,7 @@ def persian(report):
         lines.append(report['profile']['supply_model']+'، '+report['profile']['focus'])
         if report['profile']['unlocks']:
             lines.append(report['profile']['unlocks']+'، زمان فروش از این داده‌ها مشخص نیست')
+    lines.extend(scenarios.render(report))
     lines.extend(report['synthesis'].get('counterevidence',[]))
     lines.append(report['synthesis']['competing'])
     review=report['review']
