@@ -126,3 +126,112 @@ def test_rejected(tmp_path):
     report=analyze.analyze('DOGE')
     assert report['admission']=='REJECTED'
     assert not r.record(report,tmp_path)['eligible']
+
+
+def test_vps_recheck(monkeypatch):
+    from urllib.parse import parse_qs,urlsplit
+    calls=[]
+    def fetch(urls):
+        calls.append(set(urls))
+        base=urls['meta_kucoin'].split('/')[-1].split('-')[0]
+        now=int(current.time.time())
+        start=now//60*60-60
+        for key in ('bars','book_kucoin'):
+            assert parse_qs(urlsplit(urls[key]).query)['symbol']==[base+'-USDT']
+        body={'meta_kucoin':dict(code='200000',data=dict(RULES,symbol=base+'-USDT',baseCurrency=base,
+                 quoteCurrency='USDT',enableTrading=True)),
+              'book_kucoin':dict(code='200000',data=dict(time=now*1000,bids=BIDS,asks=ASKS)),
+              'bars':dict(code='200000',data=[[str(start),'100','100','101','99','50','5000']])}
+        return {k:dict(url=o.public_url(v),http=200 if k in body else 429 if k=='project' else 403,
+                       received_at=r.utc(now)) for k,v in urls.items()},body
+    monkeypatch.setattr(current,'fetch',fetch)
+    monkeypatch.setattr(current.time,'time',lambda:1800000003)
+    checks=o.probe(selected.REGISTRY.values(),recheck=True)['checks']
+    assert len(checks)==44
+    assert {x['source'] for x in checks}=={'bars','book_kucoin','meta_kucoin','release','fees',
+                                           'xrp_ledger','project','supply_history'}
+    for base in selected.REGISTRY:
+        rows={x['source']:x for x in checks if x['asset']==base}
+        assert rows['bars']['fresh'] and rows['book_kucoin']['fresh']
+        assert rows['book_kucoin']['reference_usdt']=='500'
+        assert D(rows['book_kucoin']['roundtrip_usdt'])==D('9.93102')
+    assert all('project' not in keys for keys in calls[1:])
+    assert sum(x['status']=='NOT_RUN' for x in checks)==12
+
+
+def test_gecko_limit(monkeypatch):
+    q,u=o.plan(P,1800000003)
+    calls=[]
+    def capture(folder,k,v,prepare):
+        calls.append(k)
+        return dict(url=v,http=429,received_at=at(),retry_seconds=120)
+    monkeypatch.setattr(current,'capture',capture)
+    monkeypatch.setenv('COINGECKO_DEMO_API_KEY','offline-placeholder')
+    req=o.providers.authorize('project',u['project'])
+    assert 'offline-placeholder' not in req.full_url
+    assert req.get_header('X-cg-demo-api-key')=='offline-placeholder'
+    records,_=current.fetch({k:u[k] for k in ('supply_history','project')})
+    assert calls==['project']
+    assert o.check('supply_history',records['supply_history'],None,P,q,None)['status']=='NOT_RUN'
+
+
+def test_xrpl_shapes():
+    p=selected.REGISTRY['XRP']
+    q,u=o.plan(p,1800000003)
+    rec=dict(url=o.public_url(u['xrp_ledger']),http=200,received_at=r.utc(1800000003))
+    def check(v):
+        return o.check('xrp_ledger',rec,v,p,q,None)
+    ledger=dict(close_time=1800000000-946684800,total_coins='9000000',closed=True)
+    data=dict(result=dict(status='success',ledger_index=1,validated=True,ledger=ledger))
+    assert check(data)['values']['total_xrp']=='9'
+    ledger['ledger_index']='2'
+    assert check(data)['reason']=='XRPL_INDEX'
+    ledger['ledger_index']='1'
+    ledger['close_time']=None
+    assert check(data)['reason']=='XRPL_CLOSE'
+    assert check(dict(result=None))['reason']=='XRPL_RESULT'
+    rec.update(outcome='MISSING_HTTP_DATE')
+    assert check(None)['reason']=='MISSING_HTTP_DATE'
+
+
+def test_daily_fees_and_transport(monkeypatch):
+    from email.utils import formatdate
+    from hashlib import sha256
+    now=1800000003
+    q,u=o.plan(P,now)
+    day=now//86400*86400
+    payload={'totalDataChart':[[day-i*86400,10] for i in (2,1,0)]}
+    def capture(folder,k,v,prepare):
+        body=r.encode(payload)
+        (folder/(k+'.raw')).write_bytes(body)
+        return dict(url=v,http=200,received_at=r.utc(now),server_date=formatdate(now,usegmt=True),
+                    outcome='RECEIVED',age='301',sha256=sha256(body).hexdigest())
+    monkeypatch.setattr(current,'capture',capture)
+    records,body=current.fetch({'fees':u['fees']})
+    row=o.check('fees',records['fees'],body.get('fees'),P,q,None)
+    assert row['reason']=='STALE' and row['cache_age_seconds']==301 and row['fresh'] is False
+    assert o.parse('fees',payload,records['fees'],P,q,None)['observed_at']==r.utc(day)
+
+
+@pytest.mark.parametrize('location,allowed',[('/en/blog/rss',True),('https://untrusted.invalid/rss',False)])
+def test_feed_redirect(tmp_path,monkeypatch,location,allowed):
+    from tools import m05_public as public
+    from urllib.error import HTTPError
+    from io import BytesIO
+    from unittest.mock import Mock
+    url=selected.REGISTRY['BNB']['official_feed']
+    opener=Mock()
+    opener.open.side_effect=[HTTPError(url,308,'',{'Location':location},BytesIO()),
+                             HTTPError(url[:-1],301,'',{'Location':'https://untrusted.invalid'},BytesIO())]
+    monkeypatch.setattr(public,'build_opener',lambda *args:opener)
+    row=public.capture(tmp_path,'release',url,o.providers.authorize)
+    assert opener.open.call_count==1+allowed
+    assert row['url']==(url[:-1] if allowed else url)
+    assert selected.REGISTRY['XRP']['official_feed']=='https://github.com/XRPLF/xrpld/releases.atom'
+
+
+def test_untimed_binance_book():
+    q,u=o.plan(P,1800000003,probe=True)
+    record=dict(url=u['book_binance'],http=200,received_at=r.utc(1800000003))
+    row=o.check('book_binance',record,dict(lastUpdateId=123,bids=BIDS,asks=ASKS),P,q,None)
+    assert row['reason']=='NO_EVENT_TIMESTAMP' and not row['extracted'] and not row['fresh']

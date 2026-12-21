@@ -44,8 +44,8 @@ PROFILES = [
             'عرضه ثابت یک میلیارد، توزیع از ذخایر','انتقال خود توکن و توزیع ذخایر، مستقل از فعالیت عمومی اتریوم',
             LINK,'ethereum','ورود ذخایر به گردش'),
     profile('XRP','XRP',['Ripple','ریپل','ایکس آر پی','ایکس ار پی'],52,'xrp','ripple','XRP Ledger',
-            'https://github.com/XRPLF/rippled','https://livenet.xrpl.org/',
-            'https://github.com/XRPLF/rippled/releases.atom','عرضه اولیه ثابت و سوزاندن کارمزد',
+            'https://github.com/XRPLF/xrpld','https://livenet.xrpl.org/',
+            'https://github.com/XRPLF/xrpld/releases.atom','عرضه اولیه ثابت و سوزاندن کارمزد',
             'پرداخت و تغییر موجودی امانی',unlocks='آزادسازی امانی و قفل مجدد'),
 ]
 

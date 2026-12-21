@@ -20,7 +20,9 @@ AUTH={
     'project':('COINGECKO_DEMO_API_KEY','api.coingecko.com','x-cg-demo-api-key'),
     'supply_history':('COINGECKO_DEMO_API_KEY','api.coingecko.com','x-cg-demo-api-key')}
 AUTH['cq_liq']=AUTH['cq_oi']
-OPTIONAL={'project','supply_history'}
+for key in ('lookup','catalog'):
+    AUTH[key]=AUTH['project']
+OPTIONAL={'project','supply_history','lookup','catalog'}
 GROUPS={'fundamental':('cmc_supply','unlocks'),'news':('sentiment',),
         'on_chain':('etherscan','helius','bsc_block','xrp_ledger'),'macro':('fred_cpi',),
         'derivatives':('ku_oi','settled','cq_oi','cq_liq')}
@@ -58,7 +60,7 @@ def ledger_request(key):
             method='eth_getBlockByNumber',params=['latest',False])
     if key=='xrp_ledger':
         return 'https://s1.ripple.com:51234/',dict(method='ledger',
-            params=[dict(ledger_index='validated',transactions=False,expand=False)])
+            params=[dict(ledger_index='validated',transactions=False,expand=False,api_version=2)])
     raise ValueError('READ_ONLY_ONLY')
 
 
@@ -155,12 +157,25 @@ def parse(k,v,p,received,include):
              'تعداد تراکنش بلوک اخیر BSC، امکان بازآرایی و نوسان نمونه وجود دارد',
              height=height,transactions=len(block['transactions']))
     elif k=='xrp_ledger':
+        require(base=='XRP' and isinstance(v,dict) and isinstance(v.get('result'),dict),'XRPL_RESULT')
         x=v['result']
-        require(base=='XRP' and x['status']=='success' and x['validated'] is True,'LEDGER')
-        ledger=x['ledger']
-        emit('on_chain',utc(int(ledger['close_time'])+946684800),120,
+        require(x.get('status')=='success','XRPL_STATUS')
+        require(x.get('validated') is True,'XRPL_UNVALIDATED')
+        ledger=x.get('ledger')
+        require(isinstance(ledger,dict) and ledger.get('closed',True) is True,'XRPL_LEDGER')
+        def unsigned(value,reason):
+            require(type(value) in (str,int) and str(value).isascii() and str(value).isdigit()
+                    and len(str(value))<=20 and int(value)>0,reason)
+            return int(value)
+        index=unsigned(ledger.get('ledger_index',x.get('ledger_index')),'XRPL_INDEX')
+        if 'ledger_index' in x:
+            require(index==unsigned(x['ledger_index'],'XRPL_INDEX'),'XRPL_INDEX')
+        close=unsigned(ledger.get('close_time'),'XRPL_CLOSE')
+        require(close<=4294967295,'XRPL_CLOSE')
+        drops=unsigned(ledger.get('total_coins'),'XRPL_SUPPLY')
+        emit('on_chain',utc(close+946684800),120,
              'عرضه کل دفتر اعتبارسنجی‌شده شامل موجودی امانی است',
-             ledger=int(ledger['ledger_index']),total_xrp=str(number(ledger['total_coins'])/10**6))
+             ledger=index,total_xrp=str(D(drops)/10**6))
     elif k=='helius':
         x=v['result']
         y=x['value']

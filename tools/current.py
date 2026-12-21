@@ -59,7 +59,20 @@ def fetch(sources):
     with TemporaryDirectory() as tmp, ThreadPoolExecutor(8) as pool:
         folder = Path(tmp)
         records, data, jobs = {}, {}, {}
-        for k,v in sources.items():
+        # Submit the optional chart after its matching asset request completes.
+        def chart_after(primary,url):
+            try:
+                first=primary.result()
+            except (HTTPException,OSError,ValueError,KeyError):
+                first={}
+            if first.get('http')==429:
+                return dict(url=url,http=None,outcome='SKIPPED_RATE_LIMIT',received_at=utc(time.time()))
+            return capture(folder,'supply_history',url,providers.authorize)
+        for k in sorted(sources,key=lambda key:key=='supply_history'):
+            v=sources[k]
+            if k=='supply_history' and 'project' in jobs:
+                jobs[k]=pool.submit(chart_after,jobs['project'],v)
+                continue
             if providers.key_status(k)=='API_KEY_REQUIRED':
                 records[k]=dict(url=v[0] if isinstance(v,tuple) else v,http=None,outcome='API_KEY_REQUIRED',
                                 received_at=utc(time.time()))
@@ -76,19 +89,26 @@ def fetch(sources):
                 continue
             try:
                 require(r['outcome']=='RECEIVED', 'BODY')
+                r['validation_stage']='HTTP_TIME'
+                require(bool(r.get('server_date')),'MISSING_HTTP_DATE')
                 stamp = parsedate_to_datetime(r['server_date']).timestamp()
+                r['date_lag_seconds']=round(_time(r['received_at']).timestamp()-stamp,3)
+                r['cache_age_seconds']=int(r['age'] or 0)
                 require(-3 <= _time(r['received_at']).timestamp()-stamp <= 300
                         and 0 <= int(r['age'] or 0) <= 300, 'STALE')
+                r['validation_stage']='INTEGRITY'
                 body = (folder/(k+'.raw')).read_bytes()
                 require(sha256(body).hexdigest()==r['sha256'], 'DIGEST')
+                r['validation_stage']='DECODE'
                 if k in adaptive.FEEDS:
                     data[k]=adaptive.rss(body)
                 elif k=='policy' or k in domain_sources.TEXT or k=='distribution':
                     data[k]=body.decode('utf8')
                 else:
                     data[k] = json.loads(body, parse_float=str)
+                r.pop('validation_stage')
             except ERRORS as exc:
-                r['outcome']='STALE' if str(exc)=='STALE' else 'INVALID_RESPONSE'
+                r['outcome']=str(exc) if str(exc) in ('STALE','MISSING_HTTP_DATE','DIGEST') else 'INVALID_RESPONSE'
     return records, data
 
 

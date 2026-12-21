@@ -152,7 +152,14 @@ def check(k,record,body,p,q,meta):
         out['market']='DERIVATIVES_CONTEXT'
     elif k!='bars' and not k.startswith(('meta_','book_')):
         out['market']='CONTEXT'
-    if code in (403,451,401):
+    for field in ('validation_stage','redirect_http','cache_age_seconds','date_lag_seconds','retry_seconds'):
+        if field in record:
+            out[field]=record[field]
+    if record.get('outcome')=='SKIPPED_RATE_LIMIT':
+        out.update(status='NOT_RUN',connected=None)
+        if k=='book_kucoin':
+            out.update(reference_cost_status='NOT_RUN',reference_cost_reason=out['reason'])
+    elif code in (403,451,401):
         out['status']='ACCESS_RESTRICTED'
     elif code==429:
         out['status']='RATE_LIMITED'
@@ -160,8 +167,13 @@ def check(k,record,body,p,q,meta):
         out['status']='API_KEY_REQUIRED'
     elif code==200:
         try:
-            if body is None and record.get('outcome')=='STALE':
-                out.update(status='DATA_UNAVAILABLE',fresh=False)
+            if body is None:
+                cause=record.get('outcome')
+                if cause in ('STALE','MISSING_HTTP_DATE'):
+                    out.update(status='DATA_UNAVAILABLE',fresh=False if cause=='STALE' else None)
+                else:
+                    out.update(status='INVALID_RESPONSE',reason=cause if cause in
+                               ('TOO_LARGE','INVALID_RESPONSE','DIGEST','UNSAFE_RESPONSE') else 'MISSING_BODY')
                 return out
             if isinstance(body,dict) and (body.get('code') in ('429000',429) or
                     'rate limit' in str(body.get('result',''))[:100].lower()):
@@ -173,7 +185,9 @@ def check(k,record,body,p,q,meta):
         except live.ERRORS as exc:
             known={'STALE_OR_FUTURE','BOOK_AGE','TIME','NO_RECENT_MATCH','NO_UPCOMING_RELEASE',
                    'NO_NEAR_MEETING','NO_FRESH_RULES','CANDLE_GAP','NO_EVENT_TIMESTAMP','SAMPLES','OI_GAP','PAST_UNLOCK','CONTRACT'}
-            reason=str(exc) if type(exc)==ValueError and str(exc) in known else type(exc).__name__
+            known.update({'XRPL_UNVALIDATED','XRPL_STATUS'})
+            invalid={'XRPL_RESULT','XRPL_LEDGER','XRPL_INDEX','XRPL_CLOSE','XRPL_SUPPLY'}
+            reason=str(exc) if type(exc)==ValueError and str(exc) in known|invalid else type(exc).__name__
             if reason in known:
                 out.update(status='DATA_UNAVAILABLE',reason=reason,
                            fresh=False if reason in ('STALE_OR_FUTURE','BOOK_AGE','TIME','PAST_UNLOCK') else None)
@@ -182,7 +196,7 @@ def check(k,record,body,p,q,meta):
     return out
 
 
-def probe(profiles,allowed=None):
+def probe(profiles,allowed=None,recheck=False):
     rows=[]
     seen=set()
     limited=set()
@@ -190,12 +204,22 @@ def probe(profiles,allowed=None):
         q,urls=plan(profile,time.time(),probe=True)
         requested={}
         for k,url in urls.items():
+            if recheck and not (k in ('xrp_ledger','meta_kucoin','bars','book_kucoin','project',
+                                       'supply_history','fees') or
+                                k=='release' and q.base in ('BNB','XRP')):
+                continue
             token=(k,public_url(url).split('?')[0]) if k in ('network','project','stats','position','ku_oi',
-                'settled','search_news','gate_perp','bars','book_kucoin','derivatives','oi','cmc_supply',
+                'settled','search_news','gate_perp','derivatives','oi','cmc_supply',
                 'unlocks','supply_history','currency','perp','tvl','fees') or k.startswith('meta_') else (k,public_url(url))
-            if service(url) in limited or token in seen or allowed and service(url) not in allowed:
+            if k in ('bars','book_kucoin'):
+                token=(k,q.base)
+            if token in seen or allowed and service(url) not in allowed:
                 continue
             seen.add(token)
+            if service(url) in limited:
+                skipped=dict(url=public_url(url),http=None,received_at=utc(time.time()),outcome='SKIPPED_RATE_LIMIT')
+                rows.append(check(k,skipped,None,profile,q,None))
+                continue
             requested[k]=url
         records,data=live.fetch(requested)
         meta=None
@@ -205,13 +229,17 @@ def probe(profiles,allowed=None):
             values=row.pop('values',None)
             if k=='meta_kucoin' and values:
                 meta=values
-            if k=='book_kucoin' and values:
-                row['reference_cost_status']=values['owner_cost']['status']
+            if k=='book_kucoin':
+                cost=values['owner_cost'] if values else {}
+                row.update(reference_cost_status=cost.get('status','NOT_RUN'),
+                           reference_cost_reason=cost.get('reason') if values else row['reason'],
+                           reference_usdt=cost.get('reference_usdt'),
+                           roundtrip_usdt=cost.get('roundtrip_usdt'))
             if row['status']=='RATE_LIMITED':
                 limited.add(row['service'])
             rows.append(row)
     for name,status in BLOCKED.items():
-        if allowed and name.lower() not in allowed:
+        if recheck or allowed and name.lower() not in allowed:
             continue
         rows.append(dict(service=name,status=status,engineering='NOT_USED',checked_at=utc(time.time()),
                          endpoint=None,key=None,http=None,connected=None,schema=None,extracted=None,fresh=None,

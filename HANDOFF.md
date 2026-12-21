@@ -1,6 +1,14 @@
 # HANDOFF — CMISS
 
-## CURRENT — Public-data and owner-cost delivery • 2026-12-21
+## CURRENT — Targeted VPS corrections • 2026-12-21
+
+AUTH-19 scope P01–P06 only. Owner Python 3.12.3 probe from 3d49f244306df009d7da96d69051f6a0d75f5760 inspected locally. 152 rows, 71 verified, 38 restricted, 22 unavailable, 12 missing key, 3 throttled, 3 free plan unavailable, 2 pending, 1 invalid. Preserve KuCoin 25/25 and Gate 16/16 as baseline observations only.
+
+P01 XRPL JSON-RPC v2 and field checks, retain HTTP validation stage. Old TypeError can mask missing decoded body or invalid ledger fields. Original payload and failing line absent, exact trigger unresolved. P02 REST depth lacks timestamp. Diff events require synchronized streaming state, no timestamp substitution. P03 XRPLF/xrpld canonical repository, allow one exact BNB slash normalization only on matching 308. Old Location not recorded. P04 six STALE outcomes before chart interpretation. Report HTTP age and lag without changing 300s or daily close limits. P05 serialize optional chart behind CoinGecko identity, skip on 429 and report NOT_RUN. P06 deduplicate KuCoin bars and depth by asset, report reference costs independently.
+
+Ten focused offline tests passed. No agent live API tests. Next owner action is README probe --recheck (44 planned rows). Verify XRPL, actual BNB Location behavior, cache age, quota and all seven cost statuses. No credentials or owner report committed. Preserve 403 routes, NO_SIGNAL, production_authorized=false, V1c/V1e/V3b/V4c BLOCKED, no M-07 acceptance.
+
+## Historical — Public-data and owner-cost delivery • 2026-12-21
 
 AUTH-19 priorities notified. Base b5c47f2a15c29540c531209ce08969db16049aa1, AAF pin unchanged. Retain all 14 scoped engineering tasks, seven selected assets and capacity 20. Owner authorized free public API use, periodic local collection, free GitHub preparation, KuCoin Spot 500 USDT before purchase fee and 0.001 per side. No private accounts or orders. Owner rates are unverified. No VPS deployment.
 

@@ -37,6 +37,16 @@ def capture(directory, name, source, prepare=None):
             response = build_opener(NoRedirect).open(request, timeout=12)
         except HTTPError as error:
             response = error
+            # One exact, credential-free canonical path only. Never follow arbitrary Location.
+            canonical='https://www.bnbchain.org/en/blog/rss'
+            if (prepare and name=='release' and not rpc and url==canonical+'/' and error.code==308
+                    and error.headers.get('Location') in (canonical,'/en/blog/rss')):
+                error.close()
+                record.update(redirect_http=308,original_url=url,url=canonical)
+                try:
+                    response=build_opener(NoRedirect).open(canonical,timeout=12)
+                except HTTPError as final:
+                    response=final
         with response:
             record.update(http=response.status, server_date=response.headers.get('Date'),
                           age=response.headers.get('Age'), content_type=response.headers.get('Content-Type'))

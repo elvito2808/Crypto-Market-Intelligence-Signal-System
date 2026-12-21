@@ -262,6 +262,8 @@ def run_once(path,profiles,allowed=None,slow=False):
                 meta=state.get(base+'/meta_kucoin',{})
                 rules=meta.get('metadata') if meta.get('status')=='ONLINE_VERIFIED' and now-meta.get('at',0)<=300 else None
                 row=obs.check(k,records[k],data.get(k),p,q,rules)
+                if row['status']=='NOT_RUN':
+                    continue
                 if k in obs.SHARED:
                     row.update(asset='ALL',market='CONTEXT')
                 if k=='bars' and not rules and row['extracted']:
@@ -292,12 +294,15 @@ def main():
     parser.add_argument('--services',nargs='+',help='allow only named public providers')
     parser.add_argument('--dir',default=os.getenv('CMISS_DATA_DIR',DEFAULT))
     parser.add_argument('--split',choices=['development','evaluation'],default=os.getenv('CMISS_SPLIT','development'))
+    parser.add_argument('--recheck',action='store_true',help='probe only VPS correction paths')
     parser.add_argument('--slow',action='store_true',help='low frequency context only')
     parser.add_argument('--output',type=Path)
     args=parser.parse_args()
+    if args.recheck and args.action!='probe':
+        parser.error('--recheck is only for probe')
     profiles=[selected.REGISTRY[k] for k in dict.fromkeys(args.assets)]
     if args.action=='probe':
-        result=obs.probe(profiles,args.services)
+        result=obs.probe(profiles,args.services,args.recheck)
         if args.output:
             if ROOT in args.output.resolve().parents:
                 parser.error('write probe outside repository')
