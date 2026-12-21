@@ -1,5 +1,9 @@
 # M-06 — offline validation — IN PROGRESS
 
+## CURRENT — M-06 final policy and trust audit — 2026-12-21
+Owner approved final audit priority. See docs/m06-validation/final-audit-brief.md. Preserve negative baseline, D-08 PASS, 11 PASS / 4 BLOCKED, all runtime gates and Q-M06-DATA-01 scope. Audit authority, adaptive policy and trust boundaries before further broad collection. M-06 IN PROGRESS; M-07 not started. Documentary audit only; no new tests or market requests.
+
+
 ## CURRENT — M-06 expanded validation IN PROGRESS
 Q-M06-DATA-01 approved for free public read-only M-06 validation. Base 9f933be, protocol 820d0a5, implementation 896669f. 309 passed, 257 responses, 199760 bars. D-08 V2b PASS across three venues. V1c/e, V3b, V4c BLOCKED. Two new diagnostic NO_SIGNAL cases. Negative resolved technical evidence, portfolio inference inconclusive. See docs/m06-validation/expanded-validation/acceptance-matrix.md. Next ingest issuer and independently authenticated evidence, timely context and attributable policy review. Q-M05-ACCEPT A stands. M-03 partial, M-04/T-17 and scoped M-05 closed. No M-07, trading or production.
 
