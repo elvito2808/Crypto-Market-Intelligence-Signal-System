@@ -1,6 +1,7 @@
 """On-demand public Spot diagnostics; offline inputs remain supported."""
 import argparse
 import json
+from uuid import uuid4
 from tools import current
 from pathlib import Path
 
@@ -156,11 +157,20 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
         if (bundle is None) != (trust is None) or sum(map(bool,(live, historical, bundle, market))) > 1:
             return dict(out, admission='REJECTED', reason='INVALID_INPUT_COMBINATION')
         if not (market or bundle or historical):
+            out.update(analysis_id='CMISS-'+uuid4().hex[:12],requested_at=utc())
             profile=current.selected.lookup(asset)
             if not profile:
                 return dict(out,admission='REJECTED',reason='UNSUPPORTED_OWNER_ASSET_OR_PAIR',
                             supported=list(current.selected.REGISTRY))
-            out.update(current.public(profile['symbol'], interval))
+            out['asset']=profile['spot']
+            public=current.public(profile['symbol'], interval)
+            require(public.get('asset',out['asset'])==profile['spot'],'PAIR')
+            out.update(public)
+            out.update(SAFE)
+            if out['admission']!='REJECTED':
+                require(out['admission']=='UNAUTHENTICATED' and out['identity']['approved'] is False
+                        and out['identity']['cmc_id']==profile['cmc_id'],'PUBLIC_ONLY')
+                out['owner_summary']=current.briefing(out)
             if out.get('source_counts', {}).get('successful') == 1:
                 out['coverage_warning'] = 'Single usable venue. No cross-venue confirmation.'
             return out
@@ -185,7 +195,10 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
             out['coverage_warning'] = 'Single usable venue. No cross-venue confirmation.'
         return out
     except (ValueError, TypeError, LookupError, ArithmeticError, AttributeError, OSError, RecursionError):
-        return dict(asset=out['asset'], admission='REJECTED', reason='INVALID_REQUEST_OR_EVIDENCE', **SAFE)
+        rejected=dict(asset=out['asset'], admission='REJECTED', reason='INVALID_REQUEST_OR_EVIDENCE', **SAFE)
+        if 'analysis_id' in out:
+            rejected.update(analysis_id=out['analysis_id'],requested_at=out['requested_at'])
+        return rejected
 
 
 def main():

@@ -587,103 +587,229 @@ def public(asset, interval):
     return scenarios.attach(report,series_main,data,history,secondary) if profile else report
 
 
+DOMAIN_NAMES = dict(technical='تکنیکال', fundamental='بنیادی و عرضه', on_chain='درون‌زنجیره‌ای',
+                    derivatives='مشتقات', liquidity='نقدینگی', news='اخبار و احساسات',
+                    macro='اقتصاد کلان', regime='رژیم و همبستگی')
+STATUS_NAMES = dict(ANALYZED='بررسی شد', PARTIAL='پوشش محدود', NOT_APPLICABLE='نامرتبط',
+                    DATA_UNAVAILABLE='داده در دسترس نیست', INSUFFICIENT_EVIDENCE='شواهد ناکافی')
+CONFLICTS = dict(OPPOSING_LAST_MOVES='جهت متفاوت آخرین حرکت', MARKET_DISAGREEMENT='اختلاف قیمت فراتر از دامنه معمول',
+                 TREND_DISAGREEMENT='ناهمسویی روند بازارها', TIMEFRAME_DISAGREEMENT='تعارض مقیاس‌های زمانی',
+                 FLAT_TREND='نبود روند روشن', RATE_DISAGREEMENT='اختلاف نرخ‌های مرجع')
+
+
+def briefing(report):
+    """Traceable calculations for the host, without deriving orders or publishing levels."""
+    facts=report['calculations']
+    technical={k:x for k,x in facts.items() if k.startswith('technical/')}
+    trends={D(x['close']).compare(D(x['ema20'])) for x in technical.values()}
+    moves={D(x['close']).compare(D(x['previous'])) for x in technical.values()}
+    if report['conflicts']:
+        view='شواهد متعارض‌اند و جهت قابل اتکا نیست'
+        revisit='پایان کندل بعدی و همسویی قیمت‌ها و مقیاس‌ها را بررسی کنید'
+    elif trends=={1} and moves=={1}:
+        view='آخرین حرکت صعودی و بالای میانگین نمایی ۲۰ دوره است'
+        revisit='افت زیر میانگین همراه با ضعف مومنتوم فرضیه ادامه رشد را تضعیف می‌کند'
+    elif trends=={-1} and moves=={-1}:
+        view='افت آخرین کندل با ماندن زیر میانگین نمایی ۲۰ دوره همسو است'
+        revisit='بازپس‌گیری میانگین همراه با افزایش حجم فرضیه تداوم افت را تضعیف می‌کند'
+    elif trends=={-1} and moves=={1}:
+        view='قیمت برگشته اما هنوز زیر میانگین است و چرخش روند تأیید نشده است'
+        revisit='دوام بازگشت، حجم و عبور از میانگین را در کندل بسته بعدی بررسی کنید'
+    elif trends=={1} and moves=={-1}:
+        view='قیمت بالای میانگین مانده ولی آخرین کندل از عقب‌نشینی حکایت دارد'
+        revisit='ادامه افت و از دست رفتن میانگین فرضیه اصلاح موقت را تضعیف می‌کند'
+    else:
+        view='حرکت آخر جهت روشنی را تأیید نمی‌کند'
+        revisit='جهت کندل بعدی را همراه با حجم و مومنتوم بسنجید'
+    venues=report.get('diagnostics',{}).get('venues',{})
+    triggered=[k for k,v in venues.items() if v['state']=='TRIGGERED']
+    states={v['state'] for v in venues.values()}
+    reasons=[]
+    if triggered:
+        opportunity='شرط فنی در '+', '.join(triggered)+' مشاهده شد، پذیرش معاملاتی ندارد'
+    elif not states or 'INSUFFICIENT_EVIDENCE' in states:
+        opportunity='شواهد برای تأیید فرصت کافی نیست. نبود فرصت اثبات نشده است'
+        reasons.append('شواهد ناکافی برای ارزیابی کامل سناریو')
+    else:
+        opportunity='در زمان قطع داده‌ها شرط فنی معتبر و به‌موقع مشاهده نشد'
+        reasons.append('شرط فنی برقرار نیست')
+    if report['conflicts'] or len(states)>1:
+        reasons.append('ناهمسویی شواهد یا وضعیت بازارها')
+    if any('COST_SENSITIVE' in v.get('risks',[]) for v in venues.values()):
+        reasons.append('حذف مزیت در برخی فرض‌های هزینه')
+    if any(v.get('statistics',{}).get('status') in ('INSUFFICIENT_SAMPLE','HORIZON_SHORTER_THAN_BAR')
+           for v in venues.values()):
+        reasons.append('نمونه یا تفکیک زمانی برای آمار کافی نیست')
+    reasons.extend(['اصالت مستقل و هزینه واقعی اجرای دوطرفه احراز نشده‌اند','انتشار سیگنال عملیاتی مجاز نیست'])
+    constraints=report['review']['constraints']
+    event_ids=[k for k in constraints if k in facts and k.startswith(('news/','macro/'))]
+    funding={k:D(x['funding_fraction']) for k,x in facts.items() if 'funding_fraction' in x}
+    context=[]
+    if funding and min(funding.values())<0<max(funding.values()):
+        context.append('علامت نرخ تأمین مالی در قراردادها یکسان نیست. با تفاوت بازار و زمان تسویه، '
+                       'فشار یک‌طرفه تأیید نمی‌شود ['+', '.join(funding)+']')
+    if technical and all(D(x['relative_volume'])<1 for x in technical.values() if x.get('relative_volume')) and all(
+            x.get('relative_volume') for x in technical.values()):
+        context.append('حجم آخرین کندل در بازارهای بررسی‌شده زیر میانگین ۲۰ کندل قبلی بود. تداوم حرکت تأیید حجمی ندارد.')
+    if report['conflicts']:
+        risk='، '.join(CONFLICTS.get(k,k) for k in report['conflicts'])
+    elif event_ids and any(k!='news/search_news' for k in event_ids):
+        risk='تغییر شرایط پیرامون خبر یا رویداد ['+', '.join(event_ids)+']'
+    elif not any(k.startswith('liquidity/') for k in facts):
+        risk='عمق تازه در دسترس نیست و هزینه جابه‌جایی قیمت نامعلوم است'
+    elif len(technical)==1:
+        risk='قیمت تنها از یک صرافی تأیید شده است'
+    elif any('RANGE_SHOCK' in v.get('risks',[]) for v in venues.values()):
+        risk='جهش دامنه نوسان و احتمال بازگشت سریع'
+    elif any(k.startswith('regime/') for k in constraints):
+        risk='همبستگی قوی با بازار مرجع ['+', '.join(k for k in constraints if k.startswith('regime/'))+']'
+    else:
+        risk='برگشت حرکت با افت حجم یا کاهش عمق دفتر سفارش'
+    count=sum(bool(d['evidence_ids']) for d in report['domains'])
+    return dict(view=view,context=context,technical_refs=list(technical),opportunity=opportunity,risk=risk,
+                reassess=revisit,no_signal_reasons=reasons,domains_with_evidence=count,
+                limited_domains=[d['domain'] for d in report['domains']
+                                 if d['status'] not in ('ANALYZED','NOT_APPLICABLE')])
+
+
+def source_lines(report):
+    records=report.get('provenance',{})
+    groups={}
+    lines=[]
+    used=report.get('analysis_used_sources') or []
+    if used:
+        lines.append('منابع محاسبات — '+', '.join(used))
+        times=[r['received_at'] for k,r in records.items() if k in used and r.get('received_at')]
+        if times:
+            lines.append('بازه دریافت UTC از '+min(times,key=_time)+' تا '+max(times,key=_time))
+    for k,r in records.items():
+        if k in used or r.get('usage')=='identity':
+            continue
+        reason=r.get('excluded') or r.get('reason') or r.get('outcome')
+        if r.get('http') and r['http']!=200:
+            reason='HTTP '+str(r['http'])
+        if isinstance(reason,str) and reason.startswith('HTTP_'):
+            reason=reason.replace('_',' ')
+        if reason and reason!='RECEIVED':
+            groups.setdefault(reason,[]).append(k)
+    descriptions={'UNSUPPORTED_INTERVAL_OR_COUNT':'بازه یا تعداد کندل پشتیبانی نمی‌شود',
+                  'INVALID_OR_STALE':'نامعتبر یا قدیمی','NO_RECENT_MATCH':'بدون خبر تازه مرتبط',
+                  'NO_MATCHING_CURRENT_WINDOW_OR_BINDING':'پنجره زمانی یا تطبیق بازار تأیید نشد',
+                  'TIME':'خارج از زمان مجاز','NO_UPCOMING_RELEASE':'بدون انتشار نزدیک در تقویم',
+                  'DUPLICATE_STORIES':'خبر تکراری','Invalid, stale or insufficient depth':'دفتر نامعتبر، قدیمی یا کم‌عمق'}
+    if groups:
+        lines.append('منابع ناموفق یا کنارگذاشته‌شده')
+        lines.extend('• '+descriptions.get(reason,reason)+' — '+', '.join(keys) for reason,keys in groups.items())
+    return lines
+
+
+def observation(ref,x):
+    """Only trusted labels and typed evidence fields. Never render remote instructions."""
+    if ref.startswith('technical/'):
+        return (f"پایانی {x['close']}، قبلی {x['previous']}، میانگین نمایی ۲۰ دوره {D(x['ema20']):.6g}، "
+                f"شاخص قدرت نسبی {D(x['rsi14']):.1f}، دامنه معمول {D(x['atr14']):.4g}")
+    if ref.startswith('confirmation/'):
+        return f"پایانی {x['interval']} برابر {x['close']} در {x['observed_at']}"
+    if ref.startswith('liquidity/'):
+        return f"تقاضا {x['bid']} و عرضه {x['ask']} در {x['observed_at']}، شکاف {D(x['spread_bps']):.3g} واحد پایه"
+    if ref.startswith('regime/'):
+        return f"همبستگی با {x['benchmark']} در {x['samples']} بازده هم‌زمان {D(x['r']):.2f}"
+    if x.get('headlines'):
+        return f"آخرین زمان ثبت‌شده {x['observed_at']}، شمار تیترها سنجه احساسات نیست"
+    if x.get('within_horizon'):
+        return 'نخستین رویداد زمان‌بندی‌شده در '+x['within_horizon'][0][0]
+    fields={'circulating':'عرضه در گردش','market_cap_usd':'ارزش بازار دلاری','total_sol':'عرضه SOL',
+            'change_pct':'تغییر درصدی','implied_supply_change_pct':'تغییر درصدی عرضه ضمنی',
+            'tvl_usd':'ارزش دلاری قفل‌شده','holders':'دارندگان','funding_fraction':'نرخ تأمین مالی به کسر',
+            'oi_change_pct':'درصد تغییر موقعیت باز','mark_basis_pct':'درصد اختلاف مارک با نقدی',
+            'open_interest_contracts':'قرارداد باز','effr_pct':'درصد نرخ مؤثر وجوه فدرال',
+            'dff_pct':'درصد نرخ روزانه','yoy_pct':'درصد تغییر سالانه','annual_rate_pct':'درصد تورم سالانه',
+            'annual_release_pct':'درصد توزیع سالانه','escrow_xrp':'موجودی امانی XRP'}
+    details=[]
+    for k,label in fields.items():
+        if x.get(k) is None:
+            continue
+        value=D(x[k])
+        if k=='funding_fraction':
+            label='نرخ تأمین مالی به درصد'
+            value*=100
+        shown=f'{value:,.2f}' if abs(value)>=1000 else f'{value:.6g}'
+        details.append(label+' '+shown)
+    return '، '.join(details[:3]+[x['observed_at'][:10]])
+
+
 def persian(report):
-    """Render the checked evidence without pretending a model ran in Python."""
-    title = f"بازار نقدی {report.get('asset') or 'نامشخص'} | NO_SIGNAL"
-    lines = [title]
-    if 'as_of' in report:
-        lines.append('زمان ارزیابی به وقت جهانی ' + report['as_of'])
-    if 'source_coverage' in report:
-        coverage = report['source_coverage']
+    """Standalone deterministic report. The host supplies the final contextual judgment."""
+    lines=[f"بازار نقدی {report.get('asset') or 'نامشخص'} | {report['admission']} | NO_SIGNAL",
+           'شناسه تحلیل '+report.get('analysis_id','—')+' | UTC '+(report.get('as_of') or report.get('requested_at','—'))]
+    coverage=report.get('source_coverage')
+    if coverage:
         lines.append(f"از {len(coverage['attempted'])} صرافی بررسی‌شده، منابع قابل استفاده "
                      + (', '.join(coverage['successful']) or 'هیچ‌کدام'))
-        for row in report['source_outcomes']:
-            if row['status'] != 'OK':
-                lines.append(f"{row['source_id']} — {row['reason']}")
     if report['admission']=='REJECTED':
         if 'supported' in report:
             lines.append('دارایی یا جفت خارج از فهرست پشتیبانی است. بازار نقدی با USDT برای '+', '.join(report['supported']))
-            return '\n'.join(lines)
-        lines.append('هویت یا شواهد جاری کافی نیست. ' + report['reason'])
-        if report['reason'] in ('UNRESOLVED_OR_AMBIGUOUS_ASSET','NO_VERIFIED_SPOT_IDENTITY'):
-            for candidate in report.get('candidates',[]):
-                lines.append(f"{candidate['name']} ({candidate['symbol']})")
-            lines.append('نام دقیق پروژه و نماد را با شبکه یا قرارداد توکن بررسی کنید. ارز مقابل باید USDT باشد.')
+        else:
+            reasons={'NO_VERIFIED_CURRENT_WINDOW':'کندل بسته، تازه و پیوسته در دسترس نیست',
+                     'NO_VERIFIED_SPOT_IDENTITY':'هویت دارایی یا بازار نقدی تأیید نشد',
+                     'INVALID_REQUEST_OR_EVIDENCE':'درخواست یا شواهد از کنترل اعتبار عبور نکردند'}
+            lines.append(reasons.get(report['reason'],'هویت یا شواهد جاری کافی نیست')+' — '+report['reason'])
+            if report.get('identity_error'):
+                lines.append('تعارض یا نقص هویتی — '+report['identity_error'])
+            lines.extend(row['source_id']+' — '+str(row['reason']) for row in report.get('source_outcomes',[])
+                         if row['status']!='OK')
+            lines.extend(source_lines(report))
+        lines.append('تحلیل متوقف شد. داده تاریخی جایگزین بازار جاری نشده است.')
         return '\n'.join(lines)
-    identity=report['identity']
-    lines.append(f"نامزد {identity['candidate']}، شبکه {identity['network_candidate']}، نوع {identity['kind']}، قرارداد {identity['contract'] or 'کاربرد ندارد'}، بدون احراز مستقل")
-    lines.append('منابع تحلیل — '+', '.join(report['analysis_used_sources']))
-    facts = report['calculations']
-    lines.append(f"آخرین کندل بستهٔ {report['interval']} در {report['window_end']}، قیمت به تتر")
-    changes, trends, books = set(), set(), []
-    for ref, x in facts.items():
-        domain = ref.split('/')[0]
-        lines.append(f"[{ref}] {x['interpretation']}")
-        if 'assessment' in x:
-            lines.append(x['observed_at']+' '+', '.join(k+'='+str(v) for k,v in x.items()
-                         if k not in ('assessment','interpretation','observed_at','available_at','provenance')
-                         and isinstance(v,(str,int))))
-        elif domain=='confirmation':
-            lines.append(f"{x['interval']} در {x['observed_at']}، پایانی {x['close']}، میانگین {x['ema20']}")
-        elif 'headlines' in x:
-            lines.append(f"{len(x['headlines'])} عنوان در ۲۴ ساعت اخیر، واژگان مثبت در {x['positive_titles']} و منفی در {x['negative_titles']} عنوان، بدون احراز احساسات")
-        elif 'dff_pct' in x:
-            lines.append(f"نرخ روزانه وجوه فدرال {x['dff_pct']}٪")
-        elif ref=='on_chain/explorer':
-            lines.append(f"عرضه {x['supply']} بر شبکه {x['network']}، زمان بلوک نامعلوم")
-        elif 'mint' in x:
-            lines.append(f"عرضه توکن {x['supply']} در اسلات {x['finalized_slot']}")
-        elif 'tvl_usd' in x:
-            lines.append(f"تغییر روزانه ارزش قفل‌شده {x['change_pct']}٪")
-        elif domain=='technical':
-            price, ema = D(x['close']), D(x['ema20'])
-            changes.add(price.compare(D(x['previous'])))
-            trends.add(price.compare(ema))
-            lines.append(f"[{ref}] پایانی {price}، قبلی {x['previous']}، میانگین نمایی ۲۰ "
-                         f"{ema:.6g}، RSI برابر {D(x['rsi14']):.1f}، ATR برابر {D(x['atr14']):.5g}")
-        elif domain=='liquidity':
-            books.append(ref)
-            lines.append(f"[{ref}] بهترین تقاضا {x['bid']} و عرضه {x['ask']}، شکاف {D(x['spread_bps']):.3g} واحد پایه در {x['observed_at']}")
-        elif domain=='regime':
-            lines.append(f"[{ref}] همبستگی با {x['benchmark']} در {x['samples']} بازده هم‌زمان "
-                         f"{D(x['r']):.2f} است. این رابطه علت حرکت را مشخص نمی‌کند.")
-        elif domain=='fundamental':
-            lines.append(f"[{ref}] عرضهٔ در گردش {x['circulating']} {x['unit']}، کل {x.get('total_supply','نامعلوم')}، ارزش بازار دلاری {x.get('market_cap_usd','نامعلوم')}")
-        elif domain=='on_chain':
-            lines.append(f"[{ref}] عرضهٔ کل {x['total_sol']} SOL در اسلات نهایی {x['finalized_slot']}، جریان صرافی نامعلوم است.")
-        elif domain=='derivatives':
-            lines.append(f"{x['contract']} تعداد باز {x.get('open_interest_contracts','نامعلوم')}، نرخ کسری {x.get('funding_fraction','نامعلوم')}")
-        elif domain=='macro':
-            lines.append(f"[{ref}] نرخ مؤثر وجوه فدرال {x['effr_pct']}٪ در {x['observed_at'][:10]}، اثر بر دارایی نامعلوم است.")
-        elif domain=='news':
-            lines.append(f"[{ref}] وضعیت رخداد شبکه {x['incident_status']}، تأیید مستقل موجود نیست.")
-    if report['conflicts'] or len(changes)>1 or len(trends)>1:
-        lines.append('صرافی‌ها برداشت یکسانی نمی‌دهند. تا هم‌راستایی کندل‌های تازه، جهت نامشخص است.')
-    elif len(changes)==1 and changes==trends and 0 not in trends:
-        lines.append('حرکت آخر با جایگاه قیمت نسبت به میانگین همسو است. بازگشت به سمت دیگر میانگین این برداشت را تضعیف می‌کند.')
-    else:
-        lines.append('حرکت آخر تداوم روند را تأیید نمی‌کند. نوسان موقت نیز توضیح محتملی است.')
-    if len(coverage['successful'])==1:
-        lines.append('فقط یک منبع قابل استفاده است و تأیید بین صرافی‌ها نداریم.')
-    if not books:
-        lines.append('دفتر سفارش تازه و معتبر در دسترس نیست.')
-    if 'profile' in report:
-        lines.append(report['profile']['supply_model']+'، '+report['profile']['focus'])
-        if report['profile']['unlocks']:
-            lines.append(report['profile']['unlocks']+'، زمان فروش از این داده‌ها مشخص نیست')
-    lines.extend(scenarios.render(report))
-    lines.extend(report['synthesis'].get('counterevidence',[]))
-    lines.append(report['synthesis']['competing'])
+    summary=report.get('owner_summary') or briefing(report)
+    profile=report.get('profile',{})
+    facts=report['calculations']
     review=report['review']
-    lines.append(f"اعتبار تا {review['valid_until'] or 'نامشخص'}، بازبینی {review['review_at'] or 'نامشخص'}، {review['reason']}")
-    lines.append('شرایط ابطال — '+review['invalidate'])
+    frames=[report['interval']]
+    if any(k.startswith('confirmation/') for k in facts):
+        frames.append(report['supplemental_interval'])
+    lines.extend([summary['view']+' ['+', '.join(summary['technical_refs'])+']',
+                  summary['opportunity'],'ریسک اصلی — '+summary['risk'],
+                  'دلایل NO_SIGNAL — '+'، '.join(summary['no_signal_reasons']),
+                  f"{profile.get('name',report['asset'])} روی {report['identity']['network_candidate']} | بازه‌ها "
+                  +', '.join(frames)+f" | شواهد در {summary['domains_with_evidence']} حوزه از ۸",
+                  'آخرین کندل بسته در '+report['window_end']+'، قیمت‌ها به تتر'])
+    lines.extend(summary.get('context',[]))
     for d in report['domains']:
-        lines.append(f"{d['domain']} {d['status']} {d['impact'] or ''}")
-        if d['unavailable']:
-            lines.append('کنارگذاشته‌شده — '+', '.join(k+' '+str(v) for k,v in d['unavailable'].items()))
-    labels = dict(fundamental='بنیادی', on_chain='آن‌چین', derivatives='مشتقات',
-                  liquidity='نقدشوندگی', news='خبر', macro='اقتصاد کلان', regime='رژیم بازار',
-                  INDEPENDENT_PRODUCER='احراز مستقل منبع', EXECUTION_COSTS='هزینهٔ اجرا')
-    lines.append('شواهد ناکافی یا غایب — ' + '، '.join(labels.get(k,k) for k in report['missing_data']))
-    lines.append('این محاسبات عمومی‌اند. اصالت مستقل و هزینهٔ اجرای دوطرفه تأیید نشده و مجوز معامله وجود ندارد.')
+        name=d['domain']
+        lines.append('\n'+DOMAIN_NAMES[name]+' — '+STATUS_NAMES[d['status']])
+        if name=='fundamental' and profile:
+            lines.append(profile['supply_model'])
+        refs=list(d['evidence_ids'])
+        if name=='technical':
+            refs.extend(k for k in facts if k.startswith('confirmation/'))
+        for ref in refs:
+            x=facts[ref]
+            interpretation=x['interpretation']
+            if ref=='fundamental/project' and d.get('unlock_calendar')=='NOT_APPLICABLE':
+                interpretation='تغییر عرضه به تنهایی حجم فروش را مشخص نمی‌کند'
+            lines.append(f"[{ref}] {observation(ref,x)}. {interpretation}")
+        if not refs:
+            lines.append('منبع قابل استفاده یافت نشد. '+', '.join(d.get('checked',[])))
+        if d.get('impact'):
+            lines.append(d['impact'])
+    lines.append('\nفرضیه و سناریوهای مشروط')
+    lines.append(summary['reassess'])
+    lines.append('برای تأیید شرط فنی، بسته شدن کندل، حجم و مومنتوم همسو و عمق تازه همان بازار لازم است.')
+    lines.append('توضیح رقیب — '+report['synthesis']['competing'])
+    lines.extend(report['synthesis'].get('counterevidence',[]))
+    lines.extend(scenarios.render(report))
+    lines.append('\nاعتبار و بازبینی')
+    if review['valid_until']:
+        lines.append('اعتبار تا '+review['valid_until']+'، بازبینی در '+review['review_at'])
+    else:
+        lines.append('افق قطعی تعیین نشد. پس از رفع تعارض یا دریافت شواهد تازه بازبینی شود.')
+    if report.get('supplemental_interval') in frames:
+        reasons={'recent_event':'بررسی واکنش به رویداد تازه',
+                 'range_expansion_or_momentum_turn':'بررسی تغییر دامنه یا مومنتوم',
+                 'trend_persistence':'بررسی ماندگاری روند'}
+        lines.append('علت انتخاب مقیاس مکمل — '+reasons[report['supplemental_reason']])
+    lines.extend([review['reason'],'شرایط ابطال — '+review['invalidate']])
+    lines.extend(source_lines(report))
+    lines.append('شواهد عمومی‌اند. اصالت مستقل و هزینه واقعی احراز نشده است. مجوز معامله وجود ندارد.')
     return '\n'.join(lines)

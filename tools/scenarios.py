@@ -433,19 +433,19 @@ def attach(report,series,data,history=None,secondary=None):
 def render(report):
     diagnostics=report.get('diagnostics',{})
     lines=[]
+    patterns=dict(closing_high='سقف پایانی دوره',breakout='شکست سقف',bull_flag='پرچم صعودی',
+                  flag_break='شکست پرچم',ema_reclaim='بازپس‌گیری میانگین',oversold='اشباع فروش',
+                  oversold_bounce='بازگشت از اشباع فروش',trend_continuation='ادامه روند',
+                  weak_trend='ضعف روند',failed_break='شکست ناموفق',range_shock='جهش دامنه')
+    effects={}
     for venue,v in diagnostics.get('venues',{}).items():
         lines.append(f"[technical/{venue}] {v['state']} — {v['reason']}")
         if v.get('patterns'):
-            lines.append('الگوها — '+', '.join(v['patterns']))
-        if v.get('events'):
-            lines.append('زمان انتشار لزوماً زمان وقوع نیست. هم‌زمانی خبر و حرکت قیمت، علیت را اثبات نمی‌کند.')
-            for effect in ('reversal_after_publication','larger_move_before_publication','continued_after_publication'):
-                refs=sorted({e['ref'] for e in v['events'] if e.get('comparison')==effect})
-                if refs:
-                    lines.append(', '.join(refs)+' — '+{
-                        'reversal_after_publication':'جهت حرکت پس از انتشار برگشته است',
-                        'larger_move_before_publication':'حرکت پیشین بزرگ‌تر بود و احتمال انعکاس قبلی وجود دارد',
-                        'continued_after_publication':'حرکت قبلی ادامه یافت و روند بازار نیز توضیح محتملی است'}[effect])
+            lines.append('الگوها — '+'، '.join(patterns.get(k,k) for k in v['patterns']))
+        for event in v.get('events',[]):
+            effect=event.get('comparison','unknown')
+            if effect!='unknown':
+                effects.setdefault(event['ref'],set()).add(effect)
         if v.get('risk'):
             risk=v['risk']
             lines.append(f"ریسک فرضی {D(risk['gross_risk_pct']):.3g}٪، نسبت ناخالص {D(risk['gross_reward_risk']):.3g}")
@@ -458,11 +458,22 @@ def render(report):
             lines.append('لغزش بر پایه عمق لحظه‌ای یک واحد است. زیان واقعی می‌تواند از برآورد فراتر برود.')
         stats=v.get('statistics',{})
         if stats.get('status')=='DESCRIPTIVE_ONLY':
-            lines.append(f"بازپخش {stats['sample_count']} نمونه، شمار رخدادها {stats['counts']}، بدون احتمال پیش‌بینی")
+            counts=stats['counts']
+            lines.append(f"بازپخش توصیفی {stats['sample_count']} مسیر از {stats['start']} تا {stats['end']}، "
+                         f"هدف {counts.get('target',0)}، زیان فرضی {counts.get('stop',0)}، "
+                         f"بدون برخورد {counts.get('neither',0)}. فراوانی تاریخی احتمال موفقیت آینده نیست.")
         elif stats.get('status')=='INSUFFICIENT_SAMPLE':
             lines.append(f"فقط {stats['sample_count']} مسیر مشابه، برای درصد قابل گزارش کافی نیست.")
         elif stats.get('status')=='HORIZON_SHORTER_THAN_BAR':
             lines.append('افق از یک کندل کوتاه‌تر است و ترتیب حرکت قابل بازپخش نیست.')
+        elif stats.get('status')=='NO_ELIGIBLE_SETUP':
+            lines.append('شرایط لازم برای برآورد ریسک و بازپخش آماری فراهم نشد.')
+    descriptions={'reversal_after_publication':'جهت حرکت بعد از انتشار برگشت',
+                  'larger_move_before_publication':'حرکت پیشین بزرگ‌تر بود و انعکاس قبلی محتمل است',
+                  'continued_after_publication':'حرکت قبلی ادامه یافت'}
+    for ref,observed in effects.items():
+        note=descriptions[next(iter(observed))] if len(observed)==1 else 'واکنش‌ها پیرامون زمان انتشار همسو نبودند'
+        lines.append(f'[{ref}] {note}. تقدم زمانی به تنهایی علیت را نشان نمی‌دهد.')
     if diagnostics:
         lines.append('وضعیت‌ها صرفاً تشخیصی‌اند. مشاهده شرط فنی مجوز معامله نیست.')
     if diagnostics.get('conflicting_states'):

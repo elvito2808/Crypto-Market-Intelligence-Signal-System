@@ -1,6 +1,14 @@
 # وضعیت پروژه CMISS
 
-## CURRENT — Checklist 2 • diagnostic integration • 2026-12-21
+## CURRENT — Owner trial • 2026-12-21
+
+From 787b081cf8c6637e6a86b2222848678a9bdbbfcc with AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. AUTH-19 priorities notified. T11 one-name host path, T12 Persian evidence summary, T13 public safety boundary and T14 trial delivery COMPLETED for engineering. Prior 4 + 6 retained, 14/14 scoped tasks. README contains start instructions, requirements and issue template. AGENTS.md governs host interpretation. No claim of one-week results or trading readiness. Preserve prior negative research, blocked V1c/V1e/V3b/V4c, NO_SIGNAL, production_authorized=false, no M-07 acceptance.
+
+Evidence: authorized single read-only public request python3 -B -m tools.analyze --json -- 'بیت کوین' on Linux Python 3.12.14. CMISS-e31b49608d25 at 2026-12-21T18:29:03.650968Z. BTC-USDT, KuCoin and Gate of five attempted, Binance metadata 451, Coinbase/OKX 403. Eight domains with evidence, 1h and 30m bars, both WAITING, UNAUTHENTICATED, NO_SIGNAL. Expired at 18:30 UTC. Local re-render of the same capture after refining mixed news reactions and conflicting funding. No further live runs. Targeted offline checks covered Persian and symbol input, missing data, HTTP 429 fallback, rejection, hostile text, scenario safety and report. No new historical study or upstream validation.
+
+Next: owner-directed one-week trial by bare name in project Codex. For issues use analysis_id, UTC and observed versus expected output. External access, uncorroborated headlines, thin depth and short replay windows can constrain results. Other assets were not validated live in this delivery. Do not treat cached evidence as current.
+
+## Historical — Checklist 2 • diagnostic integration • 2026-12-21
 
 From 2342421b9563f00ff5b677ba4c296493f855b743, AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. Owner authorized T01–T06 in non-operational scope. AUTH-19 notice delivered. Section 1 retained (four capabilities, seven selected assets, max 20). Checklist 2 engineering COMPLETED: T01 conditional states, T02 private hypothetical geometry, T03 relative cost sensitivity, T04 event timing and deduplication, T05 bounded matched-path replay, T06 closed-bar patterns. Current entry tools.analyze → tools.current → tools.scenarios, plus host interpretation. See README for mapping to day-trader-skill 3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd and DAY_TRADER_LICENSE.txt. No external runtime or new service.
 

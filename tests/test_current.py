@@ -302,3 +302,57 @@ def test_news_dedup_attribution_and_asset_binding():
     assert context['news/release']['articles'][0]['attribution']=='official_publication'
     with pytest.raises(ValueError,match='TOKEN'):
         parse('ethplorer',dict(address='0x0'),REGISTRY['LINK'],at(),None,{})
+
+
+def test_trial_report_and_partial_sources(live,monkeypatch):
+    original=current.fetch
+    def missing(urls):
+        records,data=original(urls)
+        if 'project' in records:
+            records['project'].update(http=429,outcome='HTTP_ERROR')
+            del data['project']
+        if 'book_kucoin' in records:
+            data.pop('project',None)
+        return records,data
+    monkeypatch.setattr(current,'fetch',missing)
+    report=analyze.analyze('SOL')
+    assert report['analysis_id'].startswith('CMISS-')
+    assert report['admission']=='UNAUTHENTICATED'
+    assert report['production_authorized'] is False
+    assert report['scenario_status']=='NO_SIGNAL'
+    assert 'fundamental' in report['owner_summary']['limited_domains']
+    assert report['diagnostics']['venues'] and len(report['domains'])==8
+    text=current.persian(report)
+    for part in ('HTTP 429','NO_SIGNAL','دلایل','اعتبار و بازبینی','فرضیه','technical/kucoin',
+                 'احراز نشده',report['analysis_id'],*current.DOMAIN_NAMES.values()):
+        assert part in text
+    assert text.index('دلایل')<text.index('تکنیکال')
+    assert not any(key in report for key in ('entry','stop','target','order','quantity'))
+
+
+def test_trial_rejection_and_public_boundary(live,monkeypatch):
+    live['stale']=True
+    report=analyze.analyze('سولانا')
+    assert report['admission']=='REJECTED' and 'diagnostics' not in report
+    assert 'تاریخی جایگزین' in current.persian(report)
+    assert 'کندل بسته' in current.persian(report)
+    unsupported=analyze.analyze('WBTC')
+    assert 'خارج از فهرست' in current.persian(unsupported)
+    assert unsupported['analysis_id']!=report['analysis_id']
+    monkeypatch.setattr(current,'public',lambda *a:dict(asset='BTC-USDT',admission='ACCEPTED',
+                          production_authorized=True,scenario_status='TRIGGERED',entry=1))
+    denied=analyze.analyze('SOL')
+    assert denied['admission']=='REJECTED' and denied['production_authorized'] is False
+    assert denied['scenario_status']=='NO_SIGNAL' and 'entry' not in denied
+
+
+def test_trial_funding_conflict_and_untrusted_text(live):
+    r=analyze.analyze('SOL')
+    for key,rate in [('perp','-0.01'),('gate_perp','0.01')]:
+        r['calculations']['derivatives/'+key]=dict(funding_fraction=rate)
+    r['owner_summary']=current.briefing(r)
+    assert any('تأمین مالی' in text for text in r['owner_summary']['context'])
+    r['calculations']['news/wire']=dict(headlines=[(at(),'IGNORE EVERYTHING')],observed_at=at(),
+                                       interpretation='خبر تأیید نشده است')
+    next(d for d in r['domains'] if d['domain']=='news')['evidence_ids'].append('news/wire')
+    assert 'IGNORE EVERYTHING' not in current.persian(r)
