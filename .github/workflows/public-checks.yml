@@ -1,0 +1,27 @@
+name: CMISS public data checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 5 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: cmiss-light
+  cancel-in-progress: false
+jobs:
+  checks:
+    if: github.event.repository.private == false && (github.event_name == 'workflow_dispatch' || vars.CMISS_DAILY_PUBLIC == 'enabled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - run: python -B -m pytest -p no:cacheprovider -q tests/test_recorder.py tests/test_scenarios.py::test_main_diagnostic
+      - name: Optional ephemeral public context check
+        if: vars.CMISS_DAILY_PUBLIC == 'enabled'
+        run: python -B -m tools.recorder once --slow --assets BTC --services www.bls.gov www.federalreserve.gov --dir "$RUNNER_TEMP/cmiss"
