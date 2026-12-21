@@ -101,7 +101,11 @@ def friction(book,fee,spread_factor=1,slip_factor=1):
     """Both legs versus mid. VWAP already includes spread, so only add impact beyond top."""
     ask,bid=D(book['ask']),D(book['bid'])
     mid=(ask+bid)/2
-    buy,sell=D(book['one_base_buy_vwap']),D(book['one_base_sell_vwap'])
+    ref=book.get('owner_cost')
+    if ref is not None:
+        buy,sell=D(ref['buy_vwap']),D(ref['sell_vwap'])
+    else:
+        buy,sell=D(book['one_base_buy_vwap']),D(book['one_base_sell_vwap'])
     if not 0<sell<=bid<ask<=buy or not 0<=fee<BP:
         raise ValueError('DEPTH')
     half=(ask-bid)*spread_factor/2
@@ -356,7 +360,10 @@ def evaluate(report,venue,series,metadata,history=None,secondary=None):
         return state('INVALIDATED','مظنه تازه به زیر ساختار تأییدشده برگشته است')
     if mid-s['anchor']>s['atr']:
         return state('LATE_ENTRY','فاصله مظنه تا ساختار اولیه از یک دامنه معمول فراتر رفته است')
-    if any(k not in book for k in ('one_base_buy_vwap','one_base_sell_vwap')):
+    if 'owner_cost' in book:
+        if book['owner_cost']['status']!='ESTIMATED':
+            return state('INSUFFICIENT_EVIDENCE','عمق یا مشخصات بازار برای محاسبه ۵۰۰ تتر کافی نیست')
+    elif any(k not in book for k in ('one_base_buy_vwap','one_base_sell_vwap')):
         return state('INSUFFICIENT_EVIDENCE','عمق نمایشی برای مقایسه دوطرفه یک واحد پایه کافی نیست')
     if any(e['kind']=='active_incident' or (e['kind']=='official_publication' and
             'security' in e.get('topics',[])) for e in timeline):
@@ -381,6 +388,10 @@ def evaluate(report,venue,series,metadata,history=None,secondary=None):
     result['reference']='current same-venue midpoint, re-evaluated at each request'
     result['quote_at']=book['observed_at']
     result['risk']=economics(mid,stop,target,book)
+    if 'owner_cost' in book:
+        risk=result['risk']
+        risk.update(basis='500 USDT KuCoin displayed depth, percent of reference mid',
+                    fee_status='OWNER_DECLARED_WITH_SENSITIVITY',rate_source='OWNER_DECLARED',owner_case=risk['cases'][1])
     if any(c['costs_erase_gain'] for c in result['risk']['cases']):
         risks.append('COST_SENSITIVE')
     if duration<step:
@@ -451,11 +462,16 @@ def render(report):
             lines.append(f"ریسک فرضی {D(risk['gross_risk_pct']):.3g}٪، نسبت ناخالص {D(risk['gross_reward_risk']):.3g}")
             for case in risk['cases']:
                 if case['spread_factor']==case['impact_factor']==1:
-                    lines.append(f"کارمزد فرضی هر طرف {case['assumed_fee_bps_each']} واحد پایه، هزینه رفت‌وبرگشت "
+                    label='اعلامی مالک' if case==risk.get('owner_case') else 'فرضی'
+                    lines.append(f"کارمزد {label} هر طرف {case['assumed_fee_bps_each']} واحد پایه، هزینه رفت‌وبرگشت "
                                  f"{D(case['flat_roundtrip_bps']):.4g} واحد پایه، بازده خالص فرضی هدف {D(case['net_gain_pct']):.3g}٪")
             if 'COST_SENSITIVE' in v['risks']:
                 lines.append('در برخی فرض‌ها هزینه تمام بازده بالقوه را از بین می‌برد.')
-            lines.append('لغزش بر پایه عمق لحظه‌ای یک واحد است. زیان واقعی می‌تواند از برآورد فراتر برود.')
+            if 'owner_case' in risk:
+                case=risk['owner_case']
+                lines.append('مبنای کوکوین ۵۰۰ تتر با نرخ اعلامی مالک است. نسبت خالص '+
+                             (str(round(D(case['net_reward_risk']),3)) if case['net_reward_risk'] else 'فاقد بازده مثبت'))
+            lines.append('لغزش از عمق لحظه‌ای برآورد شده است. زیان واقعی می‌تواند از برآورد فراتر برود.')
         stats=v.get('statistics',{})
         if stats.get('status')=='DESCRIPTIVE_ONLY':
             counts=stats['counts']

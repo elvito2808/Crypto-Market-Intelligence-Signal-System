@@ -1,6 +1,14 @@
 # HANDOFF — CMISS
 
-## CURRENT — Owner trial • 2026-12-21
+## CURRENT — Public-data and owner-cost delivery • 2026-12-21
+
+AUTH-19 priorities notified. Base b5c47f2a15c29540c531209ce08969db16049aa1, AAF pin unchanged. Retain all 14 scoped engineering tasks, seven selected assets and capacity 20. Owner authorized free public API use, periodic local collection, free GitHub preparation, KuCoin Spot 500 USDT before purchase fee and 0.001 per side. No private accounts or orders. Owner rates are unverified. No VPS deployment.
+
+A integrated free data adapters and source limits in docs/public-data.md. B displayed-depth reference with both fees, precision, impact, scenario sensitivity and break-even. C standard-library collector, private split journals, immutable-by-creation reports and linked post-horizon observations. README covers probe, collection, status, export, backup and restart. GitHub light checks are optional. Engineering IMPLEMENTED, online PENDING_VPS_TEST. No online API verification or hosted run claimed. Paid-only exchange attribution and full unlock calendars cannot be inferred. No credential supplied or required to continue other sources.
+
+Twelve targeted offline cases passed including the scenario path, no-key fallback, error classes, RPC parsing, depth/fees, restart, duplicate protection, negative outcome and rejection. Key-absent CLI probe, once, immediate repeat, JSONL and ZIP integrity checked locally. Next owner action is to run the permitted services probe on the VPS and inspect the sanitized output. Public archive is unauthenticated, local creation and digest links do not establish trusted time or independent custody. Keep negative studies, V1c/V1e/V3b/V4c BLOCKED, NO_SIGNAL, production_authorized=false and no formal M-07 acceptance.
+
+## Historical — Owner trial • 2026-12-21
 
 From 787b081cf8c6637e6a86b2222848678a9bdbbfcc with AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. AUTH-19 priorities notified. T11 one-name host path, T12 Persian evidence summary, T13 public safety boundary and T14 trial delivery COMPLETED for engineering. Prior 4 + 6 retained, 14/14 scoped tasks. README contains start instructions, requirements and issue template. AGENTS.md governs host interpretation. No claim of one-week results or trading readiness. Preserve prior negative research, blocked V1c/V1e/V3b/V4c, NO_SIGNAL, production_authorized=false, no M-07 acceptance.
 

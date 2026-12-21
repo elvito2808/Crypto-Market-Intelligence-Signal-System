@@ -1,5 +1,6 @@
 """On-demand public Spot diagnostics; offline inputs remain supported."""
 import argparse
+import os
 import json
 from uuid import uuid4
 from tools import current
@@ -214,6 +215,15 @@ def main():
     options = vars(parser.parse_args())
     evidence = options.pop('json')
     result = analyze(**options)
+    if os.getenv('CMISS_DATA_DIR') and 'analysis_id' in result:
+        from tools import recorder
+        try:
+            result['journal']=recorder.record(result,os.environ['CMISS_DATA_DIR'],
+                                               os.getenv('CMISS_SPLIT','development'))
+        except (OSError,ValueError,TypeError) as exc:
+            result['journal']=dict(status='NOT_RECORDED',reason=type(exc).__name__)
+        if not evidence:
+            print('ثبت محلی — '+result['journal']['status'])
     if evidence or any(options[k] for k in ('market','bundle','trust','historical')):
         print(json.dumps(result, indent=2, ensure_ascii=False))
     else:

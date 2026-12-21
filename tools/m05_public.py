@@ -20,32 +20,50 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def capture(directory, name, source):
+def capture(directory, name, source, prepare=None):
     url, rpc = source if isinstance(source, tuple) else (source, None)
     if rpc and rpc['method'] not in ('getSupply', 'getTokenSupply', 'getEpochInfo', 'getBlockTime', 'getInflationRate'):
-        raise ValueError('READ_ONLY_ONLY')
+        from tools.providers import ledger_request
+        if not prepare or source!=ledger_request(name):
+            raise ValueError('READ_ONLY_ONLY')
     record = dict(name=name, url=url, started_at=utc(), http=None, sha256=None)
     if rpc:
         record['rpc'] = rpc
     try:
         try:
             request = Request(url, json.dumps(rpc).encode(), {'Content-Type':'application/json'}) if rpc else url
+            if prepare:
+                request=prepare(name,request)
             response = build_opener(NoRedirect).open(request, timeout=12)
         except HTTPError as error:
             response = error
         with response:
             record.update(http=response.status, server_date=response.headers.get('Date'),
                           age=response.headers.get('Age'), content_type=response.headers.get('Content-Type'))
+            if prepare:
+                retry=response.headers.get('Retry-After','')
+                if retry.isdigit() and len(retry)<10:
+                    record['retry_seconds']=int(retry)
             body = response.read(5000001)
         record['received_at'] = utc()
+        if prepare:
+            from tools.providers import AUTH
+            import os
+            from urllib.parse import quote_plus, quote
+            secret=os.getenv(AUTH[name][0],'').strip() if name in AUTH else ''
+            if secret and any(form.encode() in body for form in (secret,quote_plus(secret),quote(secret,safe=''))):
+                record['outcome']='UNSAFE_RESPONSE'
+                return record
         if len(body) > 5000000:
             record['outcome'] = 'TOO_LARGE'
         else:
             record.update(sha256=hashlib.sha256(body).hexdigest(), size=len(body),
                           outcome='RECEIVED' if response.status == 200 else 'HTTP_ERROR')
+            if prepare and response.status!=200:
+                return record
             (directory / (name+'.raw')).write_bytes(body)
     except OSError as exc:
-        record.update(received_at=utc(), outcome=type(exc).__name__)
+        record.update(received_at=utc(), outcome=type(getattr(exc,'reason',exc)).__name__ if prepare else type(exc).__name__)
     return record
 
 

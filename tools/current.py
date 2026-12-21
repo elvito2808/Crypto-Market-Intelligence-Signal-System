@@ -1,4 +1,4 @@
-"""Public, on-demand evidence for the host analyst. No credentials or signal authority."""
+"""Public, on-demand evidence. Optional data keys only, no trading or signal authority."""
 import json
 from http.client import HTTPException
 import re
@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlencode
 from urllib.request import build_opener
 
-from tools import adaptive, selected, domain_sources, scenarios
+from tools import adaptive, selected, domain_sources, scenarios, spot_cost, providers
 from tools import indicators as ind
 from tools.identity import verify_instrument_metadata
 from tools.instrument_metadata import endpoint
@@ -58,13 +58,18 @@ def fetch(sources):
     """Reuse the read-only capture adapter. Retain only provenance after parsing."""
     with TemporaryDirectory() as tmp, ThreadPoolExecutor(8) as pool:
         folder = Path(tmp)
-        jobs = {k:pool.submit(capture, folder, k, v) for k,v in sources.items()}
-        records, data = {}, {}
+        records, data, jobs = {}, {}, {}
+        for k,v in sources.items():
+            if providers.key_status(k)=='API_KEY_REQUIRED':
+                records[k]=dict(url=v[0] if isinstance(v,tuple) else v,http=None,outcome='API_KEY_REQUIRED',
+                                received_at=utc(time.time()))
+            else:
+                jobs[k]=pool.submit(capture, folder, k, v, providers.authorize)
         for k, job in jobs.items():
             try:
                 r = records[k] = job.result()
-            except (HTTPException, OSError, ValueError) as exc:
-                records[k]=dict(url=sources[k],received_at=utc(time.time()),http=None,
+            except (HTTPException, OSError, ValueError,KeyError) as exc:
+                records[k]=dict(url=sources[k][0] if isinstance(sources[k],tuple) else sources[k],received_at=utc(time.time()),http=None,
                                 outcome=type(exc).__name__)
                 continue
             if r['http'] != 200:
@@ -82,8 +87,8 @@ def fetch(sources):
                     data[k]=body.decode('utf8')
                 else:
                     data[k] = json.loads(body, parse_float=str)
-            except ERRORS:
-                r['outcome']='INVALID_OR_STALE'
+            except ERRORS as exc:
+                r['outcome']='STALE' if str(exc)=='STALE' else 'INVALID_RESPONSE'
     return records, data
 
 
@@ -165,7 +170,7 @@ def matched(q, records, data, cutoff):
     return good
 
 
-def book(raw, venue, cutoff):
+def book(raw, venue, cutoff, instrument=None):
     if venue=='kucoin':
         require(raw['code']=='200000', 'BOOK')
         raw = raw['data']
@@ -185,12 +190,30 @@ def book(raw, venue, cutoff):
     bid, ask = [[row[:2] for row in raw[k]] for k in ('bids','asks')]
     require(D(ask[0][0]) > D(bid[0][0]) > 0, 'CROSSED')
     values=domain_sources.depth(bid,ask)
+    if venue=='kucoin':
+        values['owner_cost']=spot_cost.reference(bid,ask,instrument or {})
     for side,levels,sign in (('buy',ask,1),('sell',bid,-1)):
         if sum(D(row[1]) for row in levels)>=1:
             price,slippage=sweep(levels,D(1),sign)
             values['one_base_'+side+'_vwap']=str(price)
             values[side+'_slippage_pct']=str(slippage)
     return utc(stamp),dict(values,bid=bid[0][0],ask=ask[0][0],unit='USDT')
+
+
+def public_sources(q,coin,profile,start):
+    base=q.base
+    sources = {**metadata(q),
+               'project':COINS+'coins/'+coin, 'macro':supplement(0)['bank'],
+               'perp':supplement(0)['perp'].replace('SOLUSDTM',('XBT' if base=='BTC' else base)+'USDTM')}
+    sources.update(adaptive.extra(base,coin))
+    additions=domain_sources.sources(profile) if profile else {}
+    if profile:
+        additions.update(providers.sources(profile,start))
+    sources.update(additions)
+    if base=='SOL':
+        sources.pop('news',None)
+        sources.update(chain=CHAIN['supply_final'], status='https://status.solana.com/api/v2/incidents.json')
+    return sources,additions
 
 
 def public(asset, interval):
@@ -211,15 +234,8 @@ def public(asset, interval):
     profile=selected.REGISTRY.get(base)
     benchmark=profile['benchmark'] if profile else 'BTC'
     bq = Query(benchmark,'USDT',interval,q.start,end,start)
-    sources = {**metadata(q), **{'ref_'+k:v for k,v in metadata(bq).items()},
-               'project':COINS+'coins/'+coin, 'macro':supplement(0)['bank'],
-               'perp':supplement(0)['perp'].replace('SOLUSDTM',('XBT' if base=='BTC' else base)+'USDTM')}
-    sources.update(adaptive.extra(base,coin))
-    additions=domain_sources.sources(profile) if profile else {}
-    sources.update(additions)
-    if base=='SOL':
-        sources.pop('news',None)
-        sources.update(chain=CHAIN['supply_final'], status='https://status.solana.com/api/v2/incidents.json')
+    sources,additions=public_sources(q,coin,profile,start)
+    sources.update({'ref_'+k:v for k,v in metadata(bq).items()})
     def series(ticker):
         return collect(ticker, interval=interval, count=64, providers=VENUES,
                        clock=time.time,
@@ -269,14 +285,14 @@ def public(asset, interval):
     history=None
     if profile and secondary and not event:
         eligible=scenarios.candidates(main,calculated_main,preliminary)
-        providers=[p for p in VENUES if p.name in eligible]
-        if providers:
+        history_venues=[p for p in VENUES if p.name in eligible]
+        if history_venues:
             # With little time left a full bar cannot resolve a short review.
             remaining=end+step-time.time()
             finer=[k for k,t in INTERVALS.items() if t<step and step%t==0 and t<=remaining
-                   and all(k in p.intervals for p in providers)]
+                   and all(k in p.intervals for p in history_venues)]
             resolution=finer[-1] if finer and remaining<step/2 else interval
-            history=collect(symbol,interval=resolution,count=288,providers=providers,
+            history=collect(symbol,interval=resolution,count=288,providers=history_venues,
                             clock=time.time,opener=build_opener(NoRedirect).open)
     books = {'book_'+p.name:SOURCES['book_'+p.name].replace('SOL-USDT',symbol).replace('SOLUSDT',base+'USDT')
              for p in REGISTRY if p.name in preliminary}
@@ -448,7 +464,7 @@ def public(asset, interval):
             key = 'book_'+v
             if key in data:
                 try:
-                    stamp, values = book(data[key],v,cutoff)
+                    stamp, values = book(data[key],v,cutoff,data.get('meta_kucoin',{}).get('data') if v=='kucoin' else None)
                     add('liquidity',v,stamp,values,records[key]['received_at'],key)
                 except ERRORS:
                     records[key]['excluded']='Invalid, stale or insufficient depth'
@@ -489,7 +505,9 @@ def public(asset, interval):
             continue
         try:
             value = data[k]
-            if k in additions and k not in ('release','project_updates'):
+            if k in providers.EXTRA:
+                providers.parse(k,value,profile,records[k]['received_at'],include)
+            elif k in additions and k not in ('release','project_updates'):
                 domain_sources.parse(k,value,profile,records[k]['received_at'],include,facts)
             elif k=='project':
                 supply=D(value['market_data']['circulating_supply'])
@@ -692,7 +710,8 @@ def source_lines(report):
             reason=reason.replace('_',' ')
         if reason and reason!='RECEIVED':
             groups.setdefault(reason,[]).append(k)
-    descriptions={'UNSUPPORTED_INTERVAL_OR_COUNT':'بازه یا تعداد کندل پشتیبانی نمی‌شود',
+    descriptions={'API_KEY_REQUIRED':'کلید اختیاری تنظیم نشده','STALE':'پاسخ قدیمی',
+                  'INVALID_RESPONSE':'ساختار پاسخ نامعتبر','UNSUPPORTED_INTERVAL_OR_COUNT':'بازه یا تعداد کندل پشتیبانی نمی‌شود',
                   'INVALID_OR_STALE':'نامعتبر یا قدیمی','NO_RECENT_MATCH':'بدون خبر تازه مرتبط',
                   'NO_MATCHING_CURRENT_WINDOW_OR_BINDING':'پنجره زمانی یا تطبیق بازار تأیید نشد',
                   'TIME':'خارج از زمان مجاز','NO_UPCOMING_RELEASE':'بدون انتشار نزدیک در تقویم',
@@ -716,9 +735,12 @@ def observation(ref,x):
         return f"همبستگی با {x['benchmark']} در {x['samples']} بازده هم‌زمان {D(x['r']):.2f}"
     if x.get('headlines'):
         return f"آخرین زمان ثبت‌شده {x['observed_at']}، شمار تیترها سنجه احساسات نیست"
+    if ref=='fundamental/unlocks' and x.get('upcoming'):
+        return f"آزادسازی بعدی {x['amount']} {x['unit']} در {x['upcoming'][0][0]}"
     if x.get('within_horizon'):
         return 'نخستین رویداد زمان‌بندی‌شده در '+x['within_horizon'][0][0]
-    fields={'circulating':'عرضه در گردش','market_cap_usd':'ارزش بازار دلاری','total_sol':'عرضه SOL',
+    fields={'market_index':'شاخص بازار از ۱۰۰','amount':'مقدار آزادسازی','settled_fraction':'نرخ تسویه قبلی',
+            'burnt_eth':'اتر سوزانده شده','total_supply':'عرضه کل','circulating':'عرضه در گردش','market_cap_usd':'ارزش بازار دلاری','total_sol':'عرضه SOL',
             'change_pct':'تغییر درصدی','implied_supply_change_pct':'تغییر درصدی عرضه ضمنی',
             'tvl_usd':'ارزش دلاری قفل‌شده','holders':'دارندگان','funding_fraction':'نرخ تأمین مالی به کسر',
             'oi_change_pct':'درصد تغییر موقعیت باز','mark_basis_pct':'درصد اختلاف مارک با نقدی',
@@ -793,6 +815,16 @@ def persian(report):
             lines.append('منبع قابل استفاده یافت نشد. '+', '.join(d.get('checked',[])))
         if d.get('impact'):
             lines.append(d['impact'])
+    cost=facts.get('liquidity/kucoin',{}).get('owner_cost',{})
+    lines.append('\nهزینه مرجع KuCoin Spot برای ۵۰۰ تتر، پیش از کارمزد خرید')
+    if cost.get('status')=='ESTIMATED':
+        lines.append(f"[liquidity/kucoin] نرخ اعلامی مالک ۰٫۱٪ هر سمت، کارمزد خرید {D(cost['buy_fee_usdt']):.5f} و فروش {D(cost['sell_fee_usdt']):.5f} تتر، "
+                     f"لغزش خرید {D(cost['buy_slippage_pct']):.5f}٪ و فروش {D(cost['sell_slippage_pct']):.5f}٪، "
+                     f"شکاف پرداختی {D(cost['spread_usdt']):.5f} تتر، حرکت لازم برای سربه‌سر {D(cost['break_even_move_pct']):.5f}٪، "
+                     f"کل رفت‌وبرگشت {D(cost['roundtrip_usdt']):.5f} تتر، حرکت سربه‌سر {D(cost['break_even_move_pct']):.5f}٪")
+        lines.append('برآورد لحظه‌ای با فرض ثبات نسبی عمق، بدون تأیید حساب یا توصیه اندازه موقعیت.')
+    else:
+        lines.append('برآورد معتبر ممکن نیست — '+cost.get('reason','دفتر تازه کوکوین موجود نیست'))
     lines.append('\nفرضیه و سناریوهای مشروط')
     lines.append(summary['reassess'])
     lines.append('برای تأیید شرط فنی، بسته شدن کندل، حجم و مومنتوم همسو و عمق تازه همان بازار لازم است.')

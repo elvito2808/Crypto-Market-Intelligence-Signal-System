@@ -80,8 +80,9 @@ def test_main_diagnostic(live,monkeypatch):
         return market
     def context(urls):
         records,data=fetch(urls)
-        data['meta_kucoin']['data']['priceIncrement']='0.01'
-        data['book_kucoin']['data'].update(bids=[['142.99','2']],asks=[['143.01','2']])
+        data['sentiment']=dict(status=dict(error_code=0),data=dict(value=50,update_time=at()))
+        data['meta_kucoin']['data'].update(priceIncrement='0.01',quoteIncrement='0.01',baseIncrement='0.001',baseMinSize='0.001',baseMaxSize='1000',quoteMinSize='1',quoteMaxSize='100000',minFunds='1')
+        data['book_kucoin']['data'].update(bids=[['142.99','5']],asks=[['143.01','5']])
         return records,data
     monkeypatch.setattr(current,'collect',candles)
     monkeypatch.setattr(current,'fetch',context)
@@ -89,6 +90,8 @@ def test_main_diagnostic(live,monkeypatch):
     assert report['scenario_status']=='NO_SIGNAL' and report['production_authorized'] is False
     assert report['admission']=='UNAUTHENTICATED'
     assert report['diagnostics']['venues']['kucoin']['state']=='TRIGGERED'
+    assert report['calculations']['news/sentiment']['market_index']=='50'
+    assert report['diagnostics']['venues']['kucoin']['risk']['owner_case']['assumed_fee_bps_each']==10
     assert report['diagnostics']['venues']['binance']['state']=='INSUFFICIENT_EVIDENCE'
     assert 'TRIGGERED' in current.persian(report)
 

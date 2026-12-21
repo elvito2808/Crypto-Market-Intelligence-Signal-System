@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 import re
 
 from tools.kucoin import utc
+from tools import providers
 from tools.m04_contract import _time
 from tools.m05_domains import require
 from tools.m05_public import rpc
@@ -23,6 +24,10 @@ GROUPS = {'fundamental':('inflation_sol','supply_history','release','distributio
           'on_chain':('network','fees','transfers','ethplorer','pools','mempool','tip','epoch'),
           'derivatives':('stats','position','gate_perp'),
           'macro':tuple(TEXT), 'news':('release','project_updates')}
+
+
+for domain,keys in providers.GROUPS.items():
+    GROUPS[domain]+=keys
 
 
 def sources(p):
