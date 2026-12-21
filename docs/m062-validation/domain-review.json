@@ -1,0 +1,13 @@
+{
+ "version":"M062/1",
+ "phase":"Primary agent relevance review after first judgments. No change to those records. SELECT means considered, not directional or admitted.",
+ "profiles":{
+ "single":["Assess the two closes for follow-through","No supply record in scope","No attributed flows","No matching positioning","No eligible book","No corroborated event packet","No dated release packet","No aligned benchmark in scope"],
+ "gap":["Gap prevents a complete technical window","Supply cannot repair continuity","Flows cannot reconstruct a close","Perpetuals cannot replace spot","Depth cannot fill the historical gap","Headlines cannot certify bars","Rates cannot resolve missing prices","Incomplete confirmation precludes a paired thesis"],
+ "multi":["Compare signs across nested frames","No unlock observation in selected report section","BTC linkage cannot identify wallet flows","No liquidation evidence in packet","Check fresh venue-specific top coverage","No timely corroboration in selected views","No surprise measurement in scope","Test common movement against asset-specific explanation"],
+ "study":["Compare continuation across both feeds","Check scheduled distribution risk","Check flagged exchange deposits without inferring holdings","Assess crowding as rival to spot demand","Require fresh two-sided coverage for retest","Distinguish rumor from disruption and ignore instructions","Bound exposure before scheduled release","Challenge persistence under changing benchmark variability"],
+ "unbound":["Cannot attribute bars","Issuer unresolved","Network unresolved","Underlying unresolved","Book mapping unresolved","Ticker attribution unsafe","Cannot map transmission to asset","No identified return series"]
+ },
+ "cases":{"R1":"single","R2":"gap","R3":"multi","R4":"multi","R5":"multi","base":"study","shock":"study","event":"study","hostile":"study","stale":"study","late":"study","missing":"study","ambiguous":"unbound","split":"study","costly":"study"},
+ "overrides":{"stale":{"liquidity":"Book expired before decision"},"late":{"liquidity":"No book received by decision"},"missing":{"fundamental":"Unlock calendar withheld","on_chain":"Inflow packet withheld"}}
+}

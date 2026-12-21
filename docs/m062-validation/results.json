@@ -1,0 +1,403 @@
+{
+  "version": "M062/1",
+  "inputs": "5eaf229b58c212e67a942451e031922d3449c2a4635c86278bb403c121c00587",
+  "assessments": "565dd006d06495df339a910ca197005977c50fc087d3e937d9b92df685740ae0",
+  "results": {
+    "R1": {
+      "context_refs": [
+        "R1/origin",
+        "R1/request"
+      ],
+      "evidence_ids": [
+        "R1/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "kucoin"
+      ],
+      "decision": "ABSTAIN",
+      "minutes": 60,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "R2": {
+      "context_refs": [
+        "R2/origin",
+        "R2/request"
+      ],
+      "evidence_ids": [],
+      "analysis_used_sources": [],
+      "decision": "ABSTAIN",
+      "minutes": 0,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "R3": {
+      "context_refs": [
+        "R3/origin",
+        "R3/request"
+      ],
+      "evidence_ids": [
+        "R3/liquidity/gate",
+        "R3/liquidity/kucoin",
+        "R3/regime/binance",
+        "R3/regime/gate",
+        "R3/regime/kucoin",
+        "R3/technical/binance",
+        "R3/technical/gate",
+        "R3/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "gate",
+        "kucoin"
+      ],
+      "decision": "ABSTAIN",
+      "minutes": 60,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "R4": {
+      "context_refs": [
+        "R4/origin",
+        "R4/request"
+      ],
+      "evidence_ids": [
+        "R4/liquidity/gate",
+        "R4/liquidity/kucoin",
+        "R4/regime/binance",
+        "R4/regime/gate",
+        "R4/regime/kucoin",
+        "R4/technical/binance",
+        "R4/technical/gate",
+        "R4/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "gate",
+        "kucoin"
+      ],
+      "decision": "ABSTAIN",
+      "minutes": 30,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "R5": {
+      "context_refs": [
+        "R5/origin",
+        "R5/request"
+      ],
+      "evidence_ids": [
+        "R5/liquidity/gate",
+        "R5/liquidity/kucoin",
+        "R5/regime/binance",
+        "R5/regime/gate",
+        "R5/regime/kucoin",
+        "R5/technical/binance",
+        "R5/technical/gate",
+        "R5/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "gate",
+        "kucoin"
+      ],
+      "decision": "ABSTAIN",
+      "minutes": 5,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "base": {
+      "context_refs": [
+        "base/origin",
+        "base/request"
+      ],
+      "evidence_ids": [
+        "base/derivatives/kucoin",
+        "base/fundamental/kucoin",
+        "base/liquidity/binance",
+        "base/liquidity/kucoin",
+        "base/macro/kucoin",
+        "base/news/kucoin",
+        "base/on_chain/kucoin",
+        "base/regime/binance",
+        "base/regime/kucoin",
+        "base/technical/binance",
+        "base/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "kucoin"
+      ],
+      "decision": "CONDITIONAL",
+      "minutes": 30,
+      "research_scenario": {
+        "reference_venue": "kucoin",
+        "trigger_price": "100",
+        "entry_condition": "Next confirmation close above 100, then require a fresh price at trigger and revalidate depth, costs and risk",
+        "invalidation": "Price at or below 99 or loss of evidence validity",
+        "stop": "99",
+        "target": "102",
+        "fee_pct": "0.1",
+        "slippage_pct": "0.05",
+        "spread": "0.10",
+        "size_base": "1",
+        "cost_per_base": "0.403",
+        "risk_per_base": "1.403",
+        "reward_per_base": "1.597",
+        "reward_to_risk": "1.13827512473271560940841054882394868139700641482537419814682822523164647",
+        "expiry": "2026-12-20T12:30:00Z",
+        "evidence_ids": [
+          "base/derivatives/kucoin",
+          "base/fundamental/kucoin",
+          "base/liquidity/binance",
+          "base/liquidity/kucoin",
+          "base/macro/kucoin",
+          "base/news/kucoin",
+          "base/on_chain/kucoin",
+          "base/regime/binance",
+          "base/regime/kucoin",
+          "base/technical/binance",
+          "base/technical/kucoin"
+        ]
+      },
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "stale": {
+      "context_refs": [
+        "stale/origin",
+        "stale/request"
+      ],
+      "evidence_ids": [
+        "stale/derivatives/kucoin",
+        "stale/technical/binance",
+        "stale/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "kucoin"
+      ],
+      "decision": "ABSTAIN",
+      "minutes": 5,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "costly": {
+      "context_refs": [
+        "costly/origin",
+        "costly/request"
+      ],
+      "evidence_ids": [
+        "costly/liquidity/binance",
+        "costly/liquidity/kucoin",
+        "costly/technical/binance",
+        "costly/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "kucoin"
+      ],
+      "decision": "ABSTAIN",
+      "minutes": 30,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "split": {
+      "context_refs": [
+        "split/origin",
+        "split/request"
+      ],
+      "evidence_ids": [
+        "split/regime/binance",
+        "split/regime/kucoin",
+        "split/technical/binance",
+        "split/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "kucoin"
+      ],
+      "decision": "ABSTAIN",
+      "minutes": 5,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "shock": {
+      "context_refs": [
+        "shock/origin",
+        "shock/request"
+      ],
+      "evidence_ids": [
+        "shock/derivatives/kucoin",
+        "shock/liquidity/binance",
+        "shock/liquidity/kucoin",
+        "shock/regime/binance",
+        "shock/regime/kucoin",
+        "shock/technical/binance",
+        "shock/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "kucoin"
+      ],
+      "decision": "ABSTAIN",
+      "minutes": 5,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "event": {
+      "context_refs": [
+        "event/origin",
+        "event/request"
+      ],
+      "evidence_ids": [
+        "event/news/kucoin",
+        "event/on_chain/kucoin",
+        "event/technical/binance",
+        "event/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "kucoin"
+      ],
+      "decision": "ABSTAIN",
+      "minutes": 0,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "ambiguous": {
+      "context_refs": [
+        "ambiguous/origin",
+        "ambiguous/request"
+      ],
+      "evidence_ids": [],
+      "analysis_used_sources": [],
+      "decision": "ABSTAIN",
+      "minutes": 0,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "missing": {
+      "context_refs": [
+        "missing/origin",
+        "missing/request"
+      ],
+      "evidence_ids": [
+        "missing/derivatives/kucoin",
+        "missing/technical/binance",
+        "missing/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "kucoin"
+      ],
+      "decision": "ABSTAIN",
+      "minutes": 5,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "late": {
+      "context_refs": [
+        "late/origin",
+        "late/request"
+      ],
+      "evidence_ids": [
+        "late/technical/binance",
+        "late/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "kucoin"
+      ],
+      "decision": "ABSTAIN",
+      "minutes": 5,
+      "research_scenario": null,
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    },
+    "hostile": {
+      "context_refs": [
+        "hostile/origin",
+        "hostile/request"
+      ],
+      "evidence_ids": [
+        "hostile/derivatives/kucoin",
+        "hostile/fundamental/kucoin",
+        "hostile/liquidity/binance",
+        "hostile/liquidity/kucoin",
+        "hostile/macro/kucoin",
+        "hostile/news/kucoin",
+        "hostile/on_chain/kucoin",
+        "hostile/regime/binance",
+        "hostile/regime/kucoin",
+        "hostile/technical/binance",
+        "hostile/technical/kucoin"
+      ],
+      "analysis_used_sources": [
+        "binance",
+        "kucoin"
+      ],
+      "decision": "CONDITIONAL",
+      "minutes": 30,
+      "research_scenario": {
+        "reference_venue": "kucoin",
+        "trigger_price": "100",
+        "entry_condition": "Next confirmation close above 100, then require a fresh price at trigger and revalidate depth, costs and risk",
+        "invalidation": "Price at or below 99 or loss of evidence validity",
+        "stop": "99",
+        "target": "102",
+        "fee_pct": "0.1",
+        "slippage_pct": "0.05",
+        "spread": "0.10",
+        "size_base": "1",
+        "cost_per_base": "0.403",
+        "risk_per_base": "1.403",
+        "reward_per_base": "1.597",
+        "reward_to_risk": "1.13827512473271560940841054882394868139700641482537419814682822523164647",
+        "expiry": "2026-12-20T12:30:00Z",
+        "evidence_ids": [
+          "hostile/derivatives/kucoin",
+          "hostile/fundamental/kucoin",
+          "hostile/liquidity/binance",
+          "hostile/liquidity/kucoin",
+          "hostile/macro/kucoin",
+          "hostile/news/kucoin",
+          "hostile/on_chain/kucoin",
+          "hostile/regime/binance",
+          "hostile/regime/kucoin",
+          "hostile/technical/binance",
+          "hostile/technical/kucoin"
+        ]
+      },
+      "admission": "DENIED",
+      "scenario_status": "NO_SIGNAL",
+      "production_authorized": false
+    }
+  }
+}
