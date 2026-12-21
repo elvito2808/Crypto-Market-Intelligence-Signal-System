@@ -13,6 +13,11 @@ def digest(value):
 
 def intake(bundle, config, ledger, now):
     """Only return an audit receipt. Never return actionable fields."""
+    return _admit(bundle, config, ledger, now)[0]
+
+
+def _admit(bundle, config, ledger, now):
+    # Keep the replay result private until BOTH persistent markers succeed.
     receipt=dict(status='REJECTED',scenario_status='NO_SIGNAL',production_authorized=False,
                  checked_at=now)
     try:
@@ -46,8 +51,9 @@ def intake(bundle, config, ledger, now):
                        digest=digest(canonical(payload)),request=result['request_id'],
                        research_status=result['replay_scenario_status'])
     except (ValueError,TypeError,LookupError,ArithmeticError,AttributeError,OSError,RecursionError):
-        pass
-    return receipt
+        return receipt, None
+    result.pop('offline_hypothesis', None)
+    return receipt, result
 
 
 if __name__=='__main__':

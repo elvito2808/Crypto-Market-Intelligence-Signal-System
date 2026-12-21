@@ -1,0 +1,193 @@
+"""One offline Spot request. No collection, implicit fallback or operational output."""
+import argparse
+import json
+from pathlib import Path
+
+from tools import indicators, m05_sol_case
+from tools.m04_contract import _time, build_conservative_plan
+from tools.m05_domains import require
+from tools.m05_public import utc
+from tools.m05_synthesis import build_report
+from tools.m06_intake import _admit, digest
+from tools.market_data import INTERVALS, REGISTRY, Query, pair
+
+DOCS = Path(__file__).resolve().parents[1] / 'docs'
+SKILLS = ['skills/analysis-planning/SKILL.md', 'skills/domain-evidence/SKILL.md']
+SAFE = dict(scenario_status='NO_SIGNAL', production_authorized=False)
+
+
+def decode(raw):
+    def unique(items):
+        require(len(items) == len(dict(items)), 'DUPLICATE_KEY')
+        return dict(items)
+
+    def invalid(_):
+        raise ValueError('NONFINITE')
+
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
+
+
+def assessed(report):
+    """Allowlist analytical fields. Never expose the envelope or replay hypothesis."""
+    require(report['scenario_status'] == 'NO_SIGNAL' and
+            report['production_authorized'] is False, 'UNSAFE_REPORT')
+    out = {k: report[k] for k in ('request_id', 'as_of', 'horizon', 'source_coverage',
+                                   'source_counts', 'conflicts', 'missing_data', 'limitations')}
+    out['source_outcomes'] = [{k: row.get(k) for k in ('source_id', 'status', 'reason')}
+                              for row in report['source_outcomes']]
+    out['domains'] = []
+    for row in report['domain_assessments']:
+        item = {k: row[k] for k in ('domain', 'status', 'direction', 'rationale',
+                                     'uncertainty', 'limitations', 'evidence_ids')}
+        item['references'] = [{k: obs[k] for k in ('id', 'source_id', 'observed_at', 'available_at')}
+                              for obs in row['observations']]
+        out['domains'].append(item)
+    return out
+
+
+def archive():
+    # Bind the previous analyst's words to precisely the replay they reviewed.
+    report = m05_sol_case.replay_case()
+    original = m05_sol_case.ROOT / 'report.json'
+    notes = DOCS / 'm062-validation/agent-assessments.json'
+    saved = original.read_bytes()
+    require(digest(saved) ==
+            'eafeeafc786d9b852c307f7a4f5e99076a2618cea43f1743fe8daa0acdc1c772'
+            and report == decode(saved), 'ARCHIVE_DRIFT')
+    raw = notes.read_bytes()
+    require(digest(raw) == '232cba213b13e6aa7cadb4f8c15b5330e89d37910bd685496f00d23af164cfe9',
+            'ASSESSMENT_DRIFT')
+    result = assessed(report)
+    for domain, source in zip(result['domains'], report['domain_assessments'], strict=True):
+        if 'partial_facts' in source:
+            domain['excluded_context'] = dict(facts=source['partial_facts'],
+                                              sources=[r['name'] for r in source['candidate_sources']])
+    return dict(mode='HISTORICAL_ONLY', admission='UNAUTHENTICATED_ARCHIVE',
+                assessment_origin='Archived M062/1 R1, no new model invocation',
+                assessment=json.loads(raw)['records']['R1'], capture_sha256=report['capture_pin'],
+                **result)
+
+
+def snapshot(asset, path, now):
+    """Recalculate unsigned market_data 0.2. Only plan from complete eligible series."""
+    raw = path.read_bytes()
+    data = decode(raw)
+    base, quote = asset.split('-')
+    require(data['pair'] == asset and data['price_unit'] == quote+'/'+base
+            and data['base_volume_unit'] == base, 'PAIR')
+    cutoff = _time(data['as_of'])
+    end = _time(data['window_end_exclusive'])
+    step = INTERVALS[data['interval']]
+    require(cutoff <= _time(now) and 0 <= (cutoff-end).total_seconds() < step, 'TIME')
+    q = Query(base, quote, data['interval'], int(_time(data['window_start']).timestamp()),
+              int(end.timestamp()), int(cutoff.timestamp()))
+    require(1 <= q.count <= 300, 'WINDOW')
+    providers = {p.name:p for p in REGISTRY}
+    rows = data['sources']
+    require({s['source_id'] for s in rows} == set(providers), 'REGISTRY')
+    computed = indicators.calculate(data)
+    observations, outcomes, metrics = [], [], {}
+    for src, result in zip(rows, computed['sources'], strict=True):
+        name = src['source_id']
+        require(src['source_locator'] == providers[name].endpoint, 'LOCATOR')
+        provider = providers[name]
+        eligible = q.interval in provider.intervals and q.count <= provider.limit
+        require(src.get('venue_symbol', provider.symbol(q)) == provider.symbol(q), 'SYMBOL')
+        if src['attempted'] is False:
+            require(src['status'] == 'SKIPPED' and src['reason'] == 'UNSUPPORTED_INTERVAL_OR_COUNT'
+                    and not eligible,
+                    'EXCLUSION')
+            outcomes.append(dict(source_id=name, status='SKIPPED', reason=src['reason']))
+            continue
+        require(eligible and src['attempted'] is True, 'ATTEMPT')
+        reason = None
+        if result['status'] != 'OK':
+            reason = src.get('reason') or 'INVALID_SERIES'
+            require(isinstance(reason, str), 'REASON')
+        elif not end <= _time(src['retrieved_at']) <= cutoff:
+            reason = 'UNAVAILABLE_AT_CUTOFF'
+        elif src['response_valid'] is not True or src['missing_intervals'] != [] or len(src['candles']) < 34:
+            reason = 'INCOMPLETE_WINDOW'
+        if reason:
+            outcomes.append(dict(source_id=name, status='ERROR', reason=reason))
+            continue
+        require(src.get('reason') is None, 'INCONSISTENT_STATUS')
+        ref = 'technical/'+name
+        observations.append(dict(id=ref, domain='technical', source_id=name, status='OK',
+                                 observed_at=data['window_end_exclusive'], closed=True,
+                                 candles_count=len(src['candles']), available_at=src['retrieved_at']))
+        metrics[ref] = dict(close=src['candles'][-1]['close'], available_at=src['retrieved_at'],
+                            **{k:result['metrics'][k][-1] for k in
+                               ('ema20','rsi14','macd_histogram','atr14','return_volatility20_pct')})
+        outcomes.append(dict(source_id=name, status='OK', reason=None))
+    attempted = [s['source_id'] for s in rows if s['attempted']]
+    ok = [o['source_id'] for o in observations]
+    coverage = dict(registered=list(providers), selected=attempted, attempted=attempted,
+                    successful=ok, used_for_comparison=ok if len(ok)>1 else [],
+                    failed=[s['source_id'] for s in outcomes if s['status']=='ERROR'],
+                    excluded=[s['source_id'] for s in outcomes if s['status']=='SKIPPED'])
+    for field in ('registered', 'attempted', 'selected', 'excluded'):
+        require(data['coverage'][field] == coverage[field], 'COVERAGE')
+    # A transport success may still be unusable. Never silently upgrade a failed feed.
+    require(set(ok) <= set(data['coverage']['successful']) and
+            not set(ok).intersection(data['coverage']['failed']), 'COVERAGE')
+    request = dict(asset=asset, market='SPOT', interval=data['interval'], as_of=data['as_of'],
+                   identity_status='SYMBOL_ONLY_REQUIRES_AGENT_CONFIRMATION',
+                   max_age_seconds=step, coverage=coverage, observations=observations,
+                   source_outcomes=outcomes)
+    plan = build_conservative_plan(request)
+    draft = build_report(request, plan)
+    return dict(mode='OFFLINE_TECHNICAL_ONLY', admission='UNAUTHENTICATED', request_id=digest(raw),
+                as_of=data['as_of'], interval=data['interval'], horizon=plan['horizon'],
+                window_end=data['window_end_exclusive'], price_unit=data['price_unit'],
+                horizon_reason=plan['horizon_reason'], source_coverage=coverage,
+                source_counts={k:len(v) for k,v in coverage.items()}, source_outcomes=outcomes,
+                domains=plan['domains'], calculations=metrics, analysis_used_sources=None,
+                identity_status=request['identity_status'],
+                cross_venue_correlations=[c for c in computed['return_correlations']
+                                          if c['a'] in ok and c['b'] in ok],
+                assessment_origin='Pending host agent review', missing_data=draft['missing_data'])
+
+
+def analyze(asset, *, market=None, bundle=None, trust=None):
+    out = dict(asset=None, market='SPOT', skills=SKILLS, **SAFE)
+    try:
+        symbol = out['asset'] = '-'.join(pair(asset))
+        if (bundle is None) != (trust is None) or (market and bundle):
+            return dict(out, admission='REJECTED', reason='INVALID_INPUT_COMBINATION')
+        if bundle is not None:
+            packet = decode(bundle.read_bytes())
+            require(packet['request']['asset'] == symbol, 'PAIR')
+            receipt, report = _admit(packet, decode((trust/'registry.json').read_bytes()), trust/'ledger', utc())
+            if report is None:
+                return dict(out, admission='REJECTED', reason='INTAKE_REJECTED')
+            out.update(assessed(report), mode='OFFLINE_BOUND_PACKET', admission=receipt['status'],
+                       producer=receipt['producer'], snapshot_digest=receipt['digest'],
+                       assessment_origin='Producer context and deterministic replay, no model attestation',
+                       horizon_reason=packet['plan']['horizon_reason'])
+        elif market is not None:
+            out.update(snapshot(symbol, market, utc()))
+        elif symbol == m05_sol_case.PAIR:
+            out.update(archive())
+        else:
+            return dict(out, admission='REJECTED', reason='NO_OFFLINE_EVIDENCE')
+        if out['source_counts']['successful'] == 1:
+            out['coverage_warning'] = 'Single usable venue. No cross-venue confirmation.'
+        return out
+    except (ValueError, TypeError, LookupError, ArithmeticError, AttributeError, OSError, RecursionError):
+        return dict(asset=out['asset'], admission='REJECTED', reason='INVALID_REQUEST_OR_EVIDENCE', **SAFE)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('asset')
+    parser.add_argument('--market', type=Path, help='offline market_data 0.2 JSON')
+    parser.add_argument('--bundle', type=Path, help='M06 offline producer packet')
+    parser.add_argument('--trust', type=Path, help='verifier-controlled registry and ledger directory')
+    result = analyze(**vars(parser.parse_args()))
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return int(result['admission']=='REJECTED' or result.get('calculations') == {})
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
