@@ -1,6 +1,10 @@
-# M-06 — offline validation — IN PROGRESS
+# M-06 — ACCEPTED / CLOSED (scoped engineering)
 
-## CURRENT — M-06 IN PROGRESS · final audit
+## CURRENT — Q-M06-SCOPE / A — 2026-12-21
+Owner explicitly approved M-06 ACCEPTED/CLOSED for engineering validation execution only. See docs/m06-acceptance.md. Historical 11 PASS / 4 BLOCKED retained: V1c, V1e, V3b, V4c remain functional dependencies; D-08 PASS retained. Negative empirical results preserved; 327 tests reported by Codex, not rerun in closure session. No runtime change or policy promotion. M-03 PARTIAL; M-04/T-17 and scoped M-05 closed; M-07 NOT STARTED. No new-stage live collection authority, trading, cost or deployment. Next proposed (not started): offline adaptive policy feasibility and validation before M-07.
+
+
+## Historical — M-06 IN PROGRESS · final audit
 Owner-approved audit of 19d6b6a, AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. Protocol c82032b, evidence 8b42f0c. Q-M06-DATA-01 used. 327 tests passed. 296/342 ambiguities resolved under proxy assumptions, negative upper bounds. New case denied. D-08 stands. 11 PASS, V1c/e, V3b, V4c BLOCKED. See docs/m06-validation/final-audit/README.md.
 Q-M06-SCOPE pending. A authorize scoped engineering and validation execution closure only, preserve four dependencies and all safety gates. B retain integrated requirements and IN PROGRESS (current). See owner-decisions-required.md in audit package. Next reconcile owner answer or verify newly supplied issuer/producer/reviewer and timed evidence. Q-M05-ACCEPT A stands, M-03 partial, M-04/T-17 closed, M-07 not started. No trading or policy promotion.
 
