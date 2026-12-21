@@ -1,0 +1,7 @@
+# AAF level 3 independent checks
+
+Codex /root/expanded_review had separate context and read-only instructions on this host. Scope included protocol 820d0a5, venue adapters, raw history, normalization, trust, policy and inference. No provider, infrastructure or organizational attestation.
+
+Reviewer reported SHA/size checks on the initial 169 history responses, 182160 candles before Gate tail. Independent offsets, bounds and turnover checks supported all six hourly series. Separate 70-digit weighted EMA, signed Wilder change and independent ATR/exit arithmetic found KuCoin/Binance/Gate hourly evaluation 736/735/727 resolved, 161/166/166 wins. KuCoin mean −0.00294895905566114235 reproduced by test_stored. Confirmed subset 147 resolved and 34 wins. Reviewer initially counted 21 pair differences with different denominator and coverage. Final full comparison fixes denominator to first venue and reports 23. Timestamps retained in evaluation.json.
+
+Findings included insufficient exact symbol and bool verification. m06_expand.active now requires exact instrument IDs and true booleans, tested in test_bind. Gate historical range error addressed with documented shorter suffix. Fee field 0.2 and partial confirmation coverage preclude account cost or full-period confirmation claims. Reproduction via test-results.md. Reviewer did not attest final tail, producer custody or external policy fitness. Main agent rechecked all 257 digests, expanded computations and reports. No historical safety controls changed.

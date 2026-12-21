@@ -1,7 +1,11 @@
 # HANDOFF — CMISS
 
+## CURRENT — M-06 expanded validation IN PROGRESS
+Q-M06-DATA-01 approved for free public read-only M-06 validation. Base 9f933be, protocol 820d0a5, implementation 896669f. 309 passed, 257 responses, 199760 bars. D-08 V2b PASS across three venues. V1c/e, V3b, V4c BLOCKED. Two new diagnostic NO_SIGNAL cases. Negative resolved technical evidence, portfolio inference inconclusive. See docs/m06-validation/expanded-validation/acceptance-matrix.md. Next ingest issuer and independently authenticated evidence, timely context and attributable policy review. Q-M05-ACCEPT A stands. M-03 partial, M-04/T-17 and scoped M-05 closed. No M-07, trading or production.
+
+
 Q-M06-DATA-01 approved by owner for M-06 only. Free public read-only SOL/USDT and BTC/USDT history, venue, issuer, chain and context evidence, offline validation and Git. Respect restrictions. No private credentials, bypass, fees, trading, deployment or production signals.
-## CURRENT — M-06 IN PROGRESS
+## Historical offline M-06
 Offline V1–V5 executed from b392026 under AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. Protocol 1765849, implementation dc66b77. 240 baseline → 290 passing. 99/99 raw checks, 2/2 NO_SIGNAL, 6,893 numerical slots. 120 retrospective windows, 13 resolved proxy outcomes, zero positive at base costs. No full-system trade sample. See docs/m06-validation/acceptance-matrix.md and test-results.md. Next ingest independently attributable offline evidence for issuer, venue reference, producer, timely material domains and policy review. Earlier offline phase superseded by Q-M06-DATA-01. Q-M05-ACCEPT A stands, M-03 partial, M-04/T-17 and scoped M-05 closed, M-07 not started. No production authorization.
 
 ## Historical — Q-M05-ACCEPT option A — 2026-12-20

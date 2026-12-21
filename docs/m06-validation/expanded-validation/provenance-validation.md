@@ -1,0 +1,7 @@
+# V1e · BLOCKED
+
+m06_inventory indexes expanded-*/manifest.json and expanded-history/*.jsonl on /workspace. Each ID selects directory/name.raw including errors. All 257 hashes rechecked. Request URL encodes GET parameters, rpc records POST arguments. First local availability is completed receipt. Server Date is transport metadata. Publication and source times remain unknown when absent. Ranges are half-open, individual event times in raw records. Null instrument denotes context or unsuccessful evidence, with details in source and domain reports. Git alone cannot reproduce live captures.
+
+Independent exchange operators and finalized blockchain observations provide corroboration. Collection is one Cloud host. HTTPS and digests support transport and local integrity checks. Symbol, grid, volume and venue comparison checks address semantics. Separate-context review addresses calculation risk. None establishes independently controlled producer authentication.
+
+m05_replay._run retains trusted key lookup outside payload, HMAC, request and plan digests, exact runtime identity, venue exclusions, benchmark binding, expiry and ReplayLedger. Existing negative and persistent replay tests pass. No external producer, authenticated envelope or independently provisioned verifier was available. Supply a separate authorized producer with out-of-band runtime trust, attributable captured bytes, request and plan bound envelope, observation/availability times and persistent replay state. Keep keys outside Git and submissions.

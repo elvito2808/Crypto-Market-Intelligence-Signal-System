@@ -1,7 +1,11 @@
 # M-06 — offline validation — IN PROGRESS
+
+## CURRENT — M-06 expanded validation IN PROGRESS
+Q-M06-DATA-01 approved for free public read-only M-06 validation. Base 9f933be, protocol 820d0a5, implementation 896669f. 309 passed, 257 responses, 199760 bars. D-08 V2b PASS across three venues. V1c/e, V3b, V4c BLOCKED. Two new diagnostic NO_SIGNAL cases. Negative resolved technical evidence, portfolio inference inconclusive. See docs/m06-validation/expanded-validation/acceptance-matrix.md. Next ingest issuer and independently authenticated evidence, timely context and attributable policy review. Q-M05-ACCEPT A stands. M-03 partial, M-04/T-17 and scoped M-05 closed. No M-07, trading or production.
+
 Entry authorized by Q-M05-ACCEPT option A. Baseline implementation 1c501bc5d37839a9eedb3f11599c0c3a4e86d1ee. AAF pinned 04e86fcba71291d4d1d14edb77787f9f9b35404c.
 
-## Current execution — IN PROGRESS
+## Historical offline execution
 
 See [validation package](m06-validation/README.md) and [acceptance matrix](m06-validation/acceptance-matrix.md). Source b392026, frozen protocol 1765849, implementation dc66b77. V1 verified all 99 bodies on this host. V2 compared 6893 positions and 15 exact checks. V3 reproduced both NO_SIGNAL reports. V4 ran 120 retrospective windows, 99 usable prefixes, 13 resolved proxy outcomes with zero positive after base costs. V5 passed 290 tests after repairs, baseline 240. Separate-context review shares this host. No externally authenticated real case or empirical policy acceptance.
 

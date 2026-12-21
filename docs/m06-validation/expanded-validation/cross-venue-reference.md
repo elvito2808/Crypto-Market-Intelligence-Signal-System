@@ -1,0 +1,9 @@
+# V2b · D-08 PASS for historical Spot comparison
+
+m06_expand.active and m06_study.series verify symbol, base, quote, active state, response bytes, locator and time grid. KuCoin t/O/C/H/L/base/quote, Binance millisecond t/O/H/L/C/base/end/quote, Gate t/quote/C/H/L/O/base/closed. UTC seconds, price USDT per base, volume SOL or BTC, turnover USDT. No duplicates, invalid OHLC, incomplete accepted bars or quote turnover outside low/high times base volume.
+
+Every pair compared on exact intersections in evaluation.json cross. Adjacent aligned returns only. SOL hourly r 0.99938–0.99966, BTC 0.99973–0.99984. SOL 5m as low as 0.99132. Cross includes dispersion, volume totals, population volatility, return differences and latest aligned 64-bar mean absolute indicator differences. No pooling volumes.
+
+23 pair-field observations exceeded 1% using first venue as denominator, all highs or lows, zero open/close flags. Inspected same timestamps across three series. Largest SOL Dec 31 2025 20 UTC high Binance 132.75 vs Gate 125.36 and KuCoin 125.72. BTC Jul 20 2026 08 UTC low Binance 63100 vs 63733.8 and 63843.7. Oct 12 Gate low 108.28 repeats across 1h/30m, Dec 3 KuCoin high 69.23 across 1h/30m/5m where covered. These isolated extremes survive schema and unit checks. No parser error established. Retain flags, no independent trade-tape verification.
+
+numerical.json covers first 64 contiguous bars of each of 18 streams, 13 metrics, 14,976 positions including warm-up. 70-digit alternate reference versus 34-digit indicators. Largest absolute error 2.301e-29 rounded up. All 18 pairwise full-sample Pearson checks within 1e-25 absolute or relative using alternate raw sums. Earlier 15 exact risk/cost checks rerun. No claim of exhaustive independent calculation at every historical point. D-08 does not resolve issuer or producer provenance.
