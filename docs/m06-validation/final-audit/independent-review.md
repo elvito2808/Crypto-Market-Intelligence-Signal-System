@@ -1,0 +1,5 @@
+# AAF level 3 checks
+
+Codex /root/audit reviewed separately on the shared machine, read-only. Independent raw hourly calculation across 4380 hours, 4346 decisions reproduced v1/trend/cost selections, means and bounds in policy-research-results.md. test_external_check locks those counts and means. Backward comparison is descriptive only. Reviewer distinguished diagnostic NO_SIGNAL from actual replay, original safety from scope, and local MAC from external provenance.
+
+Follow-up on new code found an ephemeral ledger could permit reuse, coarser evidence could override finer ambiguity, and initial gap bounds needed withholding. Fixed all three. For KuCoin 1789952400 retain unknown despite a possible 5m stop. Restricted print use to 5m, added locator and positive price/quantity checks. Final extra Gate leading slice completed one previously partial series. Reviewer did not externally attest final files. Separate log-sum compounding using exit/entry × 0.9985 − 0.0015 reproduced all three Binance final returns within 1e-12 using the same ordered outcomes. No claim of independent custody, external review or execution.

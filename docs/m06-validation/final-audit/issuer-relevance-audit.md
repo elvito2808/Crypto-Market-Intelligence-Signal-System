@@ -1,0 +1,5 @@
+# Issuer relevance
+
+The earlier supported-protocols request was not repeated. A distinct Tether Solana announcement locator was tried for a primary publication (target.json issuer). HTTP 403, no verified page content, date or contract. No bypass. The prior finalized supply and exchange/aggregator mapping for Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB remain corroboration. New mint and supply observations use slot 484132033. No independent issuer attestation.
+
+A SOL/USDT centralized order book prices native SOL exposure against the venue's USDT accounting unit. Venue metadata, symbols, increment and trading checks support that narrow claim. They do not choose a deposit network. Mint-specific attribution requires exact network, contract, decimals and finality. Direct issuer claims require attributable documentation. Transfers are out of scope. See ../expanded-validation/issuer-validation.md. Keep V1c BLOCKED. Only new primary evidence or an explicit scope decision changes the disposition.

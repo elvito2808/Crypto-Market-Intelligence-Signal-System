@@ -1,0 +1,13 @@
+# Architecture and policy
+
+|Layer|Actual boundary|Finding|
+|---|---|---|
+|1 deterministic evidence|market_data.normalize, identity, indicators, m06_study, m05_domains.sweep|Closed UTC grids, arithmetic and units testable. Venue metadata cannot authenticate collection|
+|2 safety|m04_contract, m05_replay._run, m05_assessments, m06_intake|Inventory, freshness, registry, HMAC, ledger, source scope, conflict, high uncertainty, depth, positive net reward, realizable confirmation window and fail-closed output stay outside policy|
+|3 interpretation|m06_policy, m05_domains.context, planning skills|Versioned cmiss-technical-v1 extracted from technical without changing thresholds. priorities labels horizon and analyst materiality for review only. Source meaning, disclosure relevance, alternative explanations and uncertainty require judgment|
+|4 research|m06_history, m06_study, m06_paths, m06_refine|Separate 34-bar proxy, trend and friction studies, no deployment link|
+|5 reporting|m05_assessments, m05_replay, m06_target|Verifier-dependent internal report, replay suppression, linked receipt and diagnostic evidence. m06_cases alone encodes an abstention and cannot prove adaptive inference|
+
+Horizon in build_conservative_plan is an interval lookup. Replay checks consistency and accepts intraday/swing only. No autonomous evidence-driven horizon optimizer. SELECT is candidate inventory, DEFER is unknown, exemptions need runtime agreement on request, plan, domain and reason. Technical and liquidity cannot be exempted. Context remains visible. Conflicting venues, opposing interpretations, high uncertainty or unresolved evidence block. No fixed vote or probability. The labels in priorities are proposed review prompts, never exclusions or a policy replacement.
+
+EMA20, RSI14 with 50 cutoff and MACD12/26/9 histogram agreement are fixed research assumptions, not owner mandates. ATR14 arithmetic is deterministic. Its use for one ATR stop, two ATR target, market disagreement and trigger distances is uncalibrated. A fixed rolling 34 is expanded research methodology, whereas replay uses supplied validated windows. Multiple closed intervals are skill guidance. Exact pair, 20 correlation pairs, one primary interval maximum and numeric TTLs including 15 s book age are conservative research choices. Preserving freshness, minimum meaningful data, positive costs, valid expiry and conflict checks is mandatory. Fees and slip depend on venue and size. Replay reserves spread and both notionals, unlike proxy assumed per-leg charges. No evidence supports treating any baseline as universal. Scenario construction remains pinned for compatibility and requires separate owner approval to replace.

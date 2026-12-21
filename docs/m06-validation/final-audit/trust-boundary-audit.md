@@ -1,0 +1,13 @@
+# Trust and executable intake
+
+Canonical SOL and exchange USDT, chain mint, exact venue pair and status are separate claims. Independent venue operators corroborate observations. HTTPS and source locators support retrieval, hashes check retained bytes, common-host custody remains local. Producer HMAC authenticates possession of a provisioned secret. A verifier sharing that secret can also create a MAC. No non-repudiation or external independence follows. Semantic accuracy requires source-specific reconstruction. A separate-context reviewer on this host cannot establish external control.
+
+Run from repository root with a verifier-controlled private directory outside Git and an existing writable persistent ledger subdirectory.
+
+    python3 -B -m tools.m06_intake /trusted/cmiss /incoming/bundle.json
+
+Verifier provisions registry.json with producers keyed by explicit producer ID. Each entry has enabled boolean, asset, UTC from and until, key_hex (at least 32 random bytes independently shared out of band). Use unique keys per producer. Configure registry keyed by asset with the existing identity schema, reference_venue and independently sourced benchmarks array with venue, pair, interval, available_at, source_locator and UTC closes. Disable or remove a producer before subsequent admissions to revoke. Never accept the trust directory or evaluation clock from a submission. No new service required.
+
+Bundle fields are request, plan, envelope and bodies (observation ID to hex). Envelope fields are key_id, payload, mac. Follow tests/test_final_audit.packet and test_m05_pipeline.fixture for the exact synthetic shape. Existing replay payload plus nonce (unique at least 16 characters), manifest keyed by observation ID with sha256 and locator, producer, request_digest, plan_digest and expires_at. Digest canonical request and plan separately and sign canonical payload with HMAC-SHA256 hex via tools.m05_replay.canonical. A rotating key cannot substitute for preserving the ledger. This narrow CLI supports complete inputs without runtime exemptions.
+
+Capture stdout and exit code in verifier custody. Exit 0 means authenticated replay receipt only. Exit 1 or malformed input gives no authority. Receipt includes time, producer, request, signed digest and research status on success. No secret or actionable fields emitted. Nonce reuse after valid request verification consumes the new request ID too. Partial failures deny release. Ledger must be backed up and protected. Body hashes bind bytes to signed locators, not the truth of interpretation. Receipt is not an immutable external audit service. Only synthetic success tested. Need a real independent producer, separately provisioned trust and fresh matching artifacts. Never send keys in chat.

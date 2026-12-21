@@ -1,10 +1,15 @@
 # HANDOFF — CMISS
 
-## CURRENT — M-06 final policy and trust audit — 2026-12-21
+## CURRENT — M-06 IN PROGRESS · final audit
+Owner-approved audit of 19d6b6a, AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. Protocol c82032b, evidence 8b42f0c. Q-M06-DATA-01 used. 327 tests passed. 296/342 ambiguities resolved under proxy assumptions, negative upper bounds. New case denied. D-08 stands. 11 PASS, V1c/e, V3b, V4c BLOCKED. See docs/m06-validation/final-audit/README.md.
+Q-M06-SCOPE pending. A authorize scoped engineering and validation execution closure only, preserve four dependencies and all safety gates. B retain integrated requirements and IN PROGRESS (current). See owner-decisions-required.md in audit package. Next reconcile owner answer or verify newly supplied issuer/producer/reviewer and timed evidence. Q-M05-ACCEPT A stands, M-03 partial, M-04/T-17 closed, M-07 not started. No trading or policy promotion.
+
+
+## Historical — M-06 final policy and trust audit — 2026-12-21
 Owner approved final audit priority. See docs/m06-validation/final-audit-brief.md. Preserve negative baseline, D-08 PASS, 11 PASS / 4 BLOCKED, all runtime gates and Q-M06-DATA-01 scope. Audit authority, adaptive policy and trust boundaries before further broad collection. M-06 IN PROGRESS; M-07 not started. Documentary audit only; no new tests or market requests.
 
 
-## CURRENT — M-06 expanded validation IN PROGRESS
+## Historical — M-06 expanded validation IN PROGRESS
 Q-M06-DATA-01 approved for free public read-only M-06 validation. Base 9f933be, protocol 820d0a5, implementation 896669f. 309 passed, 257 responses, 199760 bars. D-08 V2b PASS across three venues. V1c/e, V3b, V4c BLOCKED. Two new diagnostic NO_SIGNAL cases. Negative resolved technical evidence, portfolio inference inconclusive. See docs/m06-validation/expanded-validation/acceptance-matrix.md. Next ingest issuer and independently authenticated evidence, timely context and attributable policy review. Q-M05-ACCEPT A stands. M-03 partial, M-04/T-17 and scoped M-05 closed. No M-07, trading or production.
 
 
@@ -45,7 +50,7 @@ Authenticated offline replay now integrates eight domain contracts, two closed i
 ## M-05 authenticated offline replay increment — 2026-12-20
 Added `tools/m05_replay.py` and six negative cases in `tests/test_m05_replay.py`. Runtime-configured HMAC trust keys bind snapshot to request, expiry, identity, venue and deterministic indicator interpretation; replay always suppresses production signals. HMAC proves producer authentication only, not market truth. No production trust keys or independent identity evidence supplied. Technical/liquidity adapter is partial; remaining domains explicitly insufficient. New tests authored but NOT executed; local git network DNS unavailable, no full regression or positive replay verified. M-05 IN PROGRESS; M-04 CLOSED; M-06 NOT STARTED. No live market calls, costs or orders.
 
-## CURRENT HANDOFF — 2026-12-20 UTC (authoritative over historical entries)
+## Historical HANDOFF — 2026-12-20 UTC (authoritative over historical entries)
 - **M-04 ACCEPTED/CLOSED**, T-17 closed; keep historical reviewer-family/host-isolation limits as unverified, not as M-05 blockers. AAF fixed at `04e86fcba71291d4d1d14edb77787f9f9b35404c`.
 - **M-05 IN PROGRESS**, second offline increment saved: `tools/m05_assessments.py` and `tests/test_m05_assessments.py`; original NO_SIGNAL interface untouched. Eight evidence-linked domain assessments; actual analysis source accounting; per-source/domain conflict and uncertainty; timestamp/expiry guard; non-executable conditional Spot BUY only when a trusted runtime identity verifier attests the input, plus safety checks. Absence of either trusted identity verifier or trusted market-scenario verifier means NO_SIGNAL. No verified live identity, price-level provenance verifier or production assessment generator yet.
 - **Observed local scoped tests: 28 passed (7 baseline + 21 new)**, reproduced with source-verified M04 and baseline M05 modules plus source-matched new M05 implementation. This is not a full-repository regression or third-party independent validation; test-file source was locally reconstructed. See `docs/m05-progress.md`.

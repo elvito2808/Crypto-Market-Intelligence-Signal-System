@@ -1,0 +1,5 @@
+# Baseline diagnosis
+
+Preserve ../expanded-validation/evaluation.json. Nine negative resolved means. KuCoin hourly second half 4346 decisions, 774 candidates, 736 resolved, 14 untriggered, 24 indeterminate. Mean gross +0.00511%, net −0.29490%, profit factor 0.26976. At zero slippage with fees −0.19489%. Confirmation on shorter overlap −0.26491%. Exposure to censoring is real but best-case bounds remain negative.
+
+650 of 736 resolved expired, 65 stopped, 21 reached target. One interval frequently ends before either ATR barrier. This does not establish that extending duration helps. Price drift after selection is much smaller than the 30 bp approximate round trip. Requiring at least 60 bp ATR does not restore positive net expectancy. Lagged 24-bar drift and population volatility groups in expanded by_regime show negative resolved means throughout. Down high/low −33.76/−38.02 bp (29/15), flat −18.87/−33.24 (84/162), up −28.33/−31.59 (277/169). Small, dependent subgroups. No causal inference or validated optimum.
