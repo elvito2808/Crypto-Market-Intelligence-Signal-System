@@ -1,5 +1,6 @@
 """Offline domain checks. Contextual interpretations belong to the authenticated analyst."""
 from datetime import timedelta
+from tools.m06_policy import technical_view
 import re
 from decimal import Decimal
 from tools.indicators import calculate, corr
@@ -120,11 +121,7 @@ def technical(data, rows, identity, request):
         ema, atr, rsi, hist = (Decimal(m[k][-1]) for k in keys)
         require(atr > 0 and _decimal(candles[-1]['base_volume']) > 0, 'NO_VOLATILITY_OR_VOLUME')
         previous = _decimal(candles[-2]['close'])
-        direction = 'mixed'
-        if close > max(previous, ema) and hist > 0 and rsi > 50:
-            direction = 'bullish'
-        elif close < min(previous, ema) and hist < 0 and rsi < 50:
-            direction = 'bearish'
+        direction = technical_view(close, previous, ema, hist, rsi)
         results[source] = (direction, close, atr,
                            f"{data['interval']} close={close} previous={previous} EMA20={ema} "
                            f"MACD histogram={hist} RSI14={rsi} ATR14={atr}")

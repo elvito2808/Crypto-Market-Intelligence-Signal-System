@@ -1,0 +1,804 @@
+{
+  "records": [
+    {
+      "name": "kucoin",
+      "url": "https://api.kucoin.com/api/v2/symbols/SOL-USDT",
+      "started_at": "2026-12-21T08:20:30.860060Z",
+      "http": 200,
+      "sha256": "b455a60ef548bbdfb2a8a4f110e792c3f60f1aa8796677685153f2267be72ae4",
+      "server_date": "Mon, 21 Dec 2026 08:20:31 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:31.113303Z",
+      "size": 721,
+      "outcome": "RECEIVED",
+      "directory": "audit-ident"
+    },
+    {
+      "name": "binance",
+      "url": "https://api.binance.com/api/v3/exchangeInfo?symbol=SOLUSDT",
+      "started_at": "2026-12-21T08:20:30.860727Z",
+      "http": 200,
+      "sha256": "4d3bf6eb990e9be3bdc504e70ffd3b33abd9fdd13b031ce740eb9614985cc422",
+      "server_date": "Mon, 21 Dec 2026 08:20:30 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:20:31.068897Z",
+      "size": 5415,
+      "outcome": "RECEIVED",
+      "directory": "audit-ident"
+    },
+    {
+      "name": "gate",
+      "url": "https://api.gateio.ws/api/v4/spot/currency_pairs/SOL_USDT",
+      "started_at": "2026-12-21T08:20:30.861164Z",
+      "http": 200,
+      "sha256": "50371a7464416271d76c588116b8402fe5eaac3ff901a3f8f737839ac7b1b59f",
+      "server_date": "Mon, 21 Dec 2026 08:20:31 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:31.681480Z",
+      "size": 489,
+      "outcome": "RECEIVED",
+      "directory": "audit-ident"
+    },
+    {
+      "name": "issuer",
+      "url": "https://tether.to/en/tether-usdt-launches-on-solana/",
+      "started_at": "2026-12-21T08:20:30.861509Z",
+      "http": 403,
+      "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+      "server_date": "Mon, 21 Dec 2026 08:20:31 GMT",
+      "age": null,
+      "content_type": "text/plain; charset=UTF-8",
+      "received_at": "2026-12-21T08:20:31.096254Z",
+      "size": 17,
+      "outcome": "HTTP_ERROR",
+      "directory": "audit-ident"
+    },
+    {
+      "name": "history",
+      "url": "https://api.kucoin.com/api/v1/market/candles?symbol=SOL-USDT&type=1hour&startAt=1764547200&endAt=1765929599",
+      "started_at": "2026-12-21T08:20:31.069104Z",
+      "http": 200,
+      "sha256": "5539453edc8d6501b963f283dd793136bea31efe57a9e51eee4a945c8ee131c9",
+      "server_date": "Mon, 21 Dec 2026 08:20:31 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:31.295859Z",
+      "size": 30829,
+      "outcome": "RECEIVED",
+      "directory": "audit-ident"
+    },
+    {
+      "name": "news",
+      "url": "https://solana.com/news/rss.xml",
+      "started_at": "2026-12-21T08:20:31.683218Z",
+      "http": 200,
+      "sha256": "c83ef26b50f395ce7d0703f9abaff9b40d016d00fdf7c942e01d3953b9f1fbd8",
+      "server_date": "Mon, 21 Dec 2026 08:20:32 GMT",
+      "age": "94",
+      "content_type": "application/rss+xml; charset=utf-8",
+      "received_at": "2026-12-21T08:20:32.072527Z",
+      "size": 13875,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "chain",
+      "url": "https://api.llama.fi/v2/historicalChainTvl/Solana",
+      "started_at": "2026-12-21T08:20:31.683685Z",
+      "http": 200,
+      "sha256": "b7aadf6d3fb2e6d71675e55a9a1ccf71135627560ffcecab9f1eca03c84b5f23",
+      "server_date": "Mon, 21 Dec 2026 08:20:32 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:32.083172Z",
+      "size": 77501,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "solana",
+      "url": "https://api.coingecko.com/api/v3/coins/solana",
+      "started_at": "2026-12-21T08:20:31.684123Z",
+      "http": 200,
+      "sha256": "2107bf7e4275f041d04a15b6ddb9760ae5d7aae6ded3276e171dccfad28467a2",
+      "server_date": "Mon, 21 Dec 2026 08:20:31 GMT",
+      "age": null,
+      "content_type": "application/json; charset=utf-8",
+      "received_at": "2026-12-21T08:20:31.964265Z",
+      "size": 99403,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "secondary",
+      "url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+      "started_at": "2026-12-21T08:20:31.684641Z",
+      "http": 200,
+      "sha256": "ca3120e1aaf654fa22aea6eb472f66f6d03b58435f7d9baa832508aa3b27bd64",
+      "server_date": "Mon, 21 Dec 2026 06:58:25 GMT",
+      "age": "1326",
+      "content_type": "application/xml",
+      "received_at": "2026-12-21T08:20:32.025565Z",
+      "size": 17967,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "supply_final",
+      "url": "https://api.mainnet-beta.solana.com",
+      "started_at": "2026-12-21T08:20:31.964541Z",
+      "http": 200,
+      "sha256": "5057e5fe25471fd067cffa4257ea7d6bfa372dc0c1776da46386e4bb8dd6dd05",
+      "rpc": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "getSupply",
+        "params": [
+          {
+            "commitment": "finalized",
+            "excludeNonCirculatingAccountsList": true
+          }
+        ]
+      },
+      "server_date": "Mon, 21 Dec 2026 08:20:37 GMT",
+      "age": null,
+      "content_type": "application/json; charset=utf-8",
+      "received_at": "2026-12-21T08:20:38.158359Z",
+      "size": 219,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "epoch_final",
+      "url": "https://api.mainnet-beta.solana.com",
+      "started_at": "2026-12-21T08:20:32.025848Z",
+      "http": 200,
+      "sha256": "44c234db8a23f3fb4aa6047de777dfa89b49d5105399f224175398fa3791913e",
+      "rpc": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "getEpochInfo",
+        "params": [
+          {
+            "commitment": "finalized"
+          }
+        ]
+      },
+      "server_date": "Mon, 21 Dec 2026 08:20:32 GMT",
+      "age": null,
+      "content_type": "application/json; charset=utf-8",
+      "received_at": "2026-12-21T08:20:32.332147Z",
+      "size": 171,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "mint_final",
+      "url": "https://api.mainnet-beta.solana.com",
+      "started_at": "2026-12-21T08:20:32.072851Z",
+      "http": 200,
+      "sha256": "be63a50710461e03d59094680f8640fb1819008e8a5eef09f62837934d0a4654",
+      "rpc": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "getTokenSupply",
+        "params": [
+          "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          {
+            "commitment": "finalized"
+          }
+        ]
+      },
+      "server_date": "Mon, 21 Dec 2026 08:20:31 GMT",
+      "age": null,
+      "content_type": "application/json; charset=utf-8",
+      "received_at": "2026-12-21T08:20:32.336335Z",
+      "size": 203,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "perp",
+      "url": "https://api-futures.kucoin.com/api/v1/contracts/SOLUSDTM",
+      "started_at": "2026-12-21T08:20:32.084016Z",
+      "http": 200,
+      "sha256": "eaf510a713436bd2e5c06ea1a60648bc13337c8ea1098aa973b89c9f23a2e901",
+      "server_date": "Mon, 21 Dec 2026 08:20:32 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:32.441020Z",
+      "size": 2103,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "funding",
+      "url": "https://api-futures.kucoin.com/api/v1/funding-rate/SOLUSDTM/current",
+      "started_at": "2026-12-21T08:20:32.332372Z",
+      "http": 200,
+      "sha256": "b9c08ade7b8743e08e8bc6ffd72193886b9fd1f15cd1620642f845521401091b",
+      "server_date": "Mon, 21 Dec 2026 08:20:32 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:32.908721Z",
+      "size": 264,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "fees",
+      "url": "https://api.llama.fi/summary/fees/solana",
+      "started_at": "2026-12-21T08:20:32.336510Z",
+      "http": 200,
+      "sha256": "e1c4dde3fae27eaa8b336333616ca3952403ccdd5e702ff9d7644baaa00b1c54",
+      "server_date": "Mon, 21 Dec 2026 08:20:33 GMT",
+      "age": null,
+      "content_type": "application/json; charset=utf-8",
+      "received_at": "2026-12-21T08:20:33.276796Z",
+      "size": 136178,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "bank",
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/10.json",
+      "started_at": "2026-12-21T08:20:32.441300Z",
+      "http": 200,
+      "sha256": "4854b8971aff15126794c5dc559b2c8456590bb203ff0d19864ef0006c4e8971",
+      "server_date": "Mon, 21 Dec 2026 08:20:32 GMT",
+      "age": null,
+      "content_type": "application/json;charset=utf-8",
+      "received_at": "2026-12-21T08:20:32.928484Z",
+      "size": 2840,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "status",
+      "url": "https://status.solana.com/api/v2/incidents.json",
+      "started_at": "2026-12-21T08:20:32.908879Z",
+      "http": 200,
+      "sha256": "7f93d46ec9765bd55b2aaaee7002841247b2270d9238202a268ee198f88ff281",
+      "server_date": "Mon, 21 Dec 2026 08:20:22 GMT",
+      "age": "11",
+      "content_type": "application/json; charset=utf-8",
+      "received_at": "2026-12-21T08:20:33.197505Z",
+      "size": 64055,
+      "outcome": "RECEIVED",
+      "directory": "audit-context"
+    },
+    {
+      "name": "kucoin-SOL-5m",
+      "url": "https://api.kucoin.com/api/v1/market/candles?symbol=SOL-USDT&type=5min&startAt=1797822000&endAt=1797841199",
+      "started_at": "2026-12-21T08:20:38.160568Z",
+      "http": 200,
+      "sha256": "b164bec3b4e3620d429751e858f240d953be16f2acc9245feca20cf394ddc1c4",
+      "server_date": "Mon, 21 Dec 2026 08:20:38 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:38.385212Z",
+      "size": 4622,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "kucoin-SOL-1m",
+      "url": "https://api.kucoin.com/api/v1/market/candles?symbol=SOL-USDT&type=1min&startAt=1797837360&endAt=1797841199",
+      "started_at": "2026-12-21T08:20:38.160995Z",
+      "http": 200,
+      "sha256": "960e65fb61a523cbdd1ce1a7a25b8d4611e261e9cf31436c61ca4f9d9d205666",
+      "server_date": "Mon, 21 Dec 2026 08:20:38 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:38.397489Z",
+      "size": 4505,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "kucoin-BTC-5m",
+      "url": "https://api.kucoin.com/api/v1/market/candles?symbol=BTC-USDT&type=5min&startAt=1797822000&endAt=1797841199",
+      "started_at": "2026-12-21T08:20:38.161478Z",
+      "http": 200,
+      "sha256": "ea459e95e854f36281fe91b163f94f7a1c75767fbcd24b55fdf83874d4b323fa",
+      "server_date": "Mon, 21 Dec 2026 08:20:38 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:38.376090Z",
+      "size": 5632,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "kucoin-BTC-1m",
+      "url": "https://api.kucoin.com/api/v1/market/candles?symbol=BTC-USDT&type=1min&startAt=1797837360&endAt=1797841199",
+      "started_at": "2026-12-21T08:20:38.163888Z",
+      "http": 200,
+      "sha256": "d46ce0d361bc7383213b27b536d24d275139a5325b03d9d9866db0f8980bc52f",
+      "server_date": "Mon, 21 Dec 2026 08:20:38 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:38.400025Z",
+      "size": 5511,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "binance-SOL-5m",
+      "url": "https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=5m&startTime=1797822000000&endTime=1797841199999&limit=1000",
+      "started_at": "2026-12-21T08:20:38.376253Z",
+      "http": 200,
+      "sha256": "8cc5cccf6e6e00b618b5b269c296cbf99fade2e91421a109ca730dd1cb2ba3f1",
+      "server_date": "Mon, 21 Dec 2026 08:20:38 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:20:38.572983Z",
+      "size": 10348,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "binance-SOL-1m",
+      "url": "https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=1m&startTime=1797837360000&endTime=1797841199999&limit=1000",
+      "started_at": "2026-12-21T08:20:38.385638Z",
+      "http": 200,
+      "sha256": "67bbafe32ee77fb9322fec4f5114ee700fd4e229a2c987762b94aed1f8c0b098",
+      "server_date": "Mon, 21 Dec 2026 08:20:38 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:20:38.594077Z",
+      "size": 10082,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "binance-BTC-5m",
+      "url": "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=5m&startTime=1797822000000&endTime=1797841199999&limit=1000",
+      "started_at": "2026-12-21T08:20:38.397641Z",
+      "http": 200,
+      "sha256": "fbcbf07cd852affee442a9a0a30fb58e41a546c78817d7646a37e6674bb1e455",
+      "server_date": "Mon, 21 Dec 2026 08:20:38 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:20:38.731337Z",
+      "size": 11066,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "binance-BTC-1m",
+      "url": "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1797837360000&endTime=1797841199999&limit=1000",
+      "started_at": "2026-12-21T08:20:38.400260Z",
+      "http": 200,
+      "sha256": "00aebc1ac099cd281fa646fffabe92aed2b668157339c954698619b4905eac3c",
+      "server_date": "Mon, 21 Dec 2026 08:20:38 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:20:38.606143Z",
+      "size": 10813,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "gate-SOL-5m",
+      "url": "https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=SOL_USDT&interval=5m&from=1797822000&to=1797841199",
+      "started_at": "2026-12-21T08:20:38.573275Z",
+      "http": 200,
+      "sha256": "fe2b15ec2d7fbfcefdb60edccdced052ac55dd1c7af57b886a2ba060018cd8a2",
+      "server_date": "Mon, 21 Dec 2026 08:20:38 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:38.810039Z",
+      "size": 5537,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "gate-SOL-1m",
+      "url": "https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=SOL_USDT&interval=1m&from=1797837360&to=1797841199",
+      "started_at": "2026-12-21T08:20:38.594285Z",
+      "http": 200,
+      "sha256": "9815c80ca7ae55964b374e0bc18bfb265fc5a17bd48d09a3c6f6e672686ed6b4",
+      "server_date": "Mon, 21 Dec 2026 08:20:39 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:39.465966Z",
+      "size": 5466,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "gate-BTC-5m",
+      "url": "https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=BTC_USDT&interval=5m&from=1797822000&to=1797841199",
+      "started_at": "2026-12-21T08:20:38.606341Z",
+      "http": 200,
+      "sha256": "4b6147dd37e1c0179b9e1bb44317006f27ca9fb381f1e5b56f8dac7f072461bc",
+      "server_date": "Mon, 21 Dec 2026 08:20:39 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:39.349752Z",
+      "size": 6019,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "gate-BTC-1m",
+      "url": "https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=BTC_USDT&interval=1m&from=1797837360&to=1797841199",
+      "started_at": "2026-12-21T08:20:38.731530Z",
+      "http": 200,
+      "sha256": "5d891a2c5bca80edac0dbb3645165ec630008e257740d903a990a6249ae9f536",
+      "server_date": "Mon, 21 Dec 2026 08:20:39 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:39.748488Z",
+      "size": 5926,
+      "outcome": "RECEIVED",
+      "directory": "audit-bars"
+    },
+    {
+      "name": "kucoin",
+      "url": "https://api.kucoin.com/api/v1/market/orderbook/level2_20?symbol=SOL-USDT",
+      "started_at": "2026-12-21T08:20:39.749615Z",
+      "http": 200,
+      "sha256": "2d79a229e9645af84ac53dd656a3f56e2838b0b1153348be8a8439067ddb8bee",
+      "server_date": "Mon, 21 Dec 2026 08:20:39 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:39.976960Z",
+      "size": 833,
+      "outcome": "RECEIVED",
+      "directory": "audit-book"
+    },
+    {
+      "name": "binance",
+      "url": "https://api.binance.com/api/v3/depth?symbol=SOLUSDT&limit=20",
+      "started_at": "2026-12-21T08:20:39.750019Z",
+      "http": 200,
+      "sha256": "ffde0957c6d815d0c93699d955cff03de219abfaa7eb1f941aba3a5c8744fb66",
+      "server_date": "Mon, 21 Dec 2026 08:20:40 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:20:40.211116Z",
+      "size": 1290,
+      "outcome": "RECEIVED",
+      "directory": "audit-book"
+    },
+    {
+      "name": "gate",
+      "url": "https://api.gateio.ws/api/v4/spot/order_book?currency_pair=SOL_USDT&limit=20",
+      "started_at": "2026-12-21T08:20:39.750401Z",
+      "http": 200,
+      "sha256": "1f029b4cc56089776b424aa726cdefce0d66c84e869ed13505e9a02b015e8926",
+      "server_date": "Mon, 21 Dec 2026 08:20:40 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:40.471639Z",
+      "size": 803,
+      "outcome": "RECEIVED",
+      "directory": "audit-book"
+    },
+    {
+      "name": "ticker",
+      "url": "https://api.kucoin.com/api/v1/market/allTickers",
+      "started_at": "2026-12-21T08:20:39.750758Z",
+      "http": 200,
+      "sha256": "0e9c6821175db2d8f1f46047908546b33cabe67f7c115f67ea4a24bb725b235d",
+      "server_date": "Mon, 21 Dec 2026 08:20:39 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:20:40.250138Z",
+      "size": 539907,
+      "outcome": "RECEIVED",
+      "directory": "audit-book"
+    }
+  ],
+  "diagnostic": {
+    "cutoff": "2026-12-21T08:20:40.471639Z",
+    "bar_end": "2026-12-21T08:20:00Z",
+    "ticker_age": 0.5836389064788818,
+    "fee": "0.001",
+    "venues": {
+      "kucoin": {
+        "ask": "58.39463",
+        "bid": "58.35714",
+        "impact_pct": [
+          "0.04219633373308206270344354977",
+          "0.004900616860863605209047292666"
+        ],
+        "age": 0.578639030456543,
+        "fresh": true,
+        "spread": "0.01",
+        "top_covers": false,
+        "round_trip": "0.17424177",
+        "5m": {
+          "gaps": [
+            [],
+            []
+          ],
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "24.48965967496962396386664584073556",
+          "ema20": "59.06969869851562109280663375837656",
+          "histogram": "-0.05292361147316744272743526369010523",
+          "r": "0.7391879005859192594251549259",
+          "split": [
+            "0.6889028706980249152451240229",
+            "0.7958671681081799126994688556"
+          ],
+          "volatility": "0.1477818713309813464312003833123600"
+        },
+        "1m": {
+          "gaps": [
+            [],
+            []
+          ],
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "19.38266941386614639467905078871338",
+          "ema20": "58.88540955479338525332265786702534",
+          "histogram": "-0.06172526110255546875863741344218302",
+          "r": "0.6212411070371115585050462284",
+          "split": [
+            "0.6678008939037805458253594997",
+            "0.6248854211632415194798460074"
+          ],
+          "volatility": "0.1291820929520383095445696333176634"
+        }
+      },
+      "binance": {
+        "ask": "58.43000000",
+        "bid": "58.42000000",
+        "impact_pct": [
+          "0",
+          "0"
+        ],
+        "age": null,
+        "fresh": false,
+        "spread": "0.01000000",
+        "top_covers": true,
+        "round_trip": null,
+        "5m": {
+          "gaps": [
+            [],
+            []
+          ],
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "25.24006920963671409635747960934861",
+          "ema20": "59.07288751892781584841770105438329",
+          "histogram": "-0.05119190111543544994109230768252866",
+          "r": "0.7662918640086677527966768281",
+          "split": [
+            "0.7071835356046195504382540301",
+            "0.8259633006422143920303166395"
+          ],
+          "volatility": "0.1565229316555785241875861768274352"
+        },
+        "1m": {
+          "gaps": [
+            [],
+            []
+          ],
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "24.99955031078253143258208829172534",
+          "ema20": "58.88916787786889139198844842751241",
+          "histogram": "-0.06206670960759699116657955824415325",
+          "r": "0.7586430555746306874485289109",
+          "split": [
+            "0.6913557758413755875544727564",
+            "0.8068373788714920786080029739"
+          ],
+          "volatility": "0.1593775372151829046715804506007002"
+        }
+      },
+      "gate": {
+        "ask": "58.43",
+        "bid": "58.4",
+        "impact_pct": [
+          "0",
+          "0"
+        ],
+        "age": 0.8516390323638916,
+        "fresh": true,
+        "spread": "0.03",
+        "top_covers": true,
+        "round_trip": null,
+        "5m": {
+          "gaps": [
+            [],
+            []
+          ],
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "25.00021702855000109599028957558021",
+          "ema20": "59.07412058402247859924610646477272",
+          "histogram": "-0.05139134657586753661787917057507925",
+          "r": "0.7510848111696453575681963274",
+          "split": [
+            "0.6940721340256537974273599899",
+            "0.8082257350854899003295147694"
+          ],
+          "volatility": "0.1597342378360239913106484439692497"
+        },
+        "1m": {
+          "gaps": [
+            [],
+            []
+          ],
+          "state": "ABSTAIN",
+          "rsi45": false,
+          "rsi55": false,
+          "rsi14": "25.50806349018833322309564718599422",
+          "ema20": "58.88949031183227058854704579995975",
+          "histogram": "-0.06246012132704695939354941505787634",
+          "r": "0.7428848291449898562242259717",
+          "split": [
+            "0.7286886630317506011822891298",
+            "0.7766976002891333837241518195"
+          ],
+          "volatility": "0.1558614631187426183893842134446735"
+        }
+      }
+    },
+    "production_authorized": false,
+    "status": "NO_SIGNAL",
+    "reason": "No authenticated producer or complete material context",
+    "admitted_sources": [],
+    "diagnostic_sources": [
+      "kucoin",
+      "binance",
+      "gate"
+    ]
+  },
+  "plan": {
+    "asset": "SOL-USDT",
+    "market": "SPOT",
+    "as_of": "2026-12-21T08:20:40.471639Z",
+    "identity_status": "REQUIRE_EXTERNAL_VERIFICATION",
+    "identity_approved": false,
+    "signal_status": "NO_SIGNAL",
+    "horizon": "intraday",
+    "horizon_reason": "Candidate from provided candle interval; no measured trading suitability or confirmed identity.",
+    "coverage": {
+      "registered": [
+        "kucoin",
+        "binance",
+        "gate"
+      ],
+      "selected": [
+        "kucoin",
+        "binance",
+        "gate"
+      ],
+      "attempted": [
+        "kucoin",
+        "binance",
+        "gate"
+      ],
+      "successful": [
+        "kucoin",
+        "binance",
+        "gate"
+      ],
+      "used_for_comparison": [],
+      "failed": [],
+      "excluded": []
+    },
+    "source_outcomes": [
+      {
+        "source_id": "kucoin",
+        "status": "OK",
+        "reason": null
+      },
+      {
+        "source_id": "binance",
+        "status": "OK",
+        "reason": null
+      },
+      {
+        "source_id": "gate",
+        "status": "OK",
+        "reason": null
+      }
+    ],
+    "analysis_used_sources": null,
+    "domains": [
+      {
+        "domain": "technical",
+        "state": "SELECT",
+        "reason": "Input observation available for planning; no indicator interpretation has run.",
+        "evidence_ids": [
+          "kucoin-SOL-5m",
+          "binance-SOL-5m",
+          "gate-SOL-5m"
+        ],
+        "direction": "unknown"
+      },
+      {
+        "domain": "fundamental",
+        "state": "DEFER",
+        "reason": "No sufficiently validated, usable source evidence supplied.",
+        "evidence_ids": [],
+        "direction": "unknown"
+      },
+      {
+        "domain": "on_chain",
+        "state": "DEFER",
+        "reason": "No sufficiently validated, usable source evidence supplied.",
+        "evidence_ids": [],
+        "direction": "unknown"
+      },
+      {
+        "domain": "derivatives",
+        "state": "DEFER",
+        "reason": "No sufficiently validated, usable source evidence supplied.",
+        "evidence_ids": [],
+        "direction": "unknown"
+      },
+      {
+        "domain": "liquidity",
+        "state": "SELECT",
+        "reason": "Input observation available for planning; no indicator interpretation has run.",
+        "evidence_ids": [
+          "book-gate"
+        ],
+        "direction": "unknown"
+      },
+      {
+        "domain": "news",
+        "state": "DEFER",
+        "reason": "No sufficiently validated, usable source evidence supplied.",
+        "evidence_ids": [],
+        "direction": "unknown"
+      },
+      {
+        "domain": "macro",
+        "state": "DEFER",
+        "reason": "No sufficiently validated, usable source evidence supplied.",
+        "evidence_ids": [],
+        "direction": "unknown"
+      },
+      {
+        "domain": "regime",
+        "state": "DEFER",
+        "reason": "No sufficiently validated, usable source evidence supplied.",
+        "evidence_ids": [],
+        "direction": "unknown"
+      }
+    ]
+  },
+  "admission": {
+    "scenario_status": "NO_SIGNAL",
+    "replay_scenario_status": "NO_SIGNAL",
+    "production_authorized": false,
+    "offline_hypothesis": null,
+    "missing_data": [
+      "UNAUTHENTICATED_SNAPSHOT"
+    ],
+    "entry_condition": null,
+    "invalidation": null,
+    "stop": null,
+    "targets": null,
+    "risk_assumptions": null,
+    "expiry": null
+  },
+  "priorities": {
+    "technical": "essential",
+    "fundamental": "context",
+    "on_chain": "context",
+    "derivatives": "context",
+    "liquidity": "essential",
+    "news": "review",
+    "macro": "context",
+    "regime": "material"
+  }
+}

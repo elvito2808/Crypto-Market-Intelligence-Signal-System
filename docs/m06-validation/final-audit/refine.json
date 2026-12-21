@@ -1,0 +1,2221 @@
+{
+  "records": [
+    {
+      "name": "gate-5m-1795442400-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795442698&to=1795442700&limit=1000",
+      "started_at": "2026-12-21T08:24:48.435760Z",
+      "http": 200,
+      "sha256": "cc619f3f014e5de5af7c5a61beb523b5b5b9bd568560d5f9709eaad6cb221799",
+      "server_date": "Mon, 21 Dec 2026 08:24:49 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:24:49.214576Z",
+      "size": 2044,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795442400-edge1",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795442400&to=1795442530&limit=1000",
+      "started_at": "2026-12-21T08:24:49.815100Z",
+      "http": 200,
+      "sha256": "63cfef0b0b541020f8409264e697fea56d7db3e232c372a819ed7f4906dd61d8",
+      "server_date": "Mon, 21 Dec 2026 08:24:50 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:24:50.470742Z",
+      "size": 185649,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795444800-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795445098&to=1795445100&limit=1000",
+      "started_at": "2026-12-21T08:24:51.075408Z",
+      "http": 200,
+      "sha256": "c2dec0cce2b174f101b826a9cd98fc6a7900cd7c0297a136cdb196df5e80b396",
+      "server_date": "Mon, 21 Dec 2026 08:24:51 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:24:51.851981Z",
+      "size": 560,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795746300-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795746598&to=1795746600&limit=1000",
+      "started_at": "2026-12-21T08:24:52.454883Z",
+      "http": 200,
+      "sha256": "b2acce0bccbe0b7b0004688d796a7f568bd4db1b5254a6b442a5ac5742b1ff5a",
+      "server_date": "Mon, 21 Dec 2026 08:24:53 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:24:53.279404Z",
+      "size": 188,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796303100-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796303398&to=1796303400&limit=1000",
+      "started_at": "2026-12-21T08:24:53.883410Z",
+      "http": 200,
+      "sha256": "7e4e97723e453504edcd1b67e362b35856f62ed957fd2b2aceccefa34126e386",
+      "server_date": "Mon, 21 Dec 2026 08:24:54 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:24:54.665852Z",
+      "size": 2222,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796333100-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796333398&to=1796333400&limit=1000",
+      "started_at": "2026-12-21T08:24:55.270512Z",
+      "http": 200,
+      "sha256": "917dfea1c668638ef5967c781a731118b93965e94b22c71aa740224b1b173efd",
+      "server_date": "Mon, 21 Dec 2026 08:24:55 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:24:56.033233Z",
+      "size": 1119,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796366700-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796366998&to=1796367000&limit=1000",
+      "started_at": "2026-12-21T08:24:56.635850Z",
+      "http": 200,
+      "sha256": "0dc97131e3b62e5af86a48327905cfd74c22754503ef7ce9df7d35b1039483b1",
+      "server_date": "Mon, 21 Dec 2026 08:24:57 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:24:57.402871Z",
+      "size": 4794,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796522100-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796522398&to=1796522400&limit=1000",
+      "started_at": "2026-12-21T08:24:58.004228Z",
+      "http": 200,
+      "sha256": "685d2f05d1fae329b391ef680d3670e8869e952e673e141a1b501aab314b6928",
+      "server_date": "Mon, 21 Dec 2026 08:24:58 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:24:58.743641Z",
+      "size": 557,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796560200-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796560498&to=1796560500&limit=1000",
+      "started_at": "2026-12-21T08:24:59.347610Z",
+      "http": 200,
+      "sha256": "8dbdebd5f3c75024c41aa38a4dc7a42f2bc61de735496f4ec5f268daf8a53faf",
+      "server_date": "Mon, 21 Dec 2026 08:25:00 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:25:00.507071Z",
+      "size": 374,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796560200-edge1",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796560200&to=1796560277&limit=1000",
+      "started_at": "2026-12-21T08:25:01.107565Z",
+      "http": 200,
+      "sha256": "24dbfeccc93f1b1ed6c0333a5789a5fa3373881e9644568cf5c9b2511061c936",
+      "server_date": "Mon, 21 Dec 2026 08:25:01 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:25:02.131381Z",
+      "size": 52752,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796561100-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796561398&to=1796561400&limit=1000",
+      "started_at": "2026-12-21T08:25:02.733567Z",
+      "http": 200,
+      "sha256": "dc5f04151ec859b23d60464a0d6ad3d797f2ea2db885303066f14285a0beed03",
+      "server_date": "Mon, 21 Dec 2026 08:25:03 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:25:03.407329Z",
+      "size": 373,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796694300-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796694598&to=1796694600&limit=1000",
+      "started_at": "2026-12-21T08:25:04.008183Z",
+      "http": 200,
+      "sha256": "4a278d6ac0d98418a213b02155b77ed638ebfca0bced7391e0c40d9b7e55bad1",
+      "server_date": "Mon, 21 Dec 2026 08:25:04 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:25:04.736758Z",
+      "size": 371,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796772000-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796772298&to=1796772300&limit=1000",
+      "started_at": "2026-12-21T08:25:05.337560Z",
+      "http": 200,
+      "sha256": "96864953223cef9c477392ab64583e0c045e3417bc5ceab18f1e40a7ceafc833",
+      "server_date": "Mon, 21 Dec 2026 08:25:05 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:25:06.052382Z",
+      "size": 187,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796820300-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796820598&to=1796820600&limit=1000",
+      "started_at": "2026-12-21T08:25:06.653356Z",
+      "http": 200,
+      "sha256": "94c58e4d330498efddb67dc70f26181a09ed3c90777998dfc1fdeab5116ef2d5",
+      "server_date": "Mon, 21 Dec 2026 08:25:07 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:25:07.441636Z",
+      "size": 373,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796882700-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796882998&to=1796883000&limit=1000",
+      "started_at": "2026-12-21T08:25:08.042530Z",
+      "http": 200,
+      "sha256": "ee89e0398d552e0cf94320a36a0d784e688319b05a8e8844e4af1291953f7e5f",
+      "server_date": "Mon, 21 Dec 2026 08:25:08 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:25:08.847145Z",
+      "size": 188,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796909400-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796909698&to=1796909700&limit=1000",
+      "started_at": "2026-12-21T08:25:09.456189Z",
+      "http": 200,
+      "sha256": "b700237b92d8d010bf85277abe49258a51ffac0113cd3be455e43464b646ccec",
+      "server_date": "Mon, 21 Dec 2026 08:25:10 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:25:10.193113Z",
+      "size": 556,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796909400-edge1",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796909400&to=1796909435&limit=1000",
+      "started_at": "2026-12-21T08:25:10.793450Z",
+      "http": 200,
+      "sha256": "5897db2d5ee1e39e304b31b69f770b2deff491948d72c65e6eb968ed0e25b341",
+      "server_date": "Mon, 21 Dec 2026 08:25:11 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:25:11.479119Z",
+      "size": 163523,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1797115500-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1797115798&to=1797115800&limit=1000",
+      "started_at": "2026-12-21T08:25:12.081150Z",
+      "http": 200,
+      "sha256": "d5a6bf6d65bf54e77248dc76cff988ffadd0d4df5a32cb6c31c7f56460309a61",
+      "server_date": "Mon, 21 Dec 2026 08:25:12 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:25:12.309287Z",
+      "size": 373,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1797276900-edge0",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1797277198&to=1797277200&limit=1000",
+      "started_at": "2026-12-21T08:25:12.910006Z",
+      "http": 200,
+      "sha256": "7f207071f7b0bf14116a125a7f88397e5da8922f098c137a375775a84a124ddf",
+      "server_date": "Mon, 21 Dec 2026 08:25:13 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:25:13.544086Z",
+      "size": 187,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795366800",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795366800&to=1795367099&limit=1000",
+      "started_at": "2026-12-21T08:22:36.640298Z",
+      "http": 200,
+      "sha256": "d728b0d0c3822fab2a420167467f9dbd141b2925be4c9deff2855a024fa2aec6",
+      "server_date": "Mon, 21 Dec 2026 08:22:39 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:39.706781Z",
+      "size": 26189,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795381500",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795381500&to=1795381799&limit=1000",
+      "started_at": "2026-12-21T08:22:40.357389Z",
+      "http": 200,
+      "sha256": "5336a9b2b7822b73764f49fae50c96db3f8943ae497f99086c6fb8f439d74970",
+      "server_date": "Mon, 21 Dec 2026 08:22:41 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:41.453896Z",
+      "size": 74662,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795384800",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795384800&to=1795385099&limit=1000",
+      "started_at": "2026-12-21T08:22:42.104624Z",
+      "http": 200,
+      "sha256": "5efdc3744c7c37397752eac2e9c44521bf55468cec4ca3b7bbc1d66fc1d6746c",
+      "server_date": "Mon, 21 Dec 2026 08:22:42 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:43.114710Z",
+      "size": 41382,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795435800",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795435800&to=1795436099&limit=1000",
+      "started_at": "2026-12-21T08:22:43.765450Z",
+      "http": 200,
+      "sha256": "554e0f2579dd113d1718eeb24fba584d61706be092d46ffae5de6dc7271a6911",
+      "server_date": "Mon, 21 Dec 2026 08:22:44 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:45.180725Z",
+      "size": 30477,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795442400",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795442400&to=1795442699&limit=1000",
+      "started_at": "2026-12-21T08:22:45.831245Z",
+      "http": 200,
+      "sha256": "2822f45abbb59d453ae6bfed4968924d306f825eed48e8eb1159be12e5c73fdf",
+      "server_date": "Mon, 21 Dec 2026 08:22:46 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:47.206405Z",
+      "size": 185885,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795444800",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795444800&to=1795445099&limit=1000",
+      "started_at": "2026-12-21T08:22:47.857691Z",
+      "http": 200,
+      "sha256": "f6ceb380ca429575745be9fd3485030f5471cc21a90da3f6c7ac01fa76f88b53",
+      "server_date": "Mon, 21 Dec 2026 08:22:48 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:49.040528Z",
+      "size": 135219,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795611900",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795611900&to=1795612199&limit=1000",
+      "started_at": "2026-12-21T08:22:49.691949Z",
+      "http": 200,
+      "sha256": "e020b3c66a2c46409b469a0a0efaa2880b73b4fe61a31390774889492cd3a087",
+      "server_date": "Mon, 21 Dec 2026 08:22:50 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:50.994552Z",
+      "size": 35629,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795683000",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795683000&to=1795683299&limit=1000",
+      "started_at": "2026-12-21T08:22:51.645470Z",
+      "http": 200,
+      "sha256": "ba68fd96a328235b551b9ab6bfe620c6ea63eb97d552b470bd70ade2ce542ada",
+      "server_date": "Mon, 21 Dec 2026 08:22:52 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:52.579760Z",
+      "size": 40675,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795694400",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795694400&to=1795694699&limit=1000",
+      "started_at": "2026-12-21T08:22:53.230645Z",
+      "http": 200,
+      "sha256": "6af95ecd352ff153616c266c2699c4416739658479494300e6339ec5c66f03a3",
+      "server_date": "Mon, 21 Dec 2026 08:22:53 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:54.249445Z",
+      "size": 62505,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795729800",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795729800&to=1795730099&limit=1000",
+      "started_at": "2026-12-21T08:22:54.900161Z",
+      "http": 200,
+      "sha256": "5e904700d0527b5d3707dff98c85154191df6a17a595162972ba581c034237e5",
+      "server_date": "Mon, 21 Dec 2026 08:22:55 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:55.914765Z",
+      "size": 24309,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795746300",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795746300&to=1795746599&limit=1000",
+      "started_at": "2026-12-21T08:22:56.565150Z",
+      "http": 200,
+      "sha256": "3a5fa1c48511ecdec70aeefb29438bb0b7e0c0729494b7a488f0dba6de8bf475",
+      "server_date": "Mon, 21 Dec 2026 08:22:57 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:58.048078Z",
+      "size": 74210,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795860900",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795860900&to=1795861199&limit=1000",
+      "started_at": "2026-12-21T08:22:58.698837Z",
+      "http": 200,
+      "sha256": "4ab468f3577cd8e05fdc12fa7bfd26a6461231c74cc37df20786174a66bb6d5a",
+      "server_date": "Mon, 21 Dec 2026 08:22:59 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:59.558234Z",
+      "size": 30625,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796043000",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796043000&to=1796043299&limit=1000",
+      "started_at": "2026-12-21T08:23:00.208609Z",
+      "http": 200,
+      "sha256": "161a0b7c025e28d25de39bc7b91d0219fc85a507dc23fe251653b6ccc02440a3",
+      "server_date": "Mon, 21 Dec 2026 08:23:01 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:01.586565Z",
+      "size": 59494,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796045400",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796045400&to=1796045699&limit=1000",
+      "started_at": "2026-12-21T08:23:02.237607Z",
+      "http": 200,
+      "sha256": "97d8911c56d76d643fee0392cc24e2912d8ff395a722e7fcf5fbd6f5e12368d2",
+      "server_date": "Mon, 21 Dec 2026 08:23:03 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:03.441186Z",
+      "size": 38615,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796150100",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796150100&to=1796150399&limit=1000",
+      "started_at": "2026-12-21T08:23:04.093612Z",
+      "http": 200,
+      "sha256": "d08d094421b080ce3900c31b50dc017e37c36c1a6593957f6af3f565561a1c64",
+      "server_date": "Mon, 21 Dec 2026 08:23:04 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:05.337610Z",
+      "size": 55591,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796179500",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796179500&to=1796179799&limit=1000",
+      "started_at": "2026-12-21T08:23:05.989176Z",
+      "http": 200,
+      "sha256": "7261d0ba346eb253979507de608708b02fa7909b660fac12b62d914a568d1c4c",
+      "server_date": "Mon, 21 Dec 2026 08:23:07 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:07.254326Z",
+      "size": 19721,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796272200",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796272200&to=1796272499&limit=1000",
+      "started_at": "2026-12-21T08:23:07.905518Z",
+      "http": 200,
+      "sha256": "63dc3a718fdb146db0d050ad3436903a4e438d6cffe7b00482725fa92ca11e99",
+      "server_date": "Mon, 21 Dec 2026 08:23:08 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:08.958165Z",
+      "size": 27639,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796303100",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796303100&to=1796303399&limit=1000",
+      "started_at": "2026-12-21T08:23:09.610296Z",
+      "http": 200,
+      "sha256": "a6b12ac4df8b454c921260dac25391167e166e4e44b732617cdb28dd4de8518d",
+      "server_date": "Mon, 21 Dec 2026 08:23:10 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:10.707842Z",
+      "size": 73079,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796328900",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796328900&to=1796329199&limit=1000",
+      "started_at": "2026-12-21T08:23:11.358568Z",
+      "http": 200,
+      "sha256": "ea5ecd99b57a83e502ef6a6c3d7802ab4b10210ca2e8dc9ca270a6333996545a",
+      "server_date": "Mon, 21 Dec 2026 08:23:12 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:12.668878Z",
+      "size": 98534,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796333100",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796333100&to=1796333399&limit=1000",
+      "started_at": "2026-12-21T08:23:13.319785Z",
+      "http": 200,
+      "sha256": "ef2f1176a4f0dac1e9f778e211cf067250ad0d865057e15094447254a751905f",
+      "server_date": "Mon, 21 Dec 2026 08:23:13 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:13.727097Z",
+      "size": 184251,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796366700",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796366700&to=1796366999&limit=1000",
+      "started_at": "2026-12-21T08:23:14.378383Z",
+      "http": 200,
+      "sha256": "9b0df67a69d5f2fc290d0b670eea4bc439b681e5388c67dccd4e7755a8ef0e2e",
+      "server_date": "Mon, 21 Dec 2026 08:23:14 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:15.446737Z",
+      "size": 170701,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796367600",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796367600&to=1796367899&limit=1000",
+      "started_at": "2026-12-21T08:23:16.097876Z",
+      "http": 200,
+      "sha256": "e0914dd46740000d2f5d04ee7a73706307bfc88620a398854d478f2fb7c0b18f",
+      "server_date": "Mon, 21 Dec 2026 08:23:17 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:17.589415Z",
+      "size": 184266,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796522100",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796522100&to=1796522399&limit=1000",
+      "started_at": "2026-12-21T08:23:18.240611Z",
+      "http": 200,
+      "sha256": "0ff3dd2e6c7373952265ef4b371d2fdcdf39a32e0317bd3420a529d64111225c",
+      "server_date": "Mon, 21 Dec 2026 08:23:19 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:20.043808Z",
+      "size": 101541,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796522700",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796522700&to=1796522999&limit=1000",
+      "started_at": "2026-12-21T08:23:20.695026Z",
+      "http": 200,
+      "sha256": "65d08d5b78fd109094a5d3f341e0de3af7e052fa6d94b726e716f67328f07497",
+      "server_date": "Mon, 21 Dec 2026 08:23:21 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:21.899096Z",
+      "size": 173043,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796544300",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796544300&to=1796544599&limit=1000",
+      "started_at": "2026-12-21T08:23:22.550215Z",
+      "http": 200,
+      "sha256": "c1d691bff2c57403676139802f150a2d51e4df3377d1eebedd72b6e5d634f0b7",
+      "server_date": "Mon, 21 Dec 2026 08:23:22 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:22.956057Z",
+      "size": 51996,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796552700",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796552700&to=1796552999&limit=1000",
+      "started_at": "2026-12-21T08:23:23.606694Z",
+      "http": 200,
+      "sha256": "dfe3ac7e94653324c6dd8bfc5d4c529c67d26a718553625ac42f22b68d2fd81f",
+      "server_date": "Mon, 21 Dec 2026 08:23:24 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:24.555837Z",
+      "size": 47662,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796560200",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796560200&to=1796560499&limit=1000",
+      "started_at": "2026-12-21T08:23:25.206539Z",
+      "http": 200,
+      "sha256": "1ef1dc3b1edcb804fcc32ccb6dbd48a2037f9c17e81ce080f8a84e3b2caa5321",
+      "server_date": "Mon, 21 Dec 2026 08:23:25 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:25.913389Z",
+      "size": 184863,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796561100",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796561100&to=1796561399&limit=1000",
+      "started_at": "2026-12-21T08:23:26.564703Z",
+      "http": 200,
+      "sha256": "0352be658203685e8528cc7aed985ca47d6f1c74ca866a7b7aff8f6898fff7e8",
+      "server_date": "Mon, 21 Dec 2026 08:23:27 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:27.988881Z",
+      "size": 106748,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796573700",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796573700&to=1796573999&limit=1000",
+      "started_at": "2026-12-21T08:23:28.639717Z",
+      "http": 200,
+      "sha256": "16e548ff74fbba53dfb8fc379a2091edfd762b76dbabe8bd562da2639188d5f4",
+      "server_date": "Mon, 21 Dec 2026 08:23:29 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:29.711113Z",
+      "size": 65408,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796608800",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796608800&to=1796609099&limit=1000",
+      "started_at": "2026-12-21T08:23:30.362048Z",
+      "http": 200,
+      "sha256": "b2e7f8ee87f25b0ecdcffed2906e5448169d9cf312a5e6cf5bf7ea6a6e059454",
+      "server_date": "Mon, 21 Dec 2026 08:23:30 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:30.982011Z",
+      "size": 141215,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796643900",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796643900&to=1796644199&limit=1000",
+      "started_at": "2026-12-21T08:23:31.633102Z",
+      "http": 200,
+      "sha256": "f64ceb610fe34ef818999b0b0ea259d66500fcd0cd8bed27b0e6c92d98182653",
+      "server_date": "Mon, 21 Dec 2026 08:23:32 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:32.889500Z",
+      "size": 152478,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796692800",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796692800&to=1796693099&limit=1000",
+      "started_at": "2026-12-21T08:23:33.540654Z",
+      "http": 200,
+      "sha256": "e3acf9e5c908a56120510b3f86d84f02541b13b38bf408c21c8f342431efddc8",
+      "server_date": "Mon, 21 Dec 2026 08:23:33 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:33.800645Z",
+      "size": 34511,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796694300",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796694300&to=1796694599&limit=1000",
+      "started_at": "2026-12-21T08:23:34.451317Z",
+      "http": 200,
+      "sha256": "a993e61e93551ebe75ed549fa0ed262cba787069d3370319c28ea63d98228b21",
+      "server_date": "Mon, 21 Dec 2026 08:23:36 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:36.408742Z",
+      "size": 33070,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796772000",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796772000&to=1796772299&limit=1000",
+      "started_at": "2026-12-21T08:23:37.059332Z",
+      "http": 200,
+      "sha256": "bc1852a82c184f5f80cc4cb306554505f0c7382e6a705cf6d33dd368791e3ad7",
+      "server_date": "Mon, 21 Dec 2026 08:23:37 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:37.340090Z",
+      "size": 35312,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796781900",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796781900&to=1796782199&limit=1000",
+      "started_at": "2026-12-21T08:23:37.990674Z",
+      "http": 200,
+      "sha256": "cf0f50bf0d4339bca1e9dd08a14ec60a2d8d07355a49359b08634b1d6d867b7d",
+      "server_date": "Mon, 21 Dec 2026 08:23:38 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:38.239266Z",
+      "size": 21735,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796820300",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796820300&to=1796820599&limit=1000",
+      "started_at": "2026-12-21T08:23:38.889829Z",
+      "http": 200,
+      "sha256": "d93329816eb70c73addc7315bb2fd5c3f4d1ca41dbbe4209c0511730f9b3bd02",
+      "server_date": "Mon, 21 Dec 2026 08:23:39 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:39.130847Z",
+      "size": 55750,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796828100",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796828100&to=1796828399&limit=1000",
+      "started_at": "2026-12-21T08:23:39.781485Z",
+      "http": 200,
+      "sha256": "48242c4bcfd8c56fbe7ca2ea54f49af741c41cee6a27ca666c4247295275397c",
+      "server_date": "Mon, 21 Dec 2026 08:23:40 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:41.180424Z",
+      "size": 54921,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796882700",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796882700&to=1796882999&limit=1000",
+      "started_at": "2026-12-21T08:23:41.831515Z",
+      "http": 200,
+      "sha256": "b8bead6dfc5f7862e7a4e636aa619e7982f8a258ea3316acdc149e65b86bad09",
+      "server_date": "Mon, 21 Dec 2026 08:23:42 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:42.144468Z",
+      "size": 32744,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796907600",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796907600&to=1796907899&limit=1000",
+      "started_at": "2026-12-21T08:23:42.796954Z",
+      "http": 200,
+      "sha256": "703f69ee87b9cc4613c9bfff3d2230977181c539fd60c67f72e98470cd6f80ca",
+      "server_date": "Mon, 21 Dec 2026 08:23:43 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:43.837984Z",
+      "size": 58800,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796909400",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796909400&to=1796909699&limit=1000",
+      "started_at": "2026-12-21T08:23:44.488666Z",
+      "http": 200,
+      "sha256": "727338134db5ba25a560519e4e5e89bed28279efc2d0eedd0b450de550b946a8",
+      "server_date": "Mon, 21 Dec 2026 08:23:45 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:45.736478Z",
+      "size": 184865,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796995800",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796995800&to=1796996099&limit=1000",
+      "started_at": "2026-12-21T08:23:46.387698Z",
+      "http": 200,
+      "sha256": "e2626602db26c3a31e9d33eea3efcdb5693c3049bcbf4d995c038155875f9bad",
+      "server_date": "Mon, 21 Dec 2026 08:23:47 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:47.582767Z",
+      "size": 43997,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1797111900",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1797111900&to=1797112199&limit=1000",
+      "started_at": "2026-12-21T08:23:48.233349Z",
+      "http": 200,
+      "sha256": "3d519a221b3500b48bf1ff4b10a4fda1f595016faca2b157db758e9b00964268",
+      "server_date": "Mon, 21 Dec 2026 08:23:48 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:48.458127Z",
+      "size": 20878,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1797115500",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1797115500&to=1797115799&limit=1000",
+      "started_at": "2026-12-21T08:23:49.109711Z",
+      "http": 200,
+      "sha256": "62b473ae53ab03cbcea9bc78c193cab24766777290af4586d4cf5e5a9b9d29e7",
+      "server_date": "Mon, 21 Dec 2026 08:23:49 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:49.519458Z",
+      "size": 26877,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1797196200",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1797196200&to=1797196499&limit=1000",
+      "started_at": "2026-12-21T08:23:50.169902Z",
+      "http": 200,
+      "sha256": "915c4f01af1b08831fc10f386824aff9137394012b5873ce6fb73c4a0338bc4f",
+      "server_date": "Mon, 21 Dec 2026 08:23:50 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:50.931461Z",
+      "size": 17653,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1797202800",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1797202800&to=1797203099&limit=1000",
+      "started_at": "2026-12-21T08:23:51.582155Z",
+      "http": 200,
+      "sha256": "db93d3fb3472baeeba931651e6a0cbd88e81d538330309d4679670e6249b5cac",
+      "server_date": "Mon, 21 Dec 2026 08:23:51 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:51.855950Z",
+      "size": 40579,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1797276900",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1797276900&to=1797277199&limit=1000",
+      "started_at": "2026-12-21T08:23:52.506499Z",
+      "http": 200,
+      "sha256": "9275a7593b560653b78981a9c5716b23b0624e1fdfe5b3050bfe6631f85a066a",
+      "server_date": "Mon, 21 Dec 2026 08:23:52 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:52.852685Z",
+      "size": 36565,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "binance-5m-1796909400-1",
+      "url": "https://api.binance.com/api/v3/aggTrades?symbol=SOLUSDT&fromId=689862270&limit=1000",
+      "started_at": "2026-12-21T08:22:54.349444Z",
+      "http": 200,
+      "sha256": "14e3382d2fd3a8e6c377f0121f3a9132523403daa014644e6bf3a870f8240317",
+      "server_date": "Mon, 21 Dec 2026 08:22:54 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:22:54.627288Z",
+      "size": 117822,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "binance-5m-1796909400-2",
+      "url": "https://api.binance.com/api/v3/aggTrades?symbol=SOLUSDT&fromId=689863270&limit=1000",
+      "started_at": "2026-12-21T08:22:55.182650Z",
+      "http": 200,
+      "sha256": "320eeadb1566c690cc2af55c8e094c9d4278bb02f0dfd22a27232dcd684c671f",
+      "server_date": "Mon, 21 Dec 2026 08:22:55 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:22:55.481626Z",
+      "size": 117855,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "binance-5m-1796909400-3",
+      "url": "https://api.binance.com/api/v3/aggTrades?symbol=SOLUSDT&fromId=689864270&limit=1000",
+      "started_at": "2026-12-21T08:22:56.034531Z",
+      "http": 200,
+      "sha256": "3052c16f3f92ce6877a7ac307fb2ae989c56c1a041afb1c9bb043e50580bd094",
+      "server_date": "Mon, 21 Dec 2026 08:22:56 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:22:56.377084Z",
+      "size": 117782,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "binance-5m-1796909400-4",
+      "url": "https://api.binance.com/api/v3/aggTrades?symbol=SOLUSDT&fromId=689865270&limit=1000",
+      "started_at": "2026-12-21T08:22:56.929910Z",
+      "http": 200,
+      "sha256": "652531c82330e49fa8c205ebe92322b8f9e79990bd4405147617b78fad166029",
+      "server_date": "Mon, 21 Dec 2026 08:22:57 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:22:57.547307Z",
+      "size": 117891,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "binance-5m-1796909400-5",
+      "url": "https://api.binance.com/api/v3/aggTrades?symbol=SOLUSDT&fromId=689866270&limit=1000",
+      "started_at": "2026-12-21T08:22:58.100292Z",
+      "http": 200,
+      "sha256": "2258f20f8132ca7268e1e8face419ed500d4c3f6c7415942bf4dc5c03c8b1951",
+      "server_date": "Mon, 21 Dec 2026 08:22:58 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:22:58.724169Z",
+      "size": 118038,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "binance-5m-1796909400-6",
+      "url": "https://api.binance.com/api/v3/aggTrades?symbol=SOLUSDT&fromId=689867270&limit=1000",
+      "started_at": "2026-12-21T08:22:59.276806Z",
+      "http": 200,
+      "sha256": "42b6bd1e64476420fa4cae72e462e553c66ccafc7b21f37f59c8924ef9054afe",
+      "server_date": "Mon, 21 Dec 2026 08:22:59 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:22:59.514467Z",
+      "size": 118028,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "binance-5m-1795083000",
+      "url": "https://api.binance.com/api/v3/aggTrades?symbol=SOLUSDT&startTime=1795083000000&endTime=1795083299999&limit=1000",
+      "started_at": "2026-12-21T08:22:23.594536Z",
+      "http": 200,
+      "sha256": "cea14a24fd53880f06fcbf616f14b35d1e44f0be13fc9322c793c34072f9d281",
+      "server_date": "Mon, 21 Dec 2026 08:22:23 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:22:23.895400Z",
+      "size": 46624,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "binance-5m-1795335300",
+      "url": "https://api.binance.com/api/v3/aggTrades?symbol=SOLUSDT&startTime=1795335300000&endTime=1795335599999&limit=1000",
+      "started_at": "2026-12-21T08:22:24.396371Z",
+      "http": 200,
+      "sha256": "f2f89a3e9a0b790f57e5a2543eed27aa9017178c22e97b0c2a216b2f864c99be",
+      "server_date": "Mon, 21 Dec 2026 08:22:24 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:22:24.804159Z",
+      "size": 67618,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "binance-5m-1796692800",
+      "url": "https://api.binance.com/api/v3/aggTrades?symbol=SOLUSDT&startTime=1796692800000&endTime=1796693099999&limit=1000",
+      "started_at": "2026-12-21T08:22:25.305351Z",
+      "http": 200,
+      "sha256": "f3c35c14c2db2cd419c8cc3ee28f37c4723f9e90eca651655aea96598d9c84cb",
+      "server_date": "Mon, 21 Dec 2026 08:22:25 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:22:25.652024Z",
+      "size": 44984,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "binance-5m-1796909400",
+      "url": "https://api.binance.com/api/v3/aggTrades?symbol=SOLUSDT&startTime=1796909400000&endTime=1796909699999&limit=1000",
+      "started_at": "2026-12-21T08:22:26.152504Z",
+      "http": 200,
+      "sha256": "e60a02e2666c65edb1b1f59eac312398a161e2fe5beddeb6496647fb59d3e6c1",
+      "server_date": "Mon, 21 Dec 2026 08:22:26 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:22:26.599841Z",
+      "size": 117845,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "binance-5m-1797202800",
+      "url": "https://api.binance.com/api/v3/aggTrades?symbol=SOLUSDT&startTime=1797202800000&endTime=1797203099999&limit=1000",
+      "started_at": "2026-12-21T08:22:27.101146Z",
+      "http": 200,
+      "sha256": "727c96ae99009b103974b8c56d03b7b81a3515dd5b5faf30fc6495f0fe50b32f",
+      "server_date": "Mon, 21 Dec 2026 08:22:27 GMT",
+      "age": null,
+      "content_type": "application/json;charset=UTF-8",
+      "received_at": "2026-12-21T08:22:27.547040Z",
+      "size": 79951,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1794879900",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1794879900&to=1794880199&limit=1000",
+      "started_at": "2026-12-21T08:22:28.056406Z",
+      "http": 400,
+      "sha256": "5fa27c007d66bf739d00d1b0ba1f3a8fa3a9a7ddb8c599a725216404e1fe7f46",
+      "server_date": "Mon, 21 Dec 2026 08:22:28 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:22:29.033237Z",
+      "size": 119,
+      "outcome": "HTTP_ERROR",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795442400-1",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795442400&to=1795442529&limit=1000",
+      "started_at": "2026-12-21T08:23:53.293834Z",
+      "http": 200,
+      "sha256": "93c3bff53e49a07c3bd7d445fb92808ae87a261d869ab6f3bdae6c60fbdace51",
+      "server_date": "Mon, 21 Dec 2026 08:23:54 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:55.093389Z",
+      "size": 185653,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796367600-1",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796367600&to=1796367613&limit=1000",
+      "started_at": "2026-12-21T08:23:55.904171Z",
+      "http": 200,
+      "sha256": "d3a521510f8c1c1ac7769b6b9ec7a48479cf62d15aed65f047326f1a6d5c0516",
+      "server_date": "Mon, 21 Dec 2026 08:23:56 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:56.112075Z",
+      "size": 7424,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796560200-1",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796560200&to=1796560276&limit=1000",
+      "started_at": "2026-12-21T08:23:56.916903Z",
+      "http": 200,
+      "sha256": "571029cfc5c24de006b04c259a616ca8c2189f5df133bbdf1e4e6b4567245183",
+      "server_date": "Mon, 21 Dec 2026 08:23:57 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:23:57.173706Z",
+      "size": 50536,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1796909400-1",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1796909400&to=1796909434&limit=1000",
+      "started_at": "2026-12-21T08:23:57.981408Z",
+      "http": 200,
+      "sha256": "25931f79ac7a1fa4fe8a6be5f7e5586182b7692dfd20c4de631843fce3df7286",
+      "server_date": "Mon, 21 Dec 2026 08:24:03 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:24:03.703819Z",
+      "size": 158530,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    },
+    {
+      "name": "gate-5m-1795442400-first",
+      "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair=SOL_USDT&from=1795442400&to=1795442412&limit=1000",
+      "started_at": "2026-12-21T08:26:26.186304Z",
+      "http": 200,
+      "sha256": "53f477f4583b3b202aed8572ee7e5e58e6108e35dcb5581e86c6fc4d24562991",
+      "server_date": "Mon, 21 Dec 2026 08:26:26 GMT",
+      "age": null,
+      "content_type": "application/json",
+      "received_at": "2026-12-21T08:26:27.168609Z",
+      "size": 32565,
+      "outcome": "RECEIVED",
+      "directory": "audit-trades"
+    }
+  ],
+  "series": {
+    "binance1h": {
+      "counts": {},
+      "bounds": [
+        "-0.003022432883623426767902986544",
+        "-0.003022432883623426767902986544"
+      ],
+      "updates": [],
+      "portfolio": {
+        "resolved_trades": 764,
+        "wins": 174,
+        "losses": 590,
+        "outcomes": {
+          "EXPIRED": 652,
+          "TARGET": 27,
+          "STOPPED": 85,
+          "UNTRIGGERED": 8
+        },
+        "win_rate": "0.2277486910994764397905759162",
+        "mean_gain": "0.005323204087461973590982727687",
+        "mean_loss": "-0.005524670673518082829918813949",
+        "expectancy": "-0.003054081395493829142436002110",
+        "profit_factor": "0.2841606639715084731676016969",
+        "wilson95": [
+          "0.1994156891571715844747732967",
+          "0.2588059023794161700829375646"
+        ],
+        "activation": "0.9896373056994818652849740933",
+        "exposure": "0.1757938334100322135296824666",
+        "net_return": "-0.9048521648534990987124868394",
+        "max_drawdown": "0.9062797965311181649189997189",
+        "buy_hold": "-0.2233417912593444508338125359"
+      }
+    },
+    "binance30m": {
+      "counts": {},
+      "bounds": [
+        "-0.002740099537560047433929239169",
+        "-0.002740099537560047433929239169"
+      ],
+      "updates": [],
+      "portfolio": {
+        "resolved_trades": 315,
+        "wins": 63,
+        "losses": 252,
+        "outcomes": {
+          "EXPIRED": 276,
+          "STOPPED": 28,
+          "TARGET": 11,
+          "UNTRIGGERED": 1
+        },
+        "win_rate": "0.2",
+        "mean_gain": "0.005105950333422527588125719946",
+        "mean_loss": "-0.004712485416169024711006190218",
+        "expectancy": "-0.002748798266250714251179808182",
+        "profit_factor": "0.2708735350089086781923579429",
+        "wilson95": [
+          "0.1595595762095661106609029440",
+          "0.2476695933843639160357388993"
+        ],
+        "activation": "0.9968354430379746835443037975",
+        "exposure": "0.1481655691439322671683913452",
+        "net_return": "-0.5817088047297917375008060546",
+        "max_drawdown": "0.5817088047297917375008060546",
+        "buy_hold": "-0.4220878291586384071933204881"
+      }
+    },
+    "binance5m": {
+      "counts": {
+        "STOPPED": 4,
+        "TARGET": 1
+      },
+      "bounds": [
+        "-0.002889340672372794194893653337",
+        "-0.002889340672372794194893653336"
+      ],
+      "updates": [
+        {
+          "id": "binance-5m-1795083000",
+          "sources": [
+            "binance-5m-1795083000"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1795083001191",
+          "exit_ms": "1795083014848"
+        },
+        {
+          "id": "binance-5m-1795335300",
+          "sources": [
+            "binance-5m-1795335300"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1795335300335",
+          "exit_ms": "1795335351483"
+        },
+        {
+          "id": "binance-5m-1796692800",
+          "sources": [
+            "binance-5m-1796692800"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796692805632",
+          "exit_ms": "1796693040022"
+        },
+        {
+          "id": "binance-5m-1796909400",
+          "sources": [
+            "binance-5m-1796909400-1",
+            "binance-5m-1796909400-2",
+            "binance-5m-1796909400-3",
+            "binance-5m-1796909400-4",
+            "binance-5m-1796909400-5",
+            "binance-5m-1796909400-6",
+            "binance-5m-1796909400"
+          ],
+          "status": "TARGET",
+          "touch_ms": "1796909401241",
+          "exit_ms": "1796909403367"
+        },
+        {
+          "id": "binance-5m-1797202800",
+          "sources": [
+            "binance-5m-1797202800"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1797202800819",
+          "exit_ms": "1797202818928"
+        }
+      ],
+      "portfolio": {
+        "resolved_trades": 2064,
+        "wins": 175,
+        "losses": 1889,
+        "outcomes": {
+          "EXPIRED": 1805,
+          "TARGET": 52,
+          "STOPPED": 207,
+          "UNTRIGGERED": 64
+        },
+        "win_rate": "0.08478682170542635658914728682",
+        "mean_gain": "0.002003478835685660305041301229",
+        "mean_loss": "-0.003440511247778875913242944421",
+        "expectancy": "-0.002978932631206059131169425533",
+        "profit_factor": "0.05394707071238044947714291792",
+        "wilson95": [
+          "0.07352676947519856267094439336",
+          "0.09758962551366325343721398786"
+        ],
+        "activation": "0.9699248120300751879699248120",
+        "exposure": "0.1596781680334210119139718397",
+        "net_return": "-0.9978947233062036324627946675",
+        "max_drawdown": "0.9978947233062036324627946675",
+        "buy_hold": "-0.4322037757677745056794278502"
+      }
+    },
+    "gate1h": {
+      "counts": {
+        "UNAVAILABLE": 14,
+        "TARGET": 2,
+        "STOPPED": 6,
+        "entry-order": 5
+      },
+      "bounds": [
+        "-0.003178673481097572364132503895",
+        "-0.002435233457809573628185332178"
+      ],
+      "updates": [
+        {
+          "id": "gate-1h-1782705600",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1782993600",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1783447200",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1784430000",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1784728800",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1785258000",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1786514400",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1787302800",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1787374800",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1787493600",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1787616000",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1787781600",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1788472800",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1789135200",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-1h-1789736400",
+          "sources": [
+            "gate-SOL-30m-1789689600"
+          ],
+          "status": "TARGET",
+          "touch_bar": "2026-09-18T13:00:00Z",
+          "exit_bar": "2026-09-18T13:30:00Z"
+        },
+        {
+          "id": "gate-1h-1789952400",
+          "sources": [
+            "gate-SOL-30m-1789689600"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-09-21T01:00:00Z",
+          "exit_bar": "2026-09-21T01:30:00Z"
+        },
+        {
+          "id": "gate-1h-1790787600",
+          "sources": [
+            "gate-SOL-30m-1789689600"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-09-30T17:00:00Z",
+          "exit_bar": "2026-09-30T17:30:00Z"
+        },
+        {
+          "id": "gate-1h-1792328400",
+          "sources": [
+            "gate-SOL-30m-1791487800"
+          ],
+          "status": "entry-order",
+          "touch_bar": "2026-10-18T13:00:00Z",
+          "exit_bar": null
+        },
+        {
+          "id": "gate-1h-1792508400",
+          "sources": [
+            "gate-SOL-30m-1791487800"
+          ],
+          "status": "entry-order",
+          "touch_bar": "2026-10-20T15:00:00Z",
+          "exit_bar": null
+        },
+        {
+          "id": "gate-1h-1792587600",
+          "sources": [
+            "gate-SOL-30m-1791487800"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-10-21T13:00:00Z",
+          "exit_bar": "2026-10-21T13:30:00Z"
+        },
+        {
+          "id": "gate-1h-1792764000",
+          "sources": [
+            "gate-SOL-30m-1791487800"
+          ],
+          "status": "entry-order",
+          "touch_bar": "2026-10-23T14:00:00Z",
+          "exit_bar": null
+        },
+        {
+          "id": "gate-1h-1792969200",
+          "sources": [
+            "gate-SOL-30m-1791487800"
+          ],
+          "status": "entry-order",
+          "touch_bar": "2026-10-25T23:00:00Z",
+          "exit_bar": null
+        },
+        {
+          "id": "gate-1h-1793804400",
+          "sources": [
+            "gate-SOL-30m-1793286000"
+          ],
+          "status": "TARGET",
+          "touch_bar": "2026-11-04T15:00:00Z",
+          "exit_bar": "2026-11-04T15:00:00Z"
+        },
+        {
+          "id": "gate-1h-1794787200",
+          "sources": [
+            "gate-SOL-30m-1793286000"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-11-16T00:00:00Z",
+          "exit_bar": "2026-11-16T00:30:00Z"
+        },
+        {
+          "id": "gate-1h-1794927600",
+          "sources": [
+            "gate-SOL-5m-1794825600"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-11-17T15:00:00Z",
+          "exit_bar": "2026-11-17T15:05:00Z"
+        },
+        {
+          "id": "gate-1h-1795442400",
+          "sources": [
+            "gate-SOL-5m-1795353600"
+          ],
+          "status": "entry-order",
+          "touch_bar": "2026-11-23T14:00:00Z",
+          "exit_bar": null
+        },
+        {
+          "id": "gate-1h-1796637600",
+          "sources": [
+            "gate-SOL-5m-1796409600"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-12-07T10:00:00Z",
+          "exit_bar": "2026-12-07T10:35:00Z"
+        }
+      ]
+    },
+    "gate30m": {
+      "counts": {
+        "UNAVAILABLE": 4,
+        "STOPPED": 6,
+        "entry-order": 1,
+        "TARGET": 2
+      },
+      "bounds": [
+        "-0.002849005927730382647435695778",
+        "-0.002512859934551954362365990103"
+      ],
+      "updates": [
+        {
+          "id": "gate-30m-1793980800",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-30m-1794096000",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-30m-1794576600",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-30m-1794787200",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-30m-1794922200",
+          "sources": [
+            "gate-SOL-5m-1794825600"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-11-17T13:30:00Z",
+          "exit_bar": "2026-11-17T13:40:00Z"
+        },
+        {
+          "id": "gate-30m-1794927600",
+          "sources": [
+            "gate-SOL-5m-1794825600"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-11-17T15:00:00Z",
+          "exit_bar": "2026-11-17T15:05:00Z"
+        },
+        {
+          "id": "gate-30m-1795426200",
+          "sources": [
+            "gate-SOL-5m-1795353600"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-11-23T09:30:00Z",
+          "exit_bar": "2026-11-23T09:45:00Z"
+        },
+        {
+          "id": "gate-30m-1795442400",
+          "sources": [
+            "gate-SOL-5m-1795353600"
+          ],
+          "status": "entry-order",
+          "touch_bar": "2026-11-23T14:00:00Z",
+          "exit_bar": null
+        },
+        {
+          "id": "gate-30m-1796076000",
+          "sources": [
+            "gate-SOL-5m-1795881600"
+          ],
+          "status": "TARGET",
+          "touch_bar": "2026-11-30T22:00:00Z",
+          "exit_bar": "2026-11-30T22:15:00Z"
+        },
+        {
+          "id": "gate-30m-1796560200",
+          "sources": [
+            "gate-SOL-5m-1796409600"
+          ],
+          "status": "TARGET",
+          "touch_bar": "2026-12-06T12:30:00Z",
+          "exit_bar": "2026-12-06T12:40:00Z"
+        },
+        {
+          "id": "gate-30m-1796621400",
+          "sources": [
+            "gate-SOL-5m-1796409600"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-12-07T05:30:00Z",
+          "exit_bar": "2026-12-07T05:50:00Z"
+        },
+        {
+          "id": "gate-30m-1796828400",
+          "sources": [
+            "gate-SOL-5m-1796673600"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-12-09T15:00:00Z",
+          "exit_bar": "2026-12-09T15:15:00Z"
+        },
+        {
+          "id": "gate-30m-1796832000",
+          "sources": [
+            "gate-SOL-5m-1796673600"
+          ],
+          "status": "STOPPED",
+          "touch_bar": "2026-12-09T16:00:00Z",
+          "exit_bar": "2026-12-09T16:25:00Z"
+        }
+      ]
+    },
+    "gate5m": {
+      "counts": {
+        "UNAVAILABLE": 6,
+        "STOPPED": 35,
+        "EXPIRED": 2,
+        "TARGET": 9
+      },
+      "bounds": [
+        "-0.002853830453600358930294199575",
+        "-0.002815296271468075430701632025"
+      ],
+      "updates": [
+        {
+          "id": "gate-5m-1794879900",
+          "sources": [
+            "gate-5m-1794879900"
+          ],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-5m-1794936000",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-5m-1794996600",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-5m-1795059900",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-5m-1795083000",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-5m-1795099800",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "gate-5m-1795366800",
+          "sources": [
+            "gate-5m-1795366800"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1795366805230.542000",
+          "exit_ms": "1795366901071.122000"
+        },
+        {
+          "id": "gate-5m-1795381500",
+          "sources": [
+            "gate-5m-1795381500"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1795381519377.840000",
+          "exit_ms": "1795381717514.219000"
+        },
+        {
+          "id": "gate-5m-1795384800",
+          "sources": [
+            "gate-5m-1795384800"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1795384805206.668000",
+          "exit_ms": "1795384894173.992000"
+        },
+        {
+          "id": "gate-5m-1795435800",
+          "sources": [
+            "gate-5m-1795435800"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1795435829468.434000",
+          "exit_ms": "1795436006261.144000"
+        },
+        {
+          "id": "gate-5m-1795442400",
+          "sources": [
+            "gate-5m-1795442400-edge0",
+            "gate-5m-1795442400-edge1",
+            "gate-5m-1795442400",
+            "gate-5m-1795442400-1",
+            "gate-5m-1795442400-first"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1795442400394.340000",
+          "exit_ms": "1795442415521.074000"
+        },
+        {
+          "id": "gate-5m-1795444800",
+          "sources": [
+            "gate-5m-1795444800-edge0",
+            "gate-5m-1795444800"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1795444801466.382000",
+          "exit_ms": "1795444999299.743000"
+        },
+        {
+          "id": "gate-5m-1795611900",
+          "sources": [
+            "gate-5m-1795611900"
+          ],
+          "status": "EXPIRED",
+          "touch_ms": "1795612176807.441000",
+          "exit_ms": 1795612200000
+        },
+        {
+          "id": "gate-5m-1795683000",
+          "sources": [
+            "gate-5m-1795683000"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1795683009675.566000",
+          "exit_ms": "1795683168416.284000"
+        },
+        {
+          "id": "gate-5m-1795694400",
+          "sources": [
+            "gate-5m-1795694400"
+          ],
+          "status": "TARGET",
+          "touch_ms": "1795694403427.725000",
+          "exit_ms": "1795694479891.606000"
+        },
+        {
+          "id": "gate-5m-1795729800",
+          "sources": [
+            "gate-5m-1795729800"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1795729807031.194000",
+          "exit_ms": "1795729990117.740000"
+        },
+        {
+          "id": "gate-5m-1795746300",
+          "sources": [
+            "gate-5m-1795746300-edge0",
+            "gate-5m-1795746300"
+          ],
+          "status": "TARGET",
+          "touch_ms": "1795746316220.901000",
+          "exit_ms": "1795746380223.865000"
+        },
+        {
+          "id": "gate-5m-1795860900",
+          "sources": [
+            "gate-5m-1795860900"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1795860915537.565000",
+          "exit_ms": "1795861055960.909000"
+        },
+        {
+          "id": "gate-5m-1796043000",
+          "sources": [
+            "gate-5m-1796043000"
+          ],
+          "status": "TARGET",
+          "touch_ms": "1796043044508.522000",
+          "exit_ms": "1796043150105.126000"
+        },
+        {
+          "id": "gate-5m-1796045400",
+          "sources": [
+            "gate-5m-1796045400"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796045470573.857000",
+          "exit_ms": "1796045548889.333000"
+        },
+        {
+          "id": "gate-5m-1796150100",
+          "sources": [
+            "gate-5m-1796150100"
+          ],
+          "status": "TARGET",
+          "touch_ms": "1796150126235.761000",
+          "exit_ms": "1796150388562.585000"
+        },
+        {
+          "id": "gate-5m-1796179500",
+          "sources": [
+            "gate-5m-1796179500"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796179505574.466000",
+          "exit_ms": "1796179544526.702000"
+        },
+        {
+          "id": "gate-5m-1796272200",
+          "sources": [
+            "gate-5m-1796272200"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796272207271.520000",
+          "exit_ms": "1796272384231.138000"
+        },
+        {
+          "id": "gate-5m-1796303100",
+          "sources": [
+            "gate-5m-1796303100-edge0",
+            "gate-5m-1796303100"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796303100767.050000",
+          "exit_ms": "1796303250850.850000"
+        },
+        {
+          "id": "gate-5m-1796328900",
+          "sources": [
+            "gate-5m-1796328900"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796328900569.171000",
+          "exit_ms": "1796329139507.296000"
+        },
+        {
+          "id": "gate-5m-1796333100",
+          "sources": [
+            "gate-5m-1796333100-edge0",
+            "gate-5m-1796333100"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796333101032.807000",
+          "exit_ms": "1796333270719.975000"
+        },
+        {
+          "id": "gate-5m-1796366700",
+          "sources": [
+            "gate-5m-1796366700-edge0",
+            "gate-5m-1796366700"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796366711184.281000",
+          "exit_ms": "1796366879535.746000"
+        },
+        {
+          "id": "gate-5m-1796367600",
+          "sources": [
+            "gate-5m-1796367600",
+            "gate-5m-1796367600-1"
+          ],
+          "status": "EXPIRED",
+          "touch_ms": "1796367880789.488000",
+          "exit_ms": 1796367900000
+        },
+        {
+          "id": "gate-5m-1796522100",
+          "sources": [
+            "gate-5m-1796522100-edge0",
+            "gate-5m-1796522100"
+          ],
+          "status": "TARGET",
+          "touch_ms": "1796522134521.045000",
+          "exit_ms": "1796522370511.572000"
+        },
+        {
+          "id": "gate-5m-1796522700",
+          "sources": [
+            "gate-5m-1796522700"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796522719471.011000",
+          "exit_ms": "1796522741286.396000"
+        },
+        {
+          "id": "gate-5m-1796544300",
+          "sources": [
+            "gate-5m-1796544300"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796544300657.432000",
+          "exit_ms": "1796544353008.040000"
+        },
+        {
+          "id": "gate-5m-1796552700",
+          "sources": [
+            "gate-5m-1796552700"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796552715263.117000",
+          "exit_ms": "1796552896139.154000"
+        },
+        {
+          "id": "gate-5m-1796560200",
+          "sources": [
+            "gate-5m-1796560200-edge0",
+            "gate-5m-1796560200-edge1",
+            "gate-5m-1796560200",
+            "gate-5m-1796560200-1"
+          ],
+          "status": "TARGET",
+          "touch_ms": "1796560252805.884000",
+          "exit_ms": "1796560280144.889000"
+        },
+        {
+          "id": "gate-5m-1796561100",
+          "sources": [
+            "gate-5m-1796561100-edge0",
+            "gate-5m-1796561100"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796561102993.296000",
+          "exit_ms": "1796561197123.300000"
+        },
+        {
+          "id": "gate-5m-1796573700",
+          "sources": [
+            "gate-5m-1796573700"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796573703725.772000",
+          "exit_ms": "1796573785063.884000"
+        },
+        {
+          "id": "gate-5m-1796608800",
+          "sources": [
+            "gate-5m-1796608800"
+          ],
+          "status": "TARGET",
+          "touch_ms": "1796608804626.954000",
+          "exit_ms": "1796608855757.893000"
+        },
+        {
+          "id": "gate-5m-1796643900",
+          "sources": [
+            "gate-5m-1796643900"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796643912992.460000",
+          "exit_ms": "1796643983074.730000"
+        },
+        {
+          "id": "gate-5m-1796692800",
+          "sources": [
+            "gate-5m-1796692800"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796692805632.559000",
+          "exit_ms": "1796693040233.121000"
+        },
+        {
+          "id": "gate-5m-1796694300",
+          "sources": [
+            "gate-5m-1796694300-edge0",
+            "gate-5m-1796694300"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796694304229.039000",
+          "exit_ms": "1796694445005.476000"
+        },
+        {
+          "id": "gate-5m-1796772000",
+          "sources": [
+            "gate-5m-1796772000-edge0",
+            "gate-5m-1796772000"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796772066412.102000",
+          "exit_ms": "1796772114910.666000"
+        },
+        {
+          "id": "gate-5m-1796781900",
+          "sources": [
+            "gate-5m-1796781900"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796781924110.330000",
+          "exit_ms": "1796782137978.361000"
+        },
+        {
+          "id": "gate-5m-1796820300",
+          "sources": [
+            "gate-5m-1796820300-edge0",
+            "gate-5m-1796820300"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796820306636.050000",
+          "exit_ms": "1796820373514.841000"
+        },
+        {
+          "id": "gate-5m-1796828100",
+          "sources": [
+            "gate-5m-1796828100"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796828102754.037000",
+          "exit_ms": "1796828222402.678000"
+        },
+        {
+          "id": "gate-5m-1796882700",
+          "sources": [
+            "gate-5m-1796882700-edge0",
+            "gate-5m-1796882700"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796882704569.272000",
+          "exit_ms": "1796882971316.394000"
+        },
+        {
+          "id": "gate-5m-1796907600",
+          "sources": [
+            "gate-5m-1796907600"
+          ],
+          "status": "TARGET",
+          "touch_ms": "1796907629232.519000",
+          "exit_ms": "1796907842195.571000"
+        },
+        {
+          "id": "gate-5m-1796909400",
+          "sources": [
+            "gate-5m-1796909400-edge0",
+            "gate-5m-1796909400-edge1",
+            "gate-5m-1796909400",
+            "gate-5m-1796909400-1"
+          ],
+          "status": "TARGET",
+          "touch_ms": "1796909401251.713000",
+          "exit_ms": "1796909403529.163000"
+        },
+        {
+          "id": "gate-5m-1796995800",
+          "sources": [
+            "gate-5m-1796995800"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1796995806218.453000",
+          "exit_ms": "1796996068759.621000"
+        },
+        {
+          "id": "gate-5m-1797111900",
+          "sources": [
+            "gate-5m-1797111900"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1797111950595.540000",
+          "exit_ms": "1797112082230.923000"
+        },
+        {
+          "id": "gate-5m-1797115500",
+          "sources": [
+            "gate-5m-1797115500-edge0",
+            "gate-5m-1797115500"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1797115505650.435000",
+          "exit_ms": "1797115789641.049000"
+        },
+        {
+          "id": "gate-5m-1797196200",
+          "sources": [
+            "gate-5m-1797196200"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1797196226526.861000",
+          "exit_ms": "1797196396172.731000"
+        },
+        {
+          "id": "gate-5m-1797202800",
+          "sources": [
+            "gate-5m-1797202800"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1797202802147.127000",
+          "exit_ms": "1797202818941.235000"
+        },
+        {
+          "id": "gate-5m-1797276900",
+          "sources": [
+            "gate-5m-1797276900-edge0",
+            "gate-5m-1797276900"
+          ],
+          "status": "STOPPED",
+          "touch_ms": "1797276904478.640000",
+          "exit_ms": "1797276957948.426000"
+        }
+      ]
+    },
+    "kucoin1h": {
+      "counts": {
+        "UNAVAILABLE": 2
+      },
+      "bounds": [
+        "-0.002989095040135549198459970339",
+        "-0.002907601924124124607957503326"
+      ],
+      "updates": [
+        {
+          "id": "kucoin-1h-1789952400",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-1h-1795442400",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        }
+      ]
+    },
+    "kucoin30m": {
+      "counts": {
+        "UNAVAILABLE": 1
+      },
+      "bounds": [
+        "-0.002595140407358709309502897187",
+        "-0.002504878491602648166571634541"
+      ],
+      "updates": [
+        {
+          "id": "kucoin-30m-1795442400",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        }
+      ]
+    },
+    "kucoin5m": {
+      "counts": {
+        "UNAVAILABLE": 13
+      },
+      "bounds": [
+        "-0.002640258523817120761867835891",
+        "-0.002583252381795251568249077014"
+      ],
+      "updates": [
+        {
+          "id": "kucoin-5m-1793926800",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1794286800",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1794431700",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1795156500",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1795425600",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1795442400",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1795611900",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1796522100",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1796550600",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1796655900",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1796788800",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1796797800",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        },
+        {
+          "id": "kucoin-5m-1796909400",
+          "sources": [],
+          "status": "UNAVAILABLE"
+        }
+      ]
+    }
+  }
+}

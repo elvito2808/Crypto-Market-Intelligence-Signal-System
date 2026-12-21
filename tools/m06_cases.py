@@ -5,17 +5,18 @@ from tools.m06_study import OUT, body, decode, h, ind, require, Query, normalize
 from tools.m05_domains import sweep
 
 
-def cases(records):
+def cases(records, *, audit=False):
     result=[]
-    for n,intervals in enumerate([('1h','30m'),('30m','5m')]):
-        books='expanded-book'+str(n)
-        bars='expanded-bars'+str(n)
+    grids=[('5m','1m')] if audit else [('1h','30m'),('30m','5m')]
+    for n,intervals in enumerate(grids):
+        books='audit-book' if audit else 'expanded-book'+str(n)
+        bars='audit-bars' if audit else 'expanded-bars'+str(n)
         cutoff=max(r['received_at'] for r in records if r['directory']==books)
         now=h._time(cutoff).timestamp()
         end=int(now)//STEPS[intervals[0]]*STEPS[intervals[0]]
         sources={}
         for r in records:
-            if r['directory'] in (bars,books,'expanded-context','expanded-meta'):
+            if r['directory'] in (bars,books,'expanded-context','expanded-meta','audit-ident','audit-context'):
                 require(h._time(r['received_at']).timestamp()<=now,'LATE')
                 sources[r['directory'],r['name']]=r
         def get(directory,key):
@@ -37,7 +38,7 @@ def cases(records):
                       top_covers=all(D(book[k][0][1])>=1 for k in ('asks','bids')),
                       round_trip=ask-bid+(ask+bid)*fee+D('.02') if fee else None)
             for i in intervals:
-                step=STEPS[i]
+                step=h.GRIDS[i][1]
                 streams=[]
                 for b in ('SOL','BTC'):
                     raw=get(bars,f'{v}-{b}-{i}')
