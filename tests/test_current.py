@@ -179,7 +179,7 @@ def test_wrapped_contract_binding(live,monkeypatch,mismatch):
                                   decimals='2',total_supply='500')
         return records,data
     monkeypatch.setattr(current,'fetch',wrapped)
-    r=analyze.analyze('Wrapped Test')
+    r=current.public('Wrapped Test','1h')  # Generic adapter remains available outside owner CLI.
     if mismatch:
         assert r['admission']=='REJECTED' and 'calculations' not in r
     else:
@@ -208,3 +208,97 @@ def test_partial_window_recovers_once(live,monkeypatch):
     r=analyze.analyze('SOL')
     assert r['admission']=='UNAUTHENTICATED' and r['interval']=='30m'
     assert r['initial_window']['interval']=='1h' and len(calls)<=5
+
+
+@pytest.mark.parametrize('base,fa,cmc',[
+    ('BTC','بیت‌کوین',1),('ETH','اتریوم',1027),('SOL','سولانا',5426),
+    ('BNB','بی ان بی',1839),('ADA','کاردانو',2010),('LINK','چین لینک',1975),('XRP','ریپل',52)])
+def test_owner_route(live,monkeypatch,base,fa,cmc):
+    from tools.selected import lookup
+    profile=lookup(fa)
+    live['paused']=True  # Isolate a single active market for all seven fixtures.
+    assert lookup(profile['name'])==lookup(base+'/USDT')==profile
+    assert profile['symbol']==base and profile['cmc_id']==cmc
+    assert bool(profile['contract'])==(base=='LINK')
+    fetch=current.fetch
+    stamp=current._time(at()).timestamp()
+    seen=set()
+    def adapter(urls):
+        seen.update(urls)
+        records,data=fetch(urls)
+        project=data['project']
+        project.update(id=profile['coingecko'],symbol=base,asset_platform_id=profile['platform'],
+                       platforms={'ethereum':live.get('contract',profile['contract'])},
+                       tickers=[dict(base=base,target='USDT',market=dict(identifier='kucoin'),
+                                     is_stale=False,is_anomaly=False)])
+        for label,sym in [('',base),('ref_',profile['benchmark'])]:
+            data[label+'meta_kucoin']['data'].update(symbol=sym+'-USDT',baseCurrency=sym)
+        if 'stats' in urls:
+            data['stats']=[dict(time=stamp-300,open_interest='100'),
+                           dict(time=stamp,open_interest='125',lsr_account='1.2')]
+            data['network']=dict(data=[dict(time=at(-86400*i),asset=base.lower(),AdrActCnt=str(10-i))
+                                       for i in [2,1]])
+            data['macro']=dict(refRates=[dict(type='EFFR',percentRate='4',effectiveDate=at()[:10])])
+            data['release']=current.adaptive.rss(b'<rss><channel><item><title>Network upgrade</title>'
+                b'<description>Security patch</description><pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>'
+                b'</item></channel></rss>')
+        return records,data
+    monkeypatch.setattr(current,'fetch',adapter)
+    result=analyze.analyze(fa)
+    assert result['identity']['venues']==['kucoin']
+    assert result['identity']['network_candidate']==profile['network']
+    assert 'lookup' not in seen and 'stats' in seen
+    assert all(d['evidence_ids'] for d in result['domains'])
+    facts=result['calculations']
+    assert facts['regime/kucoin']['benchmark']!=result['asset']
+    assert facts['news/release']['articles'][0]['attribution']=='official_publication'
+    assert facts['derivatives/stats']['oi_change_pct']=='25.00'
+    assert 'imbalance' in facts['liquidity/kucoin']
+    assert len(result['synthesis']['domain_effects'])==8
+    assert 'NO_SIGNAL' in current.persian(result) and not result['production_authorized']
+    if base=='LINK':
+        live['contract']='0x'+'0'*40
+        rejected=analyze.analyze(base)
+        assert rejected['admission']=='REJECTED' and rejected['identity_error']=='REFERENCE_CONTRACT'
+
+
+def test_membership_and_capacity(monkeypatch):
+    from tools.selected import PROFILES,index
+    monkeypatch.setattr(current,'fetch',Mock(side_effect=AssertionError))
+    for label in ('WBTC','WETH','WSOL','XRP-PERP','BTC/ETH','DOGE','LINK.e'):
+        assert analyze.analyze(label)['reason']=='UNSUPPORTED_OWNER_ASSET_OR_PAIR'
+    with pytest.raises(ValueError,match='OWNER_LIMIT'):
+        index(PROFILES*3)
+    with pytest.raises(ValueError,match='AMBIGUOUS_ALIAS'):
+        index([PROFILES[0],dict(PROFILES[1],aliases=['BTC'])])
+
+
+def test_macro_supply_and_thin_book():
+    from tools.domain_sources import parse,events
+    from tools.selected import REGISTRY
+    observed=[]
+    callback=lambda *args:observed.append(args)
+    parse('distribution','Token release schedule is currently 7% of the total supply per year',
+          REGISTRY['LINK'],at(),callback,{})
+    assert observed[-1][3]['annual_release_pct']=='7'
+    parse('distribution','TOTAL XRP PLACED IN ESCROW 2,500 As of 09/30/2026',
+          REGISTRY['XRP'],at(),callback,{})
+    assert observed[-1][3]['escrow_xrp']==2500
+    now=current._time(at()).timestamp()
+    assert events('BEGIN:VEVENT\nDTSTART;TZID=US-Eastern:20261220T083000\nSUMMARY:CPI\n',now)==[(at(5400),'CPI')]
+    _,values=current.book(dict(update=now*1000,bids=[['100','0.01']],asks=[['101','0.1']]),'gate',now)
+    assert 'one_base_buy_vwap' not in values and current.D(values['imbalance'])<0
+
+
+def test_news_dedup_attribution_and_asset_binding():
+    from tools.domain_sources import news_review,parse
+    from tools.selected import REGISTRY
+    title='Chainlink upgrade'
+    records={'search_news':{},'release':{}}
+    context={'news/'+k:dict(headlines=[(at(),title)],provenance=k) for k in records}
+    news_review(context,records,REGISTRY['LINK'])
+    assert list(context)==['news/release']
+    assert records['search_news']['excluded']=='DUPLICATE_STORIES'
+    assert context['news/release']['articles'][0]['attribution']=='official_publication'
+    with pytest.raises(ValueError,match='TOKEN'):
+        parse('ethplorer',dict(address='0x0'),REGISTRY['LINK'],at(),None,{})

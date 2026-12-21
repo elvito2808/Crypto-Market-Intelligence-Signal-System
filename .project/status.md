@@ -1,6 +1,14 @@
 # وضعیت پروژه CMISS
 
-## CURRENT — M-03 / M-07 adaptive public diagnostics • 2026-12-21
+## CURRENT — M-03 / M-07 selected assets • 2026-12-21
+
+From c26d0f36c110f47eb676e387d89ce9275cae1f0e under pinned AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. AUTH-19 priorities notified. Owner narrowed current Spot scope to BTC ETH SOL BNB ADA LINK XRP, 13 vacancies, max 20. CMC top 40 at selection only. No automatic changes. See AGENTS.md. Engineering checklist COMPLETED for selected scope: collection and horizon retained, registry identity and eight-domain coverage implemented. Host analyst still responsible for final report. NO_SIGNAL, production_authorized=false. No M-07 acceptance, V1c/V1e/V3b/V4c remain BLOCKED. No new dependency or reference code.
+
+Verified CMC cryptoId and name on seven pages and official sources recorded in tools/selected.py. LINK reference Ethereum contract matched official Chainlink documentation. Targeted offline checks covered seven profiles through the public route with mocked responses, scope, collision/limit, incorrect contract, news duplicates, thin book, schedules, generic adapter and rendering. Single-market integration on LINK (initial probe then corrected Gate volume and added network alternatives). At 14:54:05 UTC KuCoin and Gate provided admitted public windows. Stored observations re-evaluated offline with final synthesis rules: technical, derivatives, displayed liquidity, macro and regime ANALYZED, fundamental, on-chain and news PARTIAL. Later refinements checked offline. No claim of live results for the other six. Do not reuse this observation as current.
+
+Specific limits in that sample: LINK distribution HTTP cache age 242209 seconds excluded, implied supply only approximates changes. Coin Metrics and Blockscout 403, Ethplorer and GeckoTerminal provided contract-specific counts and pool samples without attributed exchange flows. Chainlink RSS 403, no recent GitHub release, Google discovery only. Binance history 451, OKX 403, Gate five-minute OI and KuCoin snapshot available. FOMC 403, dollar series stale, BLS CPI, NY Fed and FRED alternatives available. Retry public primary sources on subsequent owner requests, use dated issuer notices, directly verified coverage and attributable address labels before stronger claims. No bypass or automated monitoring. Next: owner trial.
+
+## Historical — M-03 / M-07 adaptive public diagnostics • 2026-12-21
 
 Base 719dc61, AAF 04e86fcba71291d4d1d14edb77787f9f9b35404c. Owner four-part mandate, AUTH-19 notice delivered. Implemented bounded multi-venue collection and recovery, public candidate identity and contract checks, eight-domain interpretation and adaptive review in tools/current.py and tools/adaptive.py. Host completes Persian assessment using both skills. No day-trader code copied. Public diagnostic only, NO_SIGNAL, production_authorized=false. No owner acceptance inferred. M-06.2 decision Q-M062-ACCEPT A and V1c/V1e/V3b/V4c BLOCKED unchanged.
 

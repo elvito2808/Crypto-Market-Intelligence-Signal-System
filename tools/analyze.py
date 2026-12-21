@@ -156,7 +156,11 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
         if (bundle is None) != (trust is None) or sum(map(bool,(live, historical, bundle, market))) > 1:
             return dict(out, admission='REJECTED', reason='INVALID_INPUT_COMBINATION')
         if not (market or bundle or historical):
-            out.update(current.public(asset, interval))
+            profile=current.selected.lookup(asset)
+            if not profile:
+                return dict(out,admission='REJECTED',reason='UNSUPPORTED_OWNER_ASSET_OR_PAIR',
+                            supported=list(current.selected.REGISTRY))
+            out.update(current.public(profile['symbol'], interval))
             if out.get('source_counts', {}).get('successful') == 1:
                 out['coverage_warning'] = 'Single usable venue. No cross-venue confirmation.'
             return out

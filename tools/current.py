@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlencode
 from urllib.request import build_opener
 
-from tools import adaptive
+from tools import adaptive, selected, domain_sources
 from tools import indicators as ind
 from tools.identity import verify_instrument_metadata
 from tools.instrument_metadata import endpoint
@@ -26,15 +26,11 @@ from tools.m05_synthesis import build_report
 from tools.market_data import INTERVALS, REGISTRY, Query, collect, get, pair
 
 # Known native assets. No chain or mint inference from a venue ticker.
-NATIVE = {'SOL':'solana', 'BTC':'bitcoin', 'ETH':'ethereum', 'ADA':'cardano',
-          'DOGE':'dogecoin', 'LTC':'litecoin', 'AVAX':'avalanche-2', 'DOT':'polkadot'}
-ALIASES = {'بیتکوین':'BTC', 'دوج‌کوین':'DOGE', 'سولانا':'SOL','بیت کوین':'BTC','بیت‌کوین':'BTC','اتریوم':'ETH',
-           'کاردانو':'ADA','دوج کوین':'DOGE', 'avalanche':'AVAX'}
-NATIVE.update(BNB='binancecoin', XRP='ripple', TRX='tron')
-ALIASES.update({'بیت کوین':'BTC','اتر':'ETH','اتريوم':'ETH','دوج کوین':'DOGE','ریپل':'XRP',
-                'ترون':'TRX','لایت کوین':'LTC','پولکادات':'DOT','آوالانچ':'AVAX',
-                'بایننس کوین':'BNB','شیبا':'shiba inu','رپد بیت کوین':'wrapped bitcoin',
-                'رپد اتر':'weth','ether':'ETH','bnb coin':'BNB','xbt':'BTC'})
+NATIVE = {k:p['coingecko'] for k,p in selected.REGISTRY.items() if not p['contract']}
+NATIVE.update(DOGE='dogecoin', LTC='litecoin', AVAX='avalanche-2', DOT='polkadot', TRX='tron')
+ALIASES = {'دوج کوین':'DOGE','avalanche':'AVAX','ترون':'TRX','لایت کوین':'LTC',
+           'پولکادات':'DOT','آوالانچ':'AVAX','شیبا':'shiba inu','رپد بیت کوین':'wrapped bitcoin',
+           'رپد اتر':'weth','bnb coin':'BNB'}
 COINS = 'https://api.coingecko.com/api/v3/'
 ERRORS = (ValueError, KeyError, TypeError, ArithmeticError, AttributeError, IndexError,
           OSError, OverflowError, RecursionError)
@@ -82,7 +78,7 @@ def fetch(sources):
                 require(sha256(body).hexdigest()==r['sha256'], 'DIGEST')
                 if k in adaptive.FEEDS:
                     data[k]=adaptive.rss(body)
-                elif k=='policy':
+                elif k=='policy' or k in domain_sources.TEXT or k=='distribution':
                     data[k]=body.decode('utf8')
                 else:
                     data[k] = json.loads(body, parse_float=str)
@@ -98,6 +94,9 @@ class LookupFailure(ValueError):
 
 
 def resolve(asset):
+    profile=selected.lookup(asset)
+    if profile:
+        return profile['symbol'],profile['coingecko'],{}
     name = ' '.join(asset.casefold().replace('ي','ی').replace('ك','ک').replace('‌',' ').split())
     if name.endswith('usdt') and name[:-4].upper() in NATIVE:
         name=name[:-4]
@@ -185,9 +184,13 @@ def book(raw, venue, cutoff):
     require(0 <= cutoff-stamp <= 15, 'BOOK_AGE')
     bid, ask = [[row[:2] for row in raw[k]] for k in ('bids','asks')]
     require(D(ask[0][0]) > D(bid[0][0]) > 0, 'CROSSED')
-    buy, sell = sweep(ask,D(1),1)[0], sweep(bid,D(1),-1)[0]
-    return utc(stamp), dict(bid=bid[0][0],ask=ask[0][0],unit='USDT',
-                             one_base_buy_vwap=str(buy),one_base_sell_vwap=str(sell))
+    values=domain_sources.depth(bid,ask)
+    for side,levels,sign in (('buy',ask,1),('sell',bid,-1)):
+        if sum(D(row[1]) for row in levels)>=1:
+            price,slippage=sweep(levels,D(1),sign)
+            values['one_base_'+side+'_vwap']=str(price)
+            values[side+'_slippage_pct']=str(slippage)
+    return utc(stamp),dict(values,bid=bid[0][0],ask=ask[0][0],unit='USDT')
 
 
 def public(asset, interval):
@@ -205,13 +208,17 @@ def public(asset, interval):
     start = int(time.time())
     end = start//step*step
     q = Query(base,'USDT',interval,end-64*step,end,start)
-    benchmark = 'ETH' if base=='BTC' else 'BTC'
+    profile=selected.REGISTRY.get(base)
+    benchmark=profile['benchmark'] if profile else 'BTC'
     bq = Query(benchmark,'USDT',interval,q.start,end,start)
     sources = {**metadata(q), **{'ref_'+k:v for k,v in metadata(bq).items()},
                'project':COINS+'coins/'+coin, 'macro':supplement(0)['bank'],
                'perp':supplement(0)['perp'].replace('SOLUSDTM',('XBT' if base=='BTC' else base)+'USDTM')}
     sources.update(adaptive.extra(base,coin))
+    additions=domain_sources.sources(profile) if profile else {}
+    sources.update(additions)
     if base=='SOL':
+        sources.pop('news',None)
         sources.update(chain=CHAIN['supply_final'], status='https://status.solana.com/api/v2/incidents.json')
     def series(ticker):
         return collect(ticker, interval=interval, count=64, providers=VENUES,
@@ -262,6 +269,8 @@ def public(asset, interval):
              for p in REGISTRY if p.name in preliminary}
     if 'gate' in preliminary:
         books['book_gate'] = GATE+'order_book?currency_pair='+base+'_USDT&limit=20'
+    if profile and profile['contract']:
+        books['explorer']='https://eth.blockscout.com/api/v2/tokens/'+profile['contract']
     try:
         candidate=data['project']
         platform_id=candidate['asset_platform_id']
@@ -270,7 +279,7 @@ def public(asset, interval):
                    'polygon-pos':'polygon.blockscout.com'}
         mint=candidate['platforms'][platform_id]
         require(candidate['id']==coin and candidate['symbol'].upper()==base,'PROJECT')
-        if platform_id in explorers and re.fullmatch('0x[0-9a-fA-F]{40}',mint):
+        if not profile and platform_id in explorers and re.fullmatch('0x[0-9a-fA-F]{40}',mint):
             books['explorer']='https://'+explorers[platform_id]+'/api/v2/tokens/'+mint
         if (candidate['id']==coin and candidate['symbol'].upper()==base and
                 candidate['asset_platform_id']=='solana' and re.fullmatch('[1-9A-HJ-NP-Za-km-z]{32,44}',mint)):
@@ -286,12 +295,18 @@ def public(asset, interval):
                window_end=utc(end), provenance=records, admission='REJECTED',
                assessment_origin='Public observations for host agent, no authenticated producer')
     out['initial_window']=initial
+    if profile:
+        out['profile']=profile
     good = matched(q,records,data,cutoff)
     refs = matched(bq,{k:records['ref_'+k] for k in metadata(bq)},
                    {k:data['ref_'+k] for k in metadata(bq) if 'ref_'+k in data},cutoff)
     currency=data.get('currency',{}).get('data',{}) if isinstance(data.get('currency'),dict) else {}
     try:
-        if 'project' not in data and base in NATIVE:
+        if 'project' not in data and profile:
+            # The curated network is a reference. A token fallback also needs a venue contract match.
+            project=dict(id=coin,symbol=base,asset_platform_id=profile['platform'],
+                         platforms={profile['platform']:profile['contract']},tickers=[])
+        elif 'project' not in data and base in NATIVE:
             require(0<=cutoff-_time(records['currency']['received_at']).timestamp()<=300,'CURRENCY_TIME')
             require(data['currency']['code']=='200000' and currency['currency']==base and
                     currency['fullName'].casefold() in (coin,coin.split('-')[0],base.casefold())
@@ -321,15 +336,35 @@ def public(asset, interval):
                 require(re.fullmatch('0x[0-9a-fA-F]{40}',contract),'EVM')
             if platform=='solana':
                 require(re.fullmatch('[1-9A-HJ-NP-Za-km-z]{32,44}',contract),'MINT')
+        if profile:
+            require(platform==profile['platform'],'REFERENCE_NETWORK')
+            if platform:
+                require(contract.lower()==profile['contract'].lower(),'REFERENCE_CONTRACT')
+                if 'ethplorer' in data:
+                    token=data['ethplorer']
+                    require(token['address'].lower()==contract.lower() and token['symbol'].upper()==base,
+                            'EXPLORER_CONFLICT')
+                if 'explorer' in data:
+                    token=data['explorer']
+                    require(token['address_hash'].lower()==contract.lower() and token['symbol'].upper()==base,
+                            'EXPLORER_CONFLICT')
+            out['identity'].update(kind=profile['kind'],network_candidate=profile['network'],
+                                   contract=profile['contract'],cmc_id=profile['cmc_id'],
+                                   evidence='project' if 'project' in data else 'owner_registry')
         if base not in NATIVE:
             # Require direct exchange association for names outside the curated native set.
             linked = {x['market']['identifier'] for x in project['tickers']
-                      if x['base']==base and x['target']=='USDT' and not x['is_stale']
-                      and not x['is_anomaly']}
+                      if x['base']==base and x['target']=='USDT' and x['is_stale'] is False
+                      and x['is_anomaly'] is False}
+            kucoin_active='kucoin' in good
             good &= {p.name for p in VENUES if {'gate':'gate','coinbase':'gdax',
                       'okx':'okex'}.get(p.name,p.name) in linked}
-            if platform and 'kucoin' in good and isinstance(currency,dict) and currency.get('currency')==base and data['currency'].get('code')=='200000':
-                contracts=[c.get('contractAddress') for c in currency.get('chains',[]) if c.get('contractAddress')]
+            if platform and kucoin_active and isinstance(currency,dict) and currency.get('currency')==base and data['currency'].get('code')=='200000':
+                chains=currency.get('chains',[])
+                if profile:
+                    chains=[c for c in chains if str(c.get('chainId','')).lower() in ('eth','ethereum')
+                            or str(c.get('chainName','')).lower() in ('eth','ethereum','erc20')]
+                contracts=[c['contractAddress'] for c in chains if c.get('contractAddress')]
                 if contract.startswith('0x'):
                     contracts=[a.lower() for a in contracts]
                     contract=contract.lower()
@@ -338,10 +373,15 @@ def public(asset, interval):
                     records['currency']['excluded']='CONTRACT_MISMATCH'
                 elif contracts:
                     records['currency']['binding']='CONTRACT_MATCH'
+                    if profile:
+                        good.add('kucoin')
         if 'project' in data:
             records['project']['binding']='PUBLIC_PROJECT'
         out['identity']['venues']=sorted(good)
-    except ERRORS:
+        if profile:
+            out['identity']['spot_symbols']={p.name:p.symbol(q) for p in VENUES if p.name in good}
+    except ERRORS as exc:
+        out['identity_error']=str(exc) if type(exc)==ValueError else type(exc).__name__
         out.pop('identity',None)
         good.clear()
     rows, facts, outcomes = [], {}, []
@@ -382,7 +422,7 @@ def public(asset, interval):
             used.append(v)
             bars,m = series_main[v]
             candles = bars['candles']
-            add('technical',v,utc(end),dict(relative_volume=adaptive.activity(candles),close=candles[-1]['close'],previous=candles[-2]['close'],
+            add('technical',v,utc(end),dict(base_volume=candles[-1]['base_volume'],relative_volume=adaptive.activity(candles),close=candles[-1]['close'],previous=candles[-2]['close'],
                 **{k:m[k][-1] for k in ('ema20','atr14','rsi14','macd_histogram','return_volatility20_pct')}),
                 bars['retrieved_at'],'bars_'+v)
             if v in refs and v in series_ref:
@@ -431,27 +471,40 @@ def public(asset, interval):
         require(_time(stamp)<=_time(received)<=_time(as_of) and
                 0 <= cutoff-_time(stamp).timestamp() <= ttl,'TIME')
         context[domain+'/'+key] = dict(values, observed_at=stamp,available_at=received,provenance=key)
-    for k in ('project','perp','chain','macro','status','oi','derivatives','tvl','news','secondary','fed','policy','wire','search_news','token_supply','explorer'):
+    for k in (*additions,'project','perp','chain','macro','status','oi','derivatives','tvl','news','secondary','fed','policy','wire','search_news','token_supply','explorer'):
         if k not in data:
             continue
         try:
             value = data[k]
-            if k=='project':
+            if k in additions and k not in ('release','project_updates'):
+                domain_sources.parse(k,value,profile,records[k]['received_at'],include,facts)
+            elif k=='project':
                 supply=D(value['market_data']['circulating_supply'])
                 require(supply.is_finite() and supply>0,'SUPPLY')
                 total=value['market_data'].get('total_supply')
                 outside=str(D(total)-supply) if total and D(total)>supply else None
-                include('fundamental', k, value['last_updated'], dict(circulating=str(supply),unit=base,outside=outside),3600)
+                details=dict(circulating=str(supply),unit=base,outside=outside)
+                market=value['market_data']
+                for field,n in (('total_supply',total),('max_supply',market.get('max_supply')),
+                                ('market_cap_usd',(market.get('market_cap') or {}).get('usd'))):
+                    if n is not None and domain_sources.number(n)>0:
+                        details[field]=str(n)
+                require(not total or D(total)>=supply,'SUPPLY_CONFLICT')
+                include('fundamental', k, value['last_updated'], details,3600)
             elif k=='perp':
-                require(base in NATIVE or records['currency'].get('binding')=='CONTRACT_MATCH',
+                require(base in NATIVE or 'kucoin' in good,
                         'UNRESOLVED_DERIVATIVE')
                 x=value['data']
                 require(value['code']=='200000' and x['symbol']==sources[k].split('/')[-1]
                         and x['status']=='Open' and x['quoteCurrency']=='USDT','PERP')
                 oi, funding = D(x['openInterest']), D(x['fundingFeeRate'])
                 require(oi.is_finite() and oi>=0 and funding.is_finite(),'DERIVATIVES')
+                extras={}
+                for field in ('volumeOf24h','turnoverOf24h','markPrice','indexPrice'):
+                    if x.get(field) is not None:
+                        extras[field]=str(domain_sources.number(x[field]))
                 include('derivatives',k,utc(parsedate_to_datetime(records[k]['server_date']).timestamp()),
-                        dict(contract=x['symbol'],open_interest_contracts=str(oi),funding_fraction=str(funding),
+                        dict(extras,contract=x['symbol'],open_interest_contracts=str(oi),funding_fraction=str(funding),
                              time_basis='HTTP response only, no settlement inference'),60)
             elif k=='chain':
                 x=value['result']
@@ -475,13 +528,13 @@ def public(asset, interval):
                 include('news',k,incident['updated_at'].replace('+00:00','Z'),
                         dict(incident_status=incident['status'],corroborated=False),86400)
             elif k=='explorer':
-                require(value['address_hash'].lower()==mint.lower() and value['symbol'].upper()==base
+                require(value['address_hash'].lower()==contract.lower() and value['symbol'].upper()==base
                         and value['type']=='ERC-20','EXPLORER_ID')
                 decimals=int(value['decimals'])
                 supply=D(value['total_supply'])
                 require(0<=decimals<=255 and supply.is_finite() and supply>0,'TOKEN_SUPPLY')
                 include('on_chain',k,utc(parsedate_to_datetime(records[k]['server_date']).timestamp()),
-                        dict(contract=mint,supply=str(supply.scaleb(-decimals)),network=platform_id,
+                        dict(contract=contract,supply=str(supply.scaleb(-decimals)),network=platform,
                              time_basis='HTTP response, indexed block unknown'),60)
             elif k=='token_supply':
                 values=adaptive.context(k,value,base,coin,False,cutoff,include)
@@ -490,6 +543,7 @@ def public(asset, interval):
                 adaptive.context(k,value,base,coin,base in NATIVE,cutoff,include)
         except ERRORS as exc:
             records[k]['excluded']=str(exc) if type(exc)==ValueError and re.fullmatch('[A-Z_]+',str(exc)) else type(exc).__name__
+    domain_sources.news_review(context,records,profile)
     # Keep non-exchange context out of the venue registry. Validate a separate inventory.
     def plan(items, cov, results, age):
         req = dict(asset=symbol,market='SPOT',interval=interval,as_of=as_of,coverage=cov,
@@ -533,6 +587,9 @@ def persian(report):
             if row['status'] != 'OK':
                 lines.append(f"{row['source_id']} — {row['reason']}")
     if report['admission']=='REJECTED':
+        if 'supported' in report:
+            lines.append('دارایی یا جفت خارج از فهرست پشتیبانی است. بازار نقدی با USDT برای '+', '.join(report['supported']))
+            return '\n'.join(lines)
         lines.append('هویت یا شواهد جاری کافی نیست. ' + report['reason'])
         if report['reason'] in ('UNRESOLVED_OR_AMBIGUOUS_ASSET','NO_VERIFIED_SPOT_IDENTITY'):
             for candidate in report.get('candidates',[]):
@@ -540,7 +597,7 @@ def persian(report):
             lines.append('نام دقیق پروژه و نماد را با شبکه یا قرارداد توکن بررسی کنید. ارز مقابل باید USDT باشد.')
         return '\n'.join(lines)
     identity=report['identity']
-    lines.append(f"نامزد {identity['candidate']}، شبکه {identity['network_candidate']}، نوع {identity['kind']}، شناسه {identity['contract']}، بدون احراز مستقل")
+    lines.append(f"نامزد {identity['candidate']}، شبکه {identity['network_candidate']}، نوع {identity['kind']}، قرارداد {identity['contract'] or 'کاربرد ندارد'}، بدون احراز مستقل")
     lines.append('منابع تحلیل — '+', '.join(report['analysis_used_sources']))
     facts = report['calculations']
     lines.append(f"آخرین کندل بستهٔ {report['interval']} در {report['window_end']}، قیمت به تتر")
@@ -548,7 +605,11 @@ def persian(report):
     for ref, x in facts.items():
         domain = ref.split('/')[0]
         lines.append(f"[{ref}] {x['interpretation']}")
-        if domain=='confirmation':
+        if 'assessment' in x:
+            lines.append(x['observed_at']+' '+', '.join(k+'='+str(v) for k,v in x.items()
+                         if k not in ('assessment','interpretation','observed_at','available_at','provenance')
+                         and isinstance(v,(str,int))))
+        elif domain=='confirmation':
             lines.append(f"{x['interval']} در {x['observed_at']}، پایانی {x['close']}، میانگین {x['ema20']}")
         elif 'headlines' in x:
             lines.append(f"{len(x['headlines'])} عنوان در ۲۴ ساعت اخیر، واژگان مثبت در {x['positive_titles']} و منفی در {x['negative_titles']} عنوان، بدون احراز احساسات")
@@ -568,12 +629,12 @@ def persian(report):
                          f"{ema:.6g}، RSI برابر {D(x['rsi14']):.1f}، ATR برابر {D(x['atr14']):.5g}")
         elif domain=='liquidity':
             books.append(ref)
-            lines.append(f"[{ref}] بهترین تقاضا {x['bid']} و عرضه {x['ask']} در {x['observed_at']}")
+            lines.append(f"[{ref}] بهترین تقاضا {x['bid']} و عرضه {x['ask']}، شکاف {D(x['spread_bps']):.3g} واحد پایه در {x['observed_at']}")
         elif domain=='regime':
             lines.append(f"[{ref}] همبستگی با {x['benchmark']} در {x['samples']} بازده هم‌زمان "
                          f"{D(x['r']):.2f} است. این رابطه علت حرکت را مشخص نمی‌کند.")
         elif domain=='fundamental':
-            lines.append(f"[{ref}] عرضهٔ در گردش {x['circulating']} {x['unit']}")
+            lines.append(f"[{ref}] عرضهٔ در گردش {x['circulating']} {x['unit']}، کل {x.get('total_supply','نامعلوم')}، ارزش بازار دلاری {x.get('market_cap_usd','نامعلوم')}")
         elif domain=='on_chain':
             lines.append(f"[{ref}] عرضهٔ کل {x['total_sol']} SOL در اسلات نهایی {x['finalized_slot']}، جریان صرافی نامعلوم است.")
         elif domain=='derivatives':
@@ -592,6 +653,11 @@ def persian(report):
         lines.append('فقط یک منبع قابل استفاده است و تأیید بین صرافی‌ها نداریم.')
     if not books:
         lines.append('دفتر سفارش تازه و معتبر در دسترس نیست.')
+    if 'profile' in report:
+        lines.append(report['profile']['supply_model']+'، '+report['profile']['focus'])
+        if report['profile']['unlocks']:
+            lines.append(report['profile']['unlocks']+'، زمان فروش از این داده‌ها مشخص نیست')
+    lines.extend(report['synthesis'].get('counterevidence',[]))
     lines.append(report['synthesis']['competing'])
     review=report['review']
     lines.append(f"اعتبار تا {review['valid_until'] or 'نامشخص'}، بازبینی {review['review_at'] or 'نامشخص'}، {review['reason']}")

@@ -6,13 +6,14 @@ from email.utils import parsedate_to_datetime
 from xml.etree import ElementTree
 
 from tools.kucoin import utc
+from tools import domain_sources, selected
 from tools.m04_contract import _time
 from tools.m05_domains import require
 from tools.m05_public import SOURCES, supplement
 from tools.market_data import INTERVALS
 
-FEEDS = {'secondary', 'news', 'fed', 'wire', 'search_news'}
-CHAINS = dict(SOL='Solana', ETH='Ethereum', BTC='Bitcoin', ADA='Cardano',
+FEEDS = {'project_updates','release','secondary', 'news', 'fed', 'wire', 'search_news'}
+CHAINS = dict(XRP='XRPL',SOL='Solana', ETH='Ethereum', BTC='Bitcoin', ADA='Cardano',
               AVAX='Avalanche', BNB='BSC', TRX='Tron', DOGE='Dogecoin', LTC='Litecoin')
 
 
@@ -20,7 +21,10 @@ def rss(body):
     require(len(body)<2000000 and b'<!' + b'ENTITY' not in body.upper()
             and b'<!DOCTYPE' not in body.upper() and b'\0' not in body, 'UNSAFE_XML')
     try:
-        return ElementTree.fromstring(body.decode('utf8')).findall('.//item')
+        root=ElementTree.fromstring(body.decode('utf8'))
+        for el in root.iter():
+            el.tag=el.tag.split('}')[-1]
+        return root.findall('.//item')+root.findall('.//entry')
     except ElementTree.ParseError as exc:
         raise ValueError('RSS') from exc
 
@@ -29,6 +33,10 @@ def extra(base, coin):
     result = dict(wire='https://cointelegraph.com/rss',secondary=SOURCES['secondary'], fed=SOURCES['macro'],
                   currency=supplement(0)['sol_currency'].replace('/SOL','/'+base),
                   policy=supplement(0)['policy'])
+    if base in selected.REGISTRY:
+        coin=selected.REGISTRY[base]['name']
+        if base=='ETH':
+            coin='Ethereum'
     result['search_news']='https://news.google.com/rss/search?'+urlencode(
         dict(q='"'+coin.replace('-',' ')+'" crypto when:1d',hl='en-US',gl='US',ceid='US:en'))
     if base=='SOL':
@@ -43,23 +51,37 @@ def extra(base, coin):
 def context(key, raw, base, coin, native, cutoff, include):
     if key in FEEDS:
         items=[]
+        texts={}
+        links={}
         for item in raw:
             title=item.findtext('title','').strip()
             if not title:
+                continue
+            if key in ('wire','secondary','search_news') and base in ('LINK','ADA','SOL') and not re.search(
+                    r'\b'+re.escape(coin)+r'\b|\$'+base+r'\b',title,re.I):
                 continue
             if key in ('wire','secondary','search_news') and not re.search(
                     r'\b'+re.escape(coin.replace('-',' '))+r'\b',title,re.I) and not re.search(
                         r'(?<!\w)'+re.escape(base)+r'(?!\w)',title):
                 continue
             try:
-                t=parsedate_to_datetime(item.findtext('pubDate',''))
+                date=item.findtext('published') or item.findtext('updated')
+                t=_time(date.replace('+00:00','Z')) if date else parsedate_to_datetime(item.findtext('pubDate',''))
                 if t.tzinfo and 0<=cutoff-t.timestamp()<=86400:
                     items.append((utc(t.timestamp()),title[:240]))
+                    link=item.find('link')
+                    if link is not None:
+                        target=link.get('href') or link.text or ''
+                        if target.startswith('https://') and len(target)<=2048:
+                            links[title[:240]]=target
+                    if key!='search_news':
+                        body=item.findtext('encoded') or item.findtext('content') or item.findtext('description','')
+                        texts[title[:240]]=re.sub('<[^>]*>',' ',body)[:2000]
             except (TypeError, ValueError, OverflowError):
                 continue
         require(items,'NO_RECENT_MATCH')
         include('macro' if key=='fed' else 'news',key,max(items)[0],
-                dict(material_event=key=='fed' or any(re.search(
+                dict(feed_text=texts,links=links,material_event=key=='fed' or any(re.search(
                          r'\b(hack|exploit|outage|delisting|halt|unlock|hard fork|upgrade|lawsuit)\b',t,re.I)
                          for _,t in items),headlines=sorted(set(items),reverse=True),corroborated=False,
                      positive_titles=sum(bool(re.search(r'\b(surges?|rallies|gains|approval)\b',t,re.I)) for _,t in set(items)),
@@ -81,7 +103,7 @@ def context(key, raw, base, coin, native, cutoff, include):
                 tvl_usd=str(last['tvl']),change_pct=str(100*(D(last['tvl'])/D(prev['tvl'])-1))),172800)
     elif key in ('oi','derivatives'):
         x=raw['data'][0]
-        require(native and raw['code']=='0' and x['instId']==base+'-USDT-SWAP'
+        require((native or base in selected.REGISTRY) and raw['code']=='0' and x['instId']==base+'-USDT-SWAP'
                 and x['instType']=='SWAP','SWAP_ID')
         metric='oi' if key=='oi' else 'fundingRate'
         value=D(x[metric])
@@ -136,7 +158,11 @@ def assess(out):
         key=x['provenance']
         sources.update(key if isinstance(key,list) else [key])
         domain=ref.split('/')[0]
-        if domain=='technical':
+        if 'assessment' in x:
+            note=x['assessment']
+            if 'oi_change_pct' in x and D(x['oi_change_pct'] or 0)>0:
+                risk.append(ref)
+        elif domain=='technical':
             close=D(x['close'])
             trend=close.compare(D(x['ema20']))
             trends.add(trend)
@@ -163,6 +189,8 @@ def assess(out):
                 note='شکاف به اندازه دامنه معمول یا بزرگ‌تر است و حرکت کوتاه را می‌پوشاند'
             else:
                 note='شکاف کمتر از دامنه معمول است، عمق فقط لحظه‌ای است'
+            imbalance=D(x['imbalance'])
+            note+='، '+('عمق خرید بیشتر' if imbalance>0 else 'عمق فروش بیشتر' if imbalance<0 else 'عمق برابر')
         elif domain=='regime':
             note='حرکت عمومی بازار توضیح رقیب است' if abs(D(x['r']))>=D('.7') else 'مرجع به تنهایی حرکت را توضیح نمی‌دهد'
             if abs(D(x['r']))>=D('.7'):
@@ -194,7 +222,7 @@ def assess(out):
                 note='اطلاعیه تازه بانک مرکزی، ریسک تغییر انتظارات'
                 risk.append(ref)
         else:
-            note='خبر تازه نیازمند بررسی اثر بر بازار است'
+            note=x.get('qualitative','خبر تازه نیازمند بررسی اثر بر بازار است')
             if x.get('negative_titles') or x.get('positive_titles'):
                 note+='، واژه‌های مثبت یا منفی عنوان نماینده احساس کل بازار نیستند'
             if x.get('material_event') or x.get('incident_status') in ('investigating','identified','monitoring'):
@@ -229,7 +257,7 @@ def assess(out):
     for d in out['domains']:
         name=d['domain']
         prefixes,gap=GAPS[name]
-        keys=[k for k in records if k.startswith(prefixes)]
+        keys=[k for k in records if k.startswith(prefixes) or k in domain_sources.GROUPS.get(name,())]
         present=bool(d['evidence_ids'])
         status='PARTIAL' if present else 'DATA_UNAVAILABLE'
         if present and name in ('technical','regime') and len(d['evidence_ids'])>=2:
@@ -277,4 +305,4 @@ def assess(out):
             'روند بین منابع سازگار است، شواهد تضعیف‌کننده را بررسی کنید' if len(budgets)>1 else 'تأیید محدود روند',
         competing='حرکت بازار مرجع یا نوسان موقت به جای تغییر بنیادی دارایی',
         evidence=list(facts),cautions=risk+conflicts)
-    return out
+    return domain_sources.synthesis(out)
