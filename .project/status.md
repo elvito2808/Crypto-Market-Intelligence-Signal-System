@@ -1,6 +1,16 @@
 # وضعیت پروژه CMISS
 
-## CURRENT — M-07 started, acceptance pending
+## CURRENT — M-07 paused by owner. Offline VS Code handoff only
+
+Do not resume live trials until the repository is complete and the owner coordinates local testing.
+local.py defaults to an offline readiness check. START-HERE.md describes owner-run sample, followup
+and compact export. Seven focused offline checks passed. No new market requests or historical study.
+V1c missing dated issuer statement is specifically USDT on Solana (mint and decimals), not a
+prerequisite for price-only Spot analysis. V1e needs externally provisioned trust and authenticated
+producer, not owner-authored input or another chat. Public samples support V3b diagnostics but do
+not independently authenticate provenance. Evaluate V4c after genuine paired future outcomes.
+
+## Previous — M-07 started, acceptance pending
 
 Owner requested removal of signal timeout and approved V1c/e, V3b, V4c and M-07 work.
 Research signals remain in the report. Quote age is checked at cutoff only. Show review time,
