@@ -311,3 +311,7 @@ T-08: دروازه متادیتای هویت و پایه مهارت‌های M-0
 ## T-17 — بازخورد مالک درباره پیچیدگی دستورالعمل (2026-12-20)
 - مالک به‌درستی گزارش کرد راهنمای شش‌مرحله‌ای فعلی برای غیرمتخصص قابل اجرا نیست و درخواست کرد عامل اقدامات ممکن را خودش انجام دهد و فقط حداقل اقدام اجتناب‌ناپذیر را مستقیم در گفتگو توضیح دهد. این بازخورد **نتیجه آزمون رفتاری جدید نیست** و وضعیت پذیرش M-04 را تغییر نمی‌دهد.
 - اصلاح رویکرد ارتباطی: مالک نباید JSON، CLI، فایل‌های خروجی یا داور مستقل را شخصاً هماهنگ کند. عامل باید آماده‌سازی/بازیابی ورودی‌ها، تحلیل و اعتبارسنجی ماشینی و ثبت GitHub را مدیریت کند؛ اگر میزبان هدف قابل فراخوانی نیست، فقط یک درخواست حداقلی درباره همان میزبان مطرح کند و هیچ ادعای داوری مستقل نکند.
+
+## Agent 0 review — 2026-12-22
+
+CMISS 0dc5636, AAF 04e86fc. AUTH-19 priorities notified, proposed only. P1 route from the project root and extract asset and interval before lookup. Reproduced missing tools module from /workspace and unsupported input for the full Persian sentence بیت کوین را تحلیل کن while the asset alone resolved offline. P2 retain stage-specific failure reasons, check journal status and review the pending owner VPS recheck. P3 validate evidence attribution and chronological replay using the existing T04/T05 adaptations. 443 offline tests passed. No live test, prior request diagnosis, scope change or signal authorization. P01–P06 recheck remains pending.
