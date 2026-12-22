@@ -20,7 +20,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def capture(directory, name, source, prepare=None):
+def capture(directory, name, source, prepare=None, validators=None):
     url, rpc = source if isinstance(source, tuple) else (source, None)
     if rpc and rpc['method'] not in ('getSupply', 'getTokenSupply', 'getEpochInfo', 'getBlockTime', 'getInflationRate'):
         from tools.providers import ledger_request
@@ -32,6 +32,8 @@ def capture(directory, name, source, prepare=None):
     try:
         try:
             request = Request(url, json.dumps(rpc).encode(), {'Content-Type':'application/json'}) if rpc else url
+            if validators and not rpc:
+                request=Request(url,headers=validators)
             if prepare:
                 request=prepare(name,request)
             response = build_opener(NoRedirect).open(request, timeout=12)
@@ -51,6 +53,8 @@ def capture(directory, name, source, prepare=None):
             record.update(http=response.status, server_date=response.headers.get('Date'),
                           age=response.headers.get('Age'), content_type=response.headers.get('Content-Type'))
             if prepare:
+                if validators is not None:
+                    record.update(etag=response.headers.get('ETag'),last_modified=response.headers.get('Last-Modified'))
                 retry=response.headers.get('Retry-After','')
                 if retry.isdigit() and len(retry)<10:
                     record['retry_seconds']=int(retry)

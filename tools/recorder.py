@@ -104,7 +104,13 @@ def record(report,directory,split='development'):
     identity=report['analysis_id']
     if not re.fullmatch(r'CMISS-[0-9a-f]{12}',identity):
         raise ValueError('ID')
-    if report['scenario_status']!='NO_SIGNAL' or report['production_authorized'] is not False:
+    if report['production_authorized'] is not False:
+        raise ValueError('SAFETY')
+    if report['scenario_status']!='NO_SIGNAL' and not (
+            report['scenario_status'] in ('RESEARCH_BUY','RESEARCH_EXIT')
+            and report['admission']=='UNAUTHENTICATED' and report.get('signals')
+            and all(s['scope']=='RESEARCH_ONLY' and 'RESEARCH_'+s['side']==report['scenario_status']
+                    for s in report['signals'])):
         raise ValueError('SAFETY')
     with lock(path,'reports'):
         commit=revision()

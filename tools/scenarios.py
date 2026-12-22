@@ -76,7 +76,7 @@ def scan(rows, metrics, i):
 
 
 def structure(rows,i,s,entry,tick,spread,bars):
-    """Research geometry only. Return levels to local math, never to the renderer."""
+    """Research geometry using venue precision and local volatility."""
     atr=s['atr']
     floor=lambda p:(p/tick).to_integral_value(rounding=ROUND_FLOOR)*tick
     support=min(D(r['low']) for r in rows[i-4:i+1])
@@ -427,6 +427,74 @@ def evaluate(report,venue,series,metadata,history=None,secondary=None):
     return state('TRIGGERED','شرط فنی در کندل بسته دیده شد، هزینه واقعی و مجوز اجرا تأیید نشده است')
 
 
+def research_signal(report, venue, series, metadata, diagnostic):
+    """Price observations for discretionary review only. No account or order access."""
+    from tools.kucoin import utc
+    facts=report['calculations']
+    book=facts.get('liquidity/'+venue)
+    confirm=facts.get('confirmation/'+venue)
+    until=diagnostic.get('expires_at')
+    if not book or not confirm or not until or report['conflicts'] or diagnostic.get('error'):
+        return None
+    now=ind.stamp(report['as_of'])
+    quote=ind.stamp(book['observed_at'])
+    deadline=min(quote+15, ind.stamp(until), ind.stamp(report['review']['review_at']))
+    if report.get('stage_errors',{}).keys() & {'news','context_plan','synthesis'}:
+        return None
+    if not quote<=now<deadline or 'EVENT_REVIEW' in diagnostic['risks']:
+        return None
+    bid,ask=D(book['bid']),D(book['ask'])
+    tick=tick_size(venue,metadata)
+    rows,metrics=series
+    i=len(rows['candles'])-1
+    bars=rows['candles']
+    s=scan(bars,metrics,i)
+    if not 0<bid<ask or ask-bid>=s['atr'] or bid%tick or ask%tick:
+        return None
+    if 'owner_cost' in book:
+        if book['owner_cost']['status']!='ESTIMATED':
+            return None
+    elif not all(k in book for k in ('one_base_buy_vwap','one_base_sell_vwap')):
+        return None
+    if diagnostic['state']=='TRIGGERED' and D(confirm['close'])>D(confirm['ema20']):
+        duration=D(str(ind.stamp(until)-now))/INTERVALS[report['interval']]
+        stop,target=structure(bars,i,s,ask,tick,ask-bid,duration)
+        costs=economics((bid+ask)/2,stop,target,book)
+        if stop>=bid or target<=ask or any(c['costs_erase_gain'] for c in costs['cases']):
+            return None
+        levels=dict(side='BUY',entry=str(ask),stop=str(stop),target=str(target),basis=s['setup'],
+                    net_gain_pct_10bps=costs['cases'][1]['net_gain_pct'])
+    else:
+        support=min(D(r['low']) for r in bars[-21:-1])
+        if not (s['close']<support and bid<support and s['close']<D(metrics['ema20'][i])
+                and D(confirm['close'])<D(confirm['ema20']) and D(metrics['rsi14'][i])<50
+                and D(metrics['macd_histogram'][i])<0 and s['volume'] and s['volume']>1):
+            return None
+        levels=dict(side='EXIT',exit=str(bid),basis='CLOSE_BELOW_PRIOR_20_LOW',
+                    broken_support=str(support),existing_holding_only=True)
+    identity='/'.join((report['asset'],venue,report['interval'],report['window_end'],levels['side']))
+    return dict(levels,venue=venue,unit='USDT',quote_at=book['observed_at'],expires_at=utc(deadline),
+                signal_id=identity,evidence=diagnostic['evidence'],scope='RESEARCH_ONLY')
+
+
+def decision(report, now):
+    """Recheck the quote deadline before publishing a batch. Never promote public admission."""
+    diagnostics=report.get('diagnostics',{})
+    candidates=diagnostics.pop('candidates',report.get('signals',[]))
+    valid=[s for s in candidates if ind.stamp(s['quote_at'])<=now<ind.stamp(s['expires_at'])]
+    if candidates and not valid:
+        report['signal_reason']='EXPIRED_QUOTE'
+    sides={s['side'] for s in valid}
+    if len(sides)>1:
+        report['signal_reason']='CONFLICTING_SIDES'
+    if len(sides)!=1 or report.get('conflicts') or report.get('admission')!='UNAUTHENTICATED':
+        valid=[]
+    report['signals']=valid
+    report['scenario_status']='RESEARCH_'+valid[0]['side'] if valid else 'NO_SIGNAL'
+    if diagnostics:
+        diagnostics['scenario_status']=report['scenario_status']
+
+
 def attach(report,series,data,history=None,secondary=None):
     diagnostics={}
     for venue in report['source_coverage']['successful']:
@@ -435,7 +503,15 @@ def attach(report,series,data,history=None,secondary=None):
         except ERRORS as exc:
             diagnostics[venue]=dict(state='INSUFFICIENT_EVIDENCE',reason='کیفیت داده برای تشخیص کافی نیست',
                                     error=type(exc).__name__)
-    report['diagnostics']=dict(scope='SPOT_RESEARCH_ONLY',scenario_status='NO_SIGNAL',
+    candidates=[]
+    for venue, diagnostic in diagnostics.items():
+        try:
+            signal=research_signal(report,venue,series[venue],data.get('meta_'+venue),diagnostic)
+            if signal:
+                candidates.append(signal)
+        except ERRORS as exc:
+            diagnostic['signal_error']=type(exc).__name__
+    report['diagnostics']=dict(candidates=candidates,scope='SPOT_RESEARCH_ONLY',scenario_status='NO_SIGNAL',
         production_authorized=False,venues=diagnostics,conflicting_states=len({v['state'] for v in diagnostics.values()})>1,
         limitations='No account fees, orders, capital sizing or guaranteed losses. Publication is not causation.')
     return report

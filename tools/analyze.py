@@ -3,7 +3,7 @@ import argparse
 import os
 import json
 from uuid import uuid4
-from tools import current
+from tools import current, incremental, scenarios
 from pathlib import Path
 
 from tools import indicators, m05_sol_case
@@ -169,7 +169,18 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
                             supported=list(current.selected.REGISTRY))
             out['asset']=profile['spot']
             stage = 'market_collection'
-            public=current.public(profile['symbol'], interval)
+            cache=None
+            try:
+                cache=incremental.Cache(profile['symbol'])
+            except incremental.ERRORS as exc:
+                out['cache_errors']={'setup':type(exc).__name__}
+            token=incremental.active.set(cache)
+            try:
+                public=current.public(profile['symbol'], interval)
+            finally:
+                incremental.active.reset(token)
+            if cache and cache.errors:
+                out['cache_errors']=dict(cache.errors)
             stage = 'identity_validation'
             require(public.get('asset',out['asset'])==profile['spot'],'PAIR')
             out.update(public)
@@ -177,6 +188,7 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
             if out['admission']!='REJECTED':
                 require(out['admission']=='UNAUTHENTICATED' and out['identity']['approved'] is False
                         and out['identity']['cmc_id']==profile['cmc_id'],'PUBLIC_ONLY')
+                scenarios.decision(out,current.time.time())
                 try:
                     out['owner_summary']=current.briefing(out)
                 except current.ERRORS as exc:
@@ -251,6 +263,12 @@ def run_requests(labels, options, evidence):
                           stage_errors={'analysis':type(exc).__name__}, **SAFE)
         result['requested_asset'] = label
         results.append(result)
+    for result in results:
+        if result.get('signals'):
+            scenarios.decision(result,current.time.time())
+            if not result['signals']:
+                if 'owner_summary' in result:
+                    result['owner_summary']=current.briefing(result)
         record_if_enabled(result)
         if not evidence:
             if 'journal' in result:

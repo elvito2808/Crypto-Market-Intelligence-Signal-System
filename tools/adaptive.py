@@ -24,6 +24,7 @@ def rss(body):
         root=ElementTree.fromstring(body.decode('utf8'))
         for el in root.iter():
             el.tag=el.tag.split('}')[-1]
+            el.attrib.pop('cached_topics',None)
         return root.findall('.//item')+root.findall('.//entry')
     except ElementTree.ParseError as exc:
         raise ValueError('RSS') from exc
@@ -83,6 +84,8 @@ def context(key, raw, base, coin, native, cutoff, include):
                     editions[title[:240]]=dict(story_id=item.findtext('guid') or item.findtext('id'),
                         updated=utc(revision) if revision else None,
                         time_basis='update_only' if not date and not item.findtext('pubDate') else 'publication')
+                    if key!='search_news' and item.get('cached_topics'):
+                        editions[title[:240]]['cached_topics']=item.get('cached_topics').split(',')
                     items.append((utc(t.timestamp()),title[:240]))
                     link=item.find('link')
                     if link is not None:
@@ -267,7 +270,7 @@ def assess(out):
         elif r['usage']=='excluded' and not r.get('excluded'):
             if r.get('status')=='OK':
                 r['excluded']='NO_MATCHING_CURRENT_WINDOW_OR_BINDING'
-            elif r.get('http') and r['http']!=200:
+            elif r.get('http') and r['http'] not in (200,304):
                 r['excluded']='HTTP_'+str(r['http'])
     for d in out['domains']:
         name=d['domain']

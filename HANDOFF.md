@@ -1,6 +1,20 @@
 # HANDOFF — CMISS
 
-## CURRENT — Owner P1-01 through P1-07
+## CURRENT — Incremental requests and conditional research signals
+
+Owner requested saving by asset, reducing duplicate retrieval and changing blanket signal suppression.
+On-demand cache-v1 keeps complete UTC windows per venue/pair/interval/count, conditional feed metadata
+and bounded normalized observations. Keep private outside Git. Confirmed synthetic overlap, failure,
+expiry and restart checks. Quotes and Spot identity remain fresh requirements.
+Current public reports can show RESEARCH_BUY or RESEARCH_EXIT with a short-lived quote and stable
+per-bar ID. NO_SIGNAL remains possible. Orders, automatic trading and operational authorization remain
+disabled. Prior negative results and V1c/V1e/V3b/V4c blocks stand. M-07 has no formal acceptance.
+109 targeted offline tests passed including simulated buy, exit, expiry and journal. No new historical
+study or online API test. Owner has obtained keys. Six personal bindings drafted, values absent at
+inspection. Restricted cloud policy needs approved market hosts (docs/public-data-hosts.txt).
+No new empirical evidence, real provider access, persistence across cloud replacements or gains claimed.
+
+## Previous — Owner P1-01 through P1-07
 
 Owner selected 19 Spot USDT assets (tools/selected.py), explicitly removed GRAM.
 Use cmiss.py with one argument such as “تحلیل جامع: BTC, ETH, SOL”.

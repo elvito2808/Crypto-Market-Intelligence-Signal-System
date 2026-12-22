@@ -353,7 +353,7 @@ def news_review(context,records,profile):
                 continue
             body=x.get('feed_text',{}).get(title,'')
             categories=[k for k,(pattern,_) in TOPICS.items()
-                        if re.search(r'\b(?:'+pattern+r')\b',title+' '+body,re.I)]
+                        if k in edition.get('cached_topics',[]) or re.search(r'\b(?:'+pattern+r')\b',title+' '+body,re.I)]
             topics.update(categories)
             rumor=bool(re.search(r'\b(rumou?r|alleged|unconfirmed|reportedly)\b',title,re.I))
             opinion=bool(re.search(r'\b(opinion|analysis|forecast|prediction|could|may)\b',title,re.I))

@@ -1,0 +1,162 @@
+"""Private rolling cache for on-demand analysis only. No raw API responses or credentials."""
+from contextvars import ContextVar
+from datetime import datetime
+from hashlib import sha256
+import json
+import re
+import os
+from pathlib import Path
+
+from xml.etree import ElementTree as ET
+
+from tools.kucoin import utc
+
+active = ContextVar('analysis_cache', default=None)
+ERRORS = (OSError, ValueError, TypeError, LookupError, ArithmeticError, AttributeError, RecursionError)
+
+
+def stamp(value):
+    return int(datetime.fromisoformat(value).timestamp())
+
+
+class Cache:
+    def __init__(self, base, directory=None):
+        root = Path(__file__).resolve().parents[1]
+        default = root.parent/'.cmiss-data' if root.parent == Path('/workspace') else Path.home()/'.cmiss'
+        directory = Path(directory or os.getenv('CMISS_DATA_DIR') or default).expanduser().resolve()
+        split = os.getenv('CMISS_SPLIT','development')
+        if split not in ('development','evaluation') or directory==root or root in directory.parents:
+            raise ValueError('PRIVATE_DIRECTORY_REQUIRED')
+        self.path = directory/split/'cache-v1'
+        self.base = base
+        self.errors = {}
+
+    def file(self, asset, key):
+        if not asset.isascii() or not asset.isalnum() or not re.fullmatch(r'[A-Za-z0-9_-]+',key):
+            raise ValueError('ASSET')
+        return self.path/asset/(key+'.json')
+
+    def load(self, asset, key):
+        try:
+            path=self.file(asset,key)
+            if path.stat().st_size>5000000:
+                raise ValueError('SIZE')
+            from tools.recorder import encode
+            item=json.loads(path.read_bytes())
+            if item.pop('sha256')!=sha256(encode(item)).hexdigest():
+                raise ValueError('CACHE_INTEGRITY')
+            if item['asset']!=asset or item['key']!=key:
+                raise ValueError('CACHE_BINDING')
+            return item['data']
+        except FileNotFoundError:
+            return None
+        except ERRORS as exc:
+            self.errors[key]=type(exc).__name__
+            return None
+
+    def save(self, asset, key, data):
+        try:
+            from tools.recorder import encode, write
+            path=self.file(asset,key)
+            path.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+            item=dict(asset=asset,key=key,data=data)
+            item['sha256']=sha256(encode(item)).hexdigest()
+            write(path,item,replace=True)
+        except ERRORS as exc:
+            self.errors[key]=type(exc).__name__
+
+    def bars(self, provider, q, opener, normalize):
+        from dataclasses import replace
+        key=f'{q.quote}-{provider.name}-{q.interval}-{q.count}'
+        old=self.load(q.base,key)
+        prefix=[]
+        cursor=q.start
+        if old:
+            try:
+                end=old['end']
+                if q.start < end <= q.end and end <= stamp(old['received']) <= q.as_of:
+                    rows=[r for r in old['rows'] if r[0]>=q.start]
+                    status,_,_=normalize(rows,replace(q,end=end))
+                    if status=='OK':
+                        prefix=rows
+                        cursor=end
+            except ERRORS as exc:
+                self.errors[key]=type(exc).__name__
+        delta=replace(q,start=cursor)
+        new=[]
+        if cursor<q.end:
+            _,fresh,_=normalize(provider.rows(delta,opener),delta)
+            new=[[stamp(c['open_at']),c['open'],c['high'],c['low'],c['close'],
+                  c['base_volume'],c['quote_turnover']] for c in fresh]
+        result=normalize(prefix+new,q)
+        info=dict(reused=len(prefix), fetched=len(new), requested_from=utc(cursor) if cursor<q.end else None,
+                  prior_received_at=old['received'] if prefix else None)
+        return result,info,(key,dict(end=q.end,rows=prefix+new)) if new and result[0]=='OK' else None
+
+
+# A validator can revalidate a feed, not a quote. Keep only the fields needed to identify events.
+def feed_items(items):
+    result=[]
+    for item in items:
+        fields={k:item.findtext(k)[:2048] for k in ('title','id','guid','published','updated','pubDate')
+                if item.findtext(k)}
+        from tools.domain_sources import TOPICS
+        content=item.findtext('encoded') or item.findtext('content') or item.findtext('description','')
+        body=re.sub('<[^>]*>',' ',content)[:2000]
+        fields['_topics']=[k for k,(pattern,_) in TOPICS.items()
+                           if re.search(r'\b(?:'+pattern+r')\b',body,re.I)]
+        link=item.find('link')
+        if link is not None:
+            url=link.get('href') or link.text or ''
+            if url.startswith('https://') and len(url)<=2048:
+                fields['link']=url
+        result.append(fields)
+    return result
+
+
+def restore(items):
+    for fields in items:
+        item=ET.Element('item')
+        for k,v in fields.items():
+            if k=='_topics':
+                item.set('cached_topics',','.join(v))
+            else:
+                ET.SubElement(item,k).text=v
+        yield item
+
+
+# Upper bounds for reusing validated observations. Original source TTL also applies.
+REFRESH = dict(fred_cpi=3600, cmc_supply=300, unlocks=300, cq_liq=900, cq_oi=900,
+               supply_history=900, sentiment=300, etherscan=120, helius=30)
+
+
+def snapshot(cache, key, now):
+    asset='GLOBAL' if key in ('fred_cpi','sentiment') else cache.base
+    item=cache.load(asset,key)
+    if item and 0 <= now-stamp(item['received']) < REFRESH[key] and now < item['expires']:
+        return item
+
+
+def remember(cache, key, domain, observed, received, values, ttl):
+    asset='GLOBAL' if key in ('fred_cpi','sentiment') else cache.base
+    cache.save(asset,key,dict(domain=domain,observed=observed,received=received,
+                              values=values,expires=stamp(observed)+ttl,ttl=ttl))
+
+
+def feed_headers(item, url):
+    if not item or item['url']!=url:
+        return {}
+    return {k:v for k,v in item['validators'].items() if k in ('If-None-Match','If-Modified-Since')
+            and v and v.isascii() and v.isprintable() and len(v)<=512}
+
+
+def feed_record(cache, key, record, items, previous):
+    rows=feed_items(items)
+    def fingerprint(row):
+        return sha256(json.dumps(row,sort_keys=True).encode()).hexdigest()
+    old=(previous or {}).get('seen',[])
+    updates=[fingerprint(row) for row in rows]
+    record['new_or_changed_items']=len(set(updates)-set(old))
+    cache.save(cache.base,key,dict(url=record['url'],received=record['received_at'],items=rows,
+               seen=list(dict.fromkeys(updates+old))[:2000],
+               validators={'If-None-Match':record.get('etag'),'If-Modified-Since':record.get('last_modified')}))

@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener
 
-from tools import adaptive, selected, domain_sources, scenarios, spot_cost, providers
+from tools import incremental, adaptive, selected, domain_sources, scenarios, spot_cost, providers
 from tools import indicators as ind
 from tools.identity import verify_instrument_metadata
 from tools.instrument_metadata import endpoint
@@ -64,6 +64,8 @@ def fetch(sources):
     with TemporaryDirectory() as tmp, ThreadPoolExecutor(8) as pool:
         folder = Path(tmp)
         records, data, jobs = {}, {}, {}
+        cache=incremental.active.get()
+        feeds={}
         # Submit the optional chart after its matching asset request completes.
         def chart_after(primary,url):
             try:
@@ -76,9 +78,21 @@ def fetch(sources):
         for k in sorted(sources,key=lambda key:key=='supply_history'):
             v=sources[k]
             url = v[0] if isinstance(v,tuple) else v
+            if cache and k in incremental.REFRESH and providers.key_status(k)!='API_KEY_REQUIRED':
+                saved=incremental.snapshot(cache,k,time.time())
+                if saved:
+                    records[k]=dict(url=url,http=None,received_at=saved['received'],outcome='CACHE_HIT')
+                    data[k]=saved
+                    continue
             if (batch_limits.get() and urlsplit(url).hostname in batch_limits.get()
                     and providers.key_status(k)!='API_KEY_REQUIRED'):
                 records[k]=dict(url=url,http=None,outcome='SKIPPED_RATE_LIMIT',received_at=utc(time.time()))
+                continue
+            if cache and k in adaptive.FEEDS:
+                previous=cache.load(cache.base,k)
+                validators=incremental.feed_headers(previous,url)
+                feeds[k]=previous if previous and previous['url']==url else None
+                jobs[k]=pool.submit(capture,folder,k,v,providers.authorize,validators)
                 continue
             if k=='supply_history' and 'project' in jobs:
                 jobs[k]=pool.submit(chart_after,jobs['project'],v)
@@ -97,10 +111,13 @@ def fetch(sources):
                 continue
             if r['http']==429 and batch_limits.get() is not None:
                 batch_limits.get().add(urlsplit(r['url']).hostname)
-            if r['http'] != 200:
+            if r['http']==304 and feeds.get(k) and incremental.feed_headers(feeds[k],r['url']):
+                r.update(outcome='REVALIDATED',original_received_at=feeds[k]['received'],
+                         new_or_changed_items=0)
+            elif r['http'] != 200:
                 continue
             try:
-                require(r['outcome']=='RECEIVED', 'BODY')
+                require(r['outcome'] in ('RECEIVED','REVALIDATED'), 'BODY')
                 r['validation_stage']='HTTP_TIME'
                 require(bool(r.get('server_date')),'MISSING_HTTP_DATE')
                 stamp = parsedate_to_datetime(r['server_date']).timestamp()
@@ -108,12 +125,18 @@ def fetch(sources):
                 r['cache_age_seconds']=int(r['age'] or 0)
                 require(-3 <= _time(r['received_at']).timestamp()-stamp <= 300
                         and 0 <= int(r['age'] or 0) <= 300, 'STALE')
+                if r['http']==304:
+                    data[k]=list(incremental.restore(feeds[k]['items']))
+                    r.pop('validation_stage')
+                    continue
                 r['validation_stage']='INTEGRITY'
                 body = (folder/(k+'.raw')).read_bytes()
                 require(sha256(body).hexdigest()==r['sha256'], 'DIGEST')
                 r['validation_stage']='DECODE'
                 if k in adaptive.FEEDS:
                     data[k]=adaptive.rss(body)
+                    if cache:
+                        incremental.feed_record(cache,k,r,data[k],feeds[k])
                 elif k=='policy' or k in domain_sources.TEXT or k=='distribution':
                     data[k]=body.decode('utf8')
                 else:
@@ -276,10 +299,11 @@ def public(asset, interval):
     bq = Query(benchmark,'USDT',interval,q.start,end,start)
     sources,additions=public_sources(q,coin,profile,start)
     sources.update({'ref_'+k:v for k,v in metadata(bq).items()})
+    cache=incremental.active.get()
     def series(ticker):
         return collect(ticker, interval=interval, count=64, providers=VENUES,
                        clock=time.time,
-                       opener=build_opener(NoRedirect).open)
+                       opener=build_opener(NoRedirect).open,cache=cache)
     with ThreadPoolExecutor(3) as pool:
         primary = pool.submit(series,symbol)
         reference = pool.submit(series,benchmark+'-USDT')
@@ -321,7 +345,7 @@ def public(asset, interval):
     out_frame_reason='recent_event' if event else 'range_expansion_or_momentum_turn' if frame and INTERVALS[frame]<step else 'trend_persistence'
     if frame:
         secondary=optional('confirmation',collect,symbol,interval=frame,count=64,providers=VENUES,
-                          clock=time.time,opener=build_opener(NoRedirect).open)
+                          clock=time.time,opener=build_opener(NoRedirect).open,cache=cache)
     history=None
     if profile and secondary and not event:
         eligible=optional('history_candidates',scenarios.candidates,main,calculated_main,preliminary) or []
@@ -333,7 +357,7 @@ def public(asset, interval):
                    and all(k in p.intervals for p in history_venues)]
             resolution=finer[-1] if finer and remaining<step/2 else interval
             history=optional('history',collect,symbol,interval=resolution,count=288,providers=history_venues,
-                            clock=time.time,opener=build_opener(NoRedirect).open)
+                            clock=time.time,opener=build_opener(NoRedirect).open,cache=cache)
     books = {'book_'+p.name:SOURCES['book_'+p.name].replace('SOL-USDT',symbol).replace('SOLUSDT',base+'USDT')
              for p in REGISTRY if p.name in preliminary}
     if 'gate' in preliminary:
@@ -483,7 +507,7 @@ def public(asset, interval):
             continue
         for row in market['sources']:
             records[prefix+row['source_id']] = dict(pair=market['pair'], url=row['source_locator'],
-                received_at=row['retrieved_at'], window_start=market['window_start'],
+                received_at=row['retrieved_at'], cache=row.get('cache'), window_start=market['window_start'],
                 window_end=market['window_end_exclusive'], interval=interval, status=row['status'],
                 reason=row['reason'], normalized_sha256=sha256(json.dumps(
                     row['candles'],sort_keys=True).encode()).hexdigest() if row['status']=='OK' else None)
@@ -543,7 +567,7 @@ def public(asset, interval):
             venue=row['source_id']
             key='confirm_'+venue
             records[key]=dict(url=row['source_locator'],status=calc['status'],reason=calc['reason'],
-                interval=frame,received_at=row['retrieved_at'],window_end=close_at)
+                interval=frame,cache=row.get('cache'),received_at=row['retrieved_at'],window_end=close_at)
             if (venue in used and calc['status']=='OK' and len(row['candles'])==64
                     and 0<=cutoff-_time(close_at).timestamp()<size
                     and _time(close_at)<=_time(row['retrieved_at'])<=_time(as_of)):
@@ -555,13 +579,17 @@ def public(asset, interval):
         received=records[key]['received_at']
         require(_time(stamp)<=_time(received)<=_time(as_of) and
                 0 <= cutoff-_time(stamp).timestamp() <= ttl,'TIME')
+        if cache and key in incremental.REFRESH and records[key].get('outcome')!='CACHE_HIT':
+            incremental.remember(cache,key,domain,stamp,received,values,ttl)
         context[domain+'/'+key] = dict(values, observed_at=stamp,available_at=received,provenance=key)
     for k in (*additions,'project','perp','chain','macro','status','oi','derivatives','tvl','news','secondary','fed','policy','wire','search_news','token_supply','explorer'):
         if k not in data:
             continue
         try:
             value = data[k]
-            if k in providers.EXTRA:
+            if records[k].get('outcome')=='CACHE_HIT':
+                include(value['domain'],k,value['observed'],value['values'],value['ttl'])
+            elif k in providers.EXTRA:
                 providers.parse(k,value,profile,records[k]['received_at'],include)
             elif k in additions and k not in ('release','project_updates'):
                 domain_sources.parse(k,value,profile,records[k]['received_at'],include,facts)
@@ -741,7 +769,15 @@ def briefing(report):
     triggered=[k for k,v in venues.items() if v['state']=='TRIGGERED']
     states={v['state'] for v in venues.values()}
     reasons=[]
-    if triggered:
+    if report.get('scenario_status')=='RESEARCH_EXIT':
+        opportunity='شکست حمایت با حجم و مومنتوم نزولی، هشدار خروج فقط برای دارایی موجود'
+    elif report.get('signal_reason')=='EXPIRED_QUOTE':
+        opportunity='اعتبار مظنه تمام شد، تحلیل به‌روز لازم است'
+        reasons.append('انقضای مظنه')
+    elif triggered and not report.get('signals'):
+        opportunity='شرط اولیه برقرار است اما کنترل‌های قیمت، هزینه، زمان یا رویداد برای سیگنال کافی نیست'
+        reasons.append('شرط اولیه به تنهایی کافی نیست')
+    elif triggered:
         opportunity='شرط فنی در '+', '.join(triggered)+' مشاهده شد، پذیرش معاملاتی ندارد'
     elif not states or 'INSUFFICIENT_EVIDENCE' in states:
         opportunity='شواهد برای تأیید فرصت کافی نیست. نبود فرصت اثبات نشده است'
@@ -782,7 +818,7 @@ def briefing(report):
     else:
         risk='برگشت حرکت با افت حجم یا کاهش عمق دفتر سفارش'
     count=sum(bool(d['evidence_ids']) for d in report['domains'])
-    return dict(signal_review=dict(status='NO_SIGNAL', triggered_venues=triggered,
+    return dict(signal_review=dict(status=report.get('scenario_status','NO_SIGNAL'), triggered_venues=triggered,
                 basis='PUBLIC_DIAGNOSTIC_ONLY', requires_host_review=True,
                 unresolved=[d['domain'] for d in report['domains'] if not d['evidence_ids']],
                 stage_errors=list(report.get('stage_errors',{}))),
@@ -806,7 +842,7 @@ def source_lines(report):
         if k in used or r.get('usage')=='identity':
             continue
         reason=r.get('excluded') or r.get('reason') or r.get('outcome')
-        if r.get('http') and r['http']!=200:
+        if r.get('http') and r['http'] not in (200,304):
             reason='HTTP '+str(r['http'])
         if isinstance(reason,str) and reason.startswith('HTTP_'):
             reason=reason.replace('_',' ')
@@ -866,8 +902,22 @@ def observation(ref,x):
 
 def persian(report):
     """Standalone deterministic report. The host supplies the final contextual judgment."""
-    lines=[f"بازار نقدی {report.get('asset') or 'نامشخص'} | {report['admission']} | NO_SIGNAL",
+    lines=[f"بازار نقدی {report.get('asset') or 'نامشخص'} | {report['admission']} | {report.get('scenario_status','NO_SIGNAL')}",
            'شناسه تحلیل '+report.get('analysis_id','—')+' | UTC '+(report.get('as_of') or report.get('requested_at','—'))]
+    for signal in report.get('signals',[]):
+        lines.append('سیگنال آزمایشی '+signal['venue']+' — '+signal['side']+' | USDT')
+        if signal['side']=='BUY':
+            lines.append(f"ورود مرجع {signal['entry']}، هدف {signal['target']}، حد ضرر {signal['stop']}")
+        else:
+            lines.append(f"خروج از دارایی موجود {signal['exit']}، شکست حمایت {signal['broken_support']}")
+        lines.append('اعتبار مظنه تا '+signal['expires_at']+' | '+signal['signal_id'])
+    if report.get('provenance'):
+        reused=sum((r.get('cache') or {}).get('reused',0) for r in report['provenance'].values())
+        hits=[k for k,r in report['provenance'].items() if r.get('outcome') in ('CACHE_HIT','REVALIDATED')]
+        if reused or hits:
+            lines.append(f'کندل‌های بازیابی‌شده از حافظه محلی {reused} | منابع بازاستفاده‌شده '+', '.join(hits))
+    for key,error in report.get('cache_errors',{}).items():
+        lines.append(f'خطای ذخیره‌سازی محلی {key} — {error}')
     for stage,error in report.get('stage_errors',{}).items():
         lines.append(f'خطا در بخش {stage} — {error}')
     coverage=report.get('source_coverage')
@@ -911,7 +961,7 @@ def persian(report):
         frames.append(report['supplemental_interval'])
     lines.extend([summary['view']+' ['+', '.join(summary['technical_refs'])+']',
                   summary['opportunity'],'ریسک اصلی — '+summary['risk'],
-                  'دلایل NO_SIGNAL — '+'، '.join(summary['no_signal_reasons']),
+                  ('محدودیت اجرا — ' if report.get('signals') else 'دلایل NO_SIGNAL — ')+'، '.join(summary['no_signal_reasons']),
                   f"{profile.get('name',report['asset'])} روی {report['identity']['network_candidate']} | بازه‌ها "
                   +', '.join(frames)+f" | شواهد در {summary['domains_with_evidence']} حوزه از ۸",
                   'آخرین کندل بسته در '+report['window_end']+'، قیمت‌ها به تتر'])

@@ -132,7 +132,7 @@ def normalize(rows,q):
     status='OK' if not missing else ('STALE' if found and q.end-q.step not in found else 'MISSING')
     return status,[found[t] for t in sorted(found)],missing
 
-def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,opener=urlopen,deadline_seconds=12,identity=None,metadata=None,require_metadata=False):
+def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,opener=urlopen,deadline_seconds=12,identity=None,metadata=None,require_metadata=False,cache=None):
     """Attempt every eligible venue concurrently; return at a monotonic overall deadline.
 
     Workers are daemon threads so a stuck DNS/socket/provider cannot prevent return.
@@ -184,7 +184,13 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
     def worker(index,provider):
         item=dict(results[index])
         try:
-            status,candles,missing=normalize(provider.rows(q,opener),q)
+            if cache is None:
+                status,candles,missing=normalize(provider.rows(q,opener),q)
+            else:
+                (status,candles,missing),info,pending_save=cache.bars(provider,q,opener,normalize)
+                item['cache']=info
+                if pending_save:
+                    item['_save']=pending_save
             item.update(status=status,candles=candles,missing_intervals=missing,response_valid=True,
                         reason=None if status=='OK' else 'INCOMPLETE_WINDOW')
         except HTTPError as e:
@@ -193,7 +199,9 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
             item.update(status='ERROR',reason=type(e).__name__)
         except Exception as e:
             item.update(status='ERROR',reason='PROVIDER_FAILURE:'+type(e).__name__)
-        item['retrieved_at']=utc(int(clock()))
+        info=item.get('cache',{})
+        item['retrieved_at']=(info['prior_received_at'] if info and info['requested_from'] is None
+                              else utc(int(clock())))
         done.put((index,item,time.monotonic()))
 
     # Bounded by number of registered eligible providers; no executor shutdown wait.
@@ -219,6 +227,10 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
             pending.remove(index)
     for index in pending:
         results[index].update(status='ERROR',reason='OVERALL_DEADLINE_EXCEEDED')
+    for item in results:
+        if '_save' in item:
+            key,snapshot=item.pop('_save')
+            cache.save(base,key,dict(snapshot,received=item['retrieved_at']))
     metadata_matched=[x['source_id'] for x in results if 'identity_metadata' in x]
     usable=[x for x in results if x['status']=='OK']
     names=lambda xs:[x['source_id'] for x in xs]

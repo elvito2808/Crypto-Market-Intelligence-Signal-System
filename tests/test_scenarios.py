@@ -64,7 +64,7 @@ def test_touch_order_and_gap():
     assert s.first_touch([dict(both,low='98',high='103')],95,105)[0]=='neither'
 
 
-def test_main_diagnostic(live,monkeypatch):
+def test_main_diagnostic(live,monkeypatch,tmp_path):
     original=current.collect
     fetch=current.fetch
     def candles(symbol,**opts):
@@ -87,7 +87,15 @@ def test_main_diagnostic(live,monkeypatch):
     monkeypatch.setattr(current,'collect',candles)
     monkeypatch.setattr(current,'fetch',context)
     report=analyze.analyze('سولانا')
-    assert report['scenario_status']=='NO_SIGNAL' and report['production_authorized'] is False
+    assert report['scenario_status']=='RESEARCH_BUY' and report['production_authorized'] is False
+    signal,=report['signals']
+    assert signal['venue']=='kucoin' and D(signal['stop'])<D(signal['entry'])==D('143.01')<D(signal['target'])
+    assert signal['scope']=='RESEARCH_ONLY' and signal['expires_at']==at(15)
+    assert 'ورود مرجع' in current.persian(report)
+    from tools import recorder
+    assert recorder.record(report,tmp_path)['status']=='RECORDED'
+    with pytest.raises(ValueError,match='SAFETY'):
+        recorder.record(dict(report,production_authorized=True),tmp_path)
     assert report['admission']=='UNAUTHENTICATED'
     assert report['diagnostics']['venues']['kucoin']['state']=='TRIGGERED'
     assert report['calculations']['news/sentiment']['market_index']=='50'
