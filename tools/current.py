@@ -525,7 +525,11 @@ def public(asset, interval):
             used.append(v)
             bars,m = series_main[v]
             candles = bars['candles']
-            add('technical',v,utc(end),dict(base_volume=candles[-1]['base_volume'],relative_volume=adaptive.activity(candles),close=candles[-1]['close'],previous=candles[-2]['close'],
+            # Classify the preceding trend without the decision bar or future price path.
+            movement=D(candles[-2]['close'])-D(candles[-22]['close'])
+            scale=D(m['atr14'][-2])
+            prior_regime='UP' if movement>scale else 'DOWN' if movement < -scale else 'RANGE'
+            add('technical',v,utc(end),dict(prior_regime=prior_regime,base_volume=candles[-1]['base_volume'],relative_volume=adaptive.activity(candles),close=candles[-1]['close'],previous=candles[-2]['close'],
                 **{k:m[k][-1] for k in ('ema20','atr14','rsi14','macd_histogram','return_volatility20_pct')}),
                 bars['retrieved_at'],'bars_'+v)
             if v in refs and v in series_ref:
@@ -771,9 +775,6 @@ def briefing(report):
     reasons=[]
     if report.get('scenario_status')=='RESEARCH_EXIT':
         opportunity='شکست حمایت با حجم و مومنتوم نزولی، هشدار خروج فقط برای دارایی موجود'
-    elif report.get('signal_reason')=='EXPIRED_QUOTE':
-        opportunity='اعتبار مظنه تمام شد، تحلیل به‌روز لازم است'
-        reasons.append('انقضای مظنه')
     elif triggered and not report.get('signals'):
         opportunity='شرط اولیه برقرار است اما کنترل‌های قیمت، هزینه، زمان یا رویداد برای سیگنال کافی نیست'
         reasons.append('شرط اولیه به تنهایی کافی نیست')
@@ -910,12 +911,16 @@ def persian(report):
             lines.append(f"ورود مرجع {signal['entry']}، هدف {signal['target']}، حد ضرر {signal['stop']}")
         else:
             lines.append(f"خروج از دارایی موجود {signal['exit']}، شکست حمایت {signal['broken_support']}")
-        lines.append('اعتبار مظنه تا '+signal['expires_at']+' | '+signal['signal_id'])
+        lines.append('زمان قیمت مرجع '+signal['quote_at']+' | بازبینی '+signal['review_at']+' | '+signal['signal_id'])
+        lines.append('بازبینی لازم است' if signal['review_due'] else 'پیش از تصمیم قیمت، شرایط ابطال و عمق را دوباره بررسی کنید')
     if report.get('provenance'):
         reused=sum((r.get('cache') or {}).get('reused',0) for r in report['provenance'].values())
         hits=[k for k,r in report['provenance'].items() if r.get('outcome') in ('CACHE_HIT','REVALIDATED')]
         if reused or hits:
             lines.append(f'کندل‌های بازیابی‌شده از حافظه محلی {reused} | منابع بازاستفاده‌شده '+', '.join(hits))
+    gaps=report.get('evidence_review',{}).get('priority_review',[])
+    if gaps:
+        lines.append('شکاف‌های مهم برای تصمیم — '+', '.join(DOMAIN_NAMES[k] for k in gaps))
     for key,error in report.get('cache_errors',{}).items():
         lines.append(f'خطای ذخیره‌سازی محلی {key} — {error}')
     for stage,error in report.get('stage_errors',{}).items():

@@ -438,10 +438,13 @@ def research_signal(report, venue, series, metadata, diagnostic):
         return None
     now=ind.stamp(report['as_of'])
     quote=ind.stamp(book['observed_at'])
-    deadline=min(quote+15, ind.stamp(until), ind.stamp(report['review']['review_at']))
+    review_at=min(ind.stamp(until), ind.stamp(report['review']['review_at']))
+    if report.get('provenance',{}).get('cmc_supply',{}).get('excluded')=='CMC_ID':
+        diagnostic['signal_error']='CMC_ID_CONFLICT'
+        return None
     if report.get('stage_errors',{}).keys() & {'news','context_plan','synthesis'}:
         return None
-    if not quote<=now<deadline or 'EVENT_REVIEW' in diagnostic['risks']:
+    if not 0<=now-quote<=15 or now>=review_at or 'EVENT_REVIEW' in diagnostic['risks']:
         return None
     bid,ask=D(book['bid']),D(book['ask'])
     tick=tick_size(venue,metadata)
@@ -473,17 +476,17 @@ def research_signal(report, venue, series, metadata, diagnostic):
         levels=dict(side='EXIT',exit=str(bid),basis='CLOSE_BELOW_PRIOR_20_LOW',
                     broken_support=str(support),existing_holding_only=True)
     identity='/'.join((report['asset'],venue,report['interval'],report['window_end'],levels['side']))
-    return dict(levels,venue=venue,unit='USDT',quote_at=book['observed_at'],expires_at=utc(deadline),
+    return dict(levels,venue=venue,unit='USDT',quote_at=book['observed_at'],review_at=utc(review_at),analysis_until=until,
                 signal_id=identity,evidence=diagnostic['evidence'],scope='RESEARCH_ONLY')
 
 
 def decision(report, now):
-    """Recheck the quote deadline before publishing a batch. Never promote public admission."""
+    """Delivery never cancels a captured signal. Label a due review and dated quote."""
     diagnostics=report.get('diagnostics',{})
-    candidates=diagnostics.pop('candidates',report.get('signals',[]))
-    valid=[s for s in candidates if ind.stamp(s['quote_at'])<=now<ind.stamp(s['expires_at'])]
-    if candidates and not valid:
-        report['signal_reason']='EXPIRED_QUOTE'
+    valid=diagnostics.pop('candidates',report.get('signals',[]))
+    for signal in valid:
+        signal['review_due']=now>=ind.stamp(signal['review_at'])
+        signal['quote_is_reference']=True
     sides={s['side'] for s in valid}
     if len(sides)>1:
         report['signal_reason']='CONFLICTING_SIDES'

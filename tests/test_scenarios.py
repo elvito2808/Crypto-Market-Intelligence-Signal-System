@@ -90,7 +90,7 @@ def test_main_diagnostic(live,monkeypatch,tmp_path):
     assert report['scenario_status']=='RESEARCH_BUY' and report['production_authorized'] is False
     signal,=report['signals']
     assert signal['venue']=='kucoin' and D(signal['stop'])<D(signal['entry'])==D('143.01')<D(signal['target'])
-    assert signal['scope']=='RESEARCH_ONLY' and signal['expires_at']==at(15)
+    assert signal['scope']=='RESEARCH_ONLY' and 'expires_at' not in signal and signal['review_at']==report['review']['review_at']
     assert 'ورود مرجع' in current.persian(report)
     from tools import recorder
     assert recorder.record(report,tmp_path)['status']=='RECORDED'

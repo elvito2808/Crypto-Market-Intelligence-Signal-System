@@ -112,6 +112,7 @@ def record(report,directory,split='development'):
             and all(s['scope']=='RESEARCH_ONLY' and 'RESEARCH_'+s['side']==report['scenario_status']
                     for s in report['signals'])):
         raise ValueError('SAFETY')
+    from tools.m07 import PROTOCOL
     with lock(path,'reports'):
         commit=revision()
         record_time=time.time()
@@ -119,8 +120,9 @@ def record(report,directory,split='development'):
         quote=report.get('calculations',{}).get('liquidity/kucoin')
         eligible=bool(report['admission']=='UNAUTHENTICATED' and quote and expiry and
                       _time(report['as_of']).timestamp()<=record_time<_time(expiry).timestamp()
-                      and 0<=record_time-_time(quote['observed_at']).timestamp()<=15)
+                      and 0<=_time(report['as_of']).timestamp()-_time(quote['observed_at']).timestamp()<=15)
         payload=dict(recorded_at=utc(record_time),split=split,commit=commit,eligible=eligible,
+                     protocol=PROTOCOL if split=='evaluation' else None,
                      analysis=evidence(report),report=current.persian(report))
         write(path/(identity+'.json.gz'),payload)
         return dict(status='RECORDED',recorded_at=payload['recorded_at'],eligible=eligible,split=split,commit=commit)

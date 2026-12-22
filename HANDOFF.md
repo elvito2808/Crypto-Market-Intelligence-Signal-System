@@ -1,6 +1,19 @@
 # HANDOFF — CMISS
 
-## CURRENT — Incremental requests and conditional research signals
+## CURRENT — M-07 started, acceptance pending
+
+Owner requested removal of signal timeout and approved V1c/e, V3b, V4c and M-07 work.
+Research signals remain in the report. Quote age is checked at cutoff only. Show review time,
+invalidation and horizon. See docs/m07-trial.md for the forward protocol and read-only workflow.
+99 focused offline checks passed. No historical study rerun. Two online catalog calls matched
+19/19 symbols and IDs and 3/3 reference contracts. CMC, CoinGecko, FRED and Etherscan samples
+extracted. CryptoQuant 403 retained. Helius timed out. BTC-USDT Spot metadata unavailable
+from all five venues under current six-host Cloud policy. Restricted 41-host draft saved for
+owner review. Recheck runtime policy before resuming BTC 1h evaluation. Zero forward samples.
+V1c direct issuer, V1e independent production, V3b admitted real synthesis, V4c independently
+reviewed economics remain outstanding. No orders, automatic execution or deployment.
+
+## Previous — Incremental requests and conditional research signals
 
 Owner requested saving by asset, reducing duplicate retrieval and changing blanket signal suppression.
 On-demand cache-v1 keeps complete UTC windows per venue/pair/interval/count, conditional feed metadata

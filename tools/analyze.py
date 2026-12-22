@@ -193,6 +193,8 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
                     out['owner_summary']=current.briefing(out)
                 except current.ERRORS as exc:
                     out.setdefault('stage_errors',{})['briefing']=type(exc).__name__
+            from tools.m07 import assess
+            out['evidence_review']=assess(out)
             if out.get('source_counts', {}).get('successful') == 1:
                 out['coverage_warning'] = 'Single usable venue. No cross-venue confirmation.'
             return out
@@ -205,6 +207,8 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
                 return dict(out, admission='REJECTED', reason='INTAKE_REJECTED')
             out.update(assessed(report), mode='OFFLINE_BOUND_PACKET', admission=receipt['status'],
                        producer=receipt['producer'], snapshot_digest=receipt['digest'],
+                       evidence_review=dict(V1e='AUTHENTICATED_PACKET_ONLY',receipt=receipt,
+                                            independent_provisioning_verified=False),
                        assessment_origin='Producer context and deterministic replay, no model attestation',
                        horizon_reason=packet['plan']['horizon_reason'])
         elif market is not None:
@@ -266,9 +270,6 @@ def run_requests(labels, options, evidence):
     for result in results:
         if result.get('signals'):
             scenarios.decision(result,current.time.time())
-            if not result['signals']:
-                if 'owner_summary' in result:
-                    result['owner_summary']=current.briefing(result)
         record_if_enabled(result)
         if not evidence:
             if 'journal' in result:
@@ -280,7 +281,8 @@ def run_requests(labels, options, evidence):
                 print(json.dumps(result, indent=2, ensure_ascii=False))
     if evidence:
         print(json.dumps(results[0] if len(results)==1 else results, indent=2, ensure_ascii=False))
-    return int(any(r['admission']=='REJECTED' or r.get('calculations') == {} for r in results))
+    return int(any(r['admission']=='REJECTED' or r.get('calculations') == {}
+                   or r.get('journal',{}).get('status')=='NOT_RECORDED' for r in results))
 
 
 def record_if_enabled(result):

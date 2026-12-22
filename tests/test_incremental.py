@@ -86,7 +86,7 @@ def test_api_budget(tmp_path,monkeypatch):
         incremental.active.reset(token)
 
 
-def test_existing_holding_exit_and_expiry():
+def test_exit_survives_reading_and_review():
     report,series,metadata=triggered()
     report.update(asset='SOL-USDT',admission='UNAUTHENTICATED')
     rows,metrics=series
@@ -102,8 +102,10 @@ def test_existing_holding_exit_and_expiry():
     scenarios.decision(report,current.ind.stamp(at(3)))
     assert report['scenario_status']=='RESEARCH_EXIT'
     report['diagnostics']['candidates']=[signal]
-    scenarios.decision(report,current.ind.stamp(at(16)))
-    assert report['scenario_status']=='NO_SIGNAL' and not report['signals']
+    scenarios.decision(report,current.ind.stamp(at(180)))
+    assert report['scenario_status']=='RESEARCH_EXIT' and not signal['review_due']
+    scenarios.decision(report,current.ind.stamp(at(301)))
+    assert signal['review_due'] and report['signals']==[signal]
 
 
 def test_feed_preserves_security_topic_without_copying_text():
@@ -131,11 +133,11 @@ def test_private_storage_failure_does_not_block_market(tmp_path):
     assert result['sources'][0]['status']=='OK' and cache.errors
 
 
-def test_rejected_when_conflicting_or_stale():
-    valid=dict(side='BUY',quote_at=at(),expires_at=at(10))
+def test_conflicting_sides_and_due_review():
+    valid=dict(side='BUY',quote_at=at(),review_at=at(10))
     report=dict(admission='UNAUTHENTICATED',diagnostics=dict(candidates=[valid,dict(valid,side='EXIT')]))
     scenarios.decision(report,current.ind.stamp(at(5)))
     assert report['scenario_status']=='NO_SIGNAL'
     report['diagnostics']['candidates']=[valid]
     scenarios.decision(report,current.ind.stamp(at(10)))
-    assert not report['signals'] and report['signal_reason']=='EXPIRED_QUOTE'
+    assert report['signals'][0]['review_due']
