@@ -154,24 +154,33 @@ def snapshot(asset, path, now):
 
 def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historical=False, interval='1h'):
     out = dict(asset=None, market='SPOT', skills=SKILLS, **SAFE)
+    stage = "input"
     try:
         if (bundle is None) != (trust is None) or sum(map(bool,(live, historical, bundle, market))) > 1:
             return dict(out, admission='REJECTED', reason='INVALID_INPUT_COMBINATION')
         if not (market or bundle or historical):
             out.update(analysis_id='CMISS-'+uuid4().hex[:12],requested_at=utc())
-            profile=current.selected.lookup(asset)
+            labels=current.selected.request_assets(asset)
+            if len(labels)!=1:
+                return dict(out, admission='REJECTED', reason='USE_BATCH_CLI')
+            profile=current.selected.lookup(labels[0])
             if not profile:
                 return dict(out,admission='REJECTED',reason='UNSUPPORTED_OWNER_ASSET_OR_PAIR',
                             supported=list(current.selected.REGISTRY))
             out['asset']=profile['spot']
+            stage = 'market_collection'
             public=current.public(profile['symbol'], interval)
+            stage = 'identity_validation'
             require(public.get('asset',out['asset'])==profile['spot'],'PAIR')
             out.update(public)
             out.update(SAFE)
             if out['admission']!='REJECTED':
                 require(out['admission']=='UNAUTHENTICATED' and out['identity']['approved'] is False
                         and out['identity']['cmc_id']==profile['cmc_id'],'PUBLIC_ONLY')
-                out['owner_summary']=current.briefing(out)
+                try:
+                    out['owner_summary']=current.briefing(out)
+                except current.ERRORS as exc:
+                    out.setdefault('stage_errors',{})['briefing']=type(exc).__name__
             if out.get('source_counts', {}).get('successful') == 1:
                 out['coverage_warning'] = 'Single usable venue. No cross-venue confirmation.'
             return out
@@ -195,16 +204,17 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
         if out['source_counts']['successful'] == 1:
             out['coverage_warning'] = 'Single usable venue. No cross-venue confirmation.'
         return out
-    except (ValueError, TypeError, LookupError, ArithmeticError, AttributeError, OSError, RecursionError):
+    except (ValueError, TypeError, LookupError, ArithmeticError, AttributeError, OSError, RuntimeError) as exc:
         rejected=dict(asset=out['asset'], admission='REJECTED', reason='INVALID_REQUEST_OR_EVIDENCE', **SAFE)
         if 'analysis_id' in out:
-            rejected.update(analysis_id=out['analysis_id'],requested_at=out['requested_at'])
+            rejected.update(analysis_id=out['analysis_id'],requested_at=out['requested_at'],
+                            stage_errors={stage:type(exc).__name__})
         return rejected
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('asset')
+    parser.add_argument('asset', help='Spot USDT, e.g. BTC or «تحلیل: BTC, ETH»')
     parser.add_argument('--market', type=Path, help='offline market_data 0.2 JSON')
     parser.add_argument('--bundle', type=Path, help='M06 offline producer packet')
     parser.add_argument('--trust', type=Path, help='verifier-controlled registry and ledger directory')
@@ -214,21 +224,55 @@ def main():
     parser.add_argument('--interval', choices=INTERVALS, default='1h')
     options = vars(parser.parse_args())
     evidence = options.pop('json')
-    result = analyze(**options)
+    if any(options[k] for k in ('market','bundle','trust','historical')):
+        result = analyze(**options)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return int(result['admission']=='REJECTED' or result.get('calculations') == {})
+    try:
+        labels = current.selected.request_assets(options.pop('asset'))
+    except ValueError:
+        parser.error('Use 1–20 comma-separated Spot assets, e.g. تحلیل: BTC, ETH')
+    token = current.batch_limits.set(set())
+    try:
+        return run_requests(labels, options, evidence)
+    finally:
+        current.batch_limits.reset(token)
+
+
+def run_requests(labels, options, evidence):
+    results = []
+    for label in labels:
+        try:
+            result = analyze(label, **options)
+        except Exception as exc:
+            # Final per-asset boundary. Never echo upstream text or discard sibling results.
+            result = dict(admission='REJECTED', reason='ANALYSIS_FAILED', asset=None,
+                          analysis_id='CMISS-'+uuid4().hex[:12],requested_at=utc(),
+                          stage_errors={'analysis':type(exc).__name__}, **SAFE)
+        result['requested_asset'] = label
+        results.append(result)
+        record_if_enabled(result)
+        if not evidence:
+            if 'journal' in result:
+                print('ثبت محلی — '+result['journal']['status'])
+            try:
+                print(current.persian(result))
+            except current.ERRORS as exc:
+                result.setdefault('stage_errors',{})['render']=type(exc).__name__
+                print(json.dumps(result, indent=2, ensure_ascii=False))
+    if evidence:
+        print(json.dumps(results[0] if len(results)==1 else results, indent=2, ensure_ascii=False))
+    return int(any(r['admission']=='REJECTED' or r.get('calculations') == {} for r in results))
+
+
+def record_if_enabled(result):
     if os.getenv('CMISS_DATA_DIR') and 'analysis_id' in result:
         from tools import recorder
         try:
             result['journal']=recorder.record(result,os.environ['CMISS_DATA_DIR'],
                                                os.getenv('CMISS_SPLIT','development'))
-        except (OSError,ValueError,TypeError) as exc:
+        except current.ERRORS as exc:
             result['journal']=dict(status='NOT_RECORDED',reason=type(exc).__name__)
-        if not evidence:
-            print('ثبت محلی — '+result['journal']['status'])
-    if evidence or any(options[k] for k in ('market','bundle','trust','historical')):
-        print(json.dumps(result, indent=2, ensure_ascii=False))
-    else:
-        print(current.persian(result))
-    return int(result['admission']=='REJECTED' or result.get('calculations') == {})
 
 
 if __name__ == '__main__':

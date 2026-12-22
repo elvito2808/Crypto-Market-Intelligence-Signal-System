@@ -290,7 +290,7 @@ def run_once(path,profiles,allowed=None,slow=False):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('once','loop','status','backup','probe','export'))
-    parser.add_argument('--assets',nargs='+',choices=selected.REGISTRY,default=list(selected.REGISTRY))
+    parser.add_argument('--assets',nargs='+',choices=selected.REGISTRY,default=list(selected.DEFAULT_COLLECTION))
     parser.add_argument('--services',nargs='+',help='allow only named public providers')
     parser.add_argument('--dir',default=os.getenv('CMISS_DATA_DIR',DEFAULT))
     parser.add_argument('--split',choices=['development','evaluation'],default=os.getenv('CMISS_SPLIT','development'))

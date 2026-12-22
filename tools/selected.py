@@ -50,6 +50,53 @@ PROFILES = [
 ]
 
 
+# Keep unattended collection at its original scope unless --assets is supplied.
+DEFAULT_COLLECTION = tuple(p['symbol'] for p in PROFILES)
+
+
+def additional(symbol, name, fa, cmc, slug, coin, site, explorer, repo, supply,
+               unlocks=None, *, network=None, contract=None, platform=None):
+    item = profile(symbol, name, [fa], cmc, slug, coin, network or name, site, explorer,
+                   'https://github.com/'+repo+'/releases.atom', supply,
+                   'فعالیت و گردش توکن در شبکه مرجع' if contract else 'فعالیت شبکه و تغییر عرضه',
+                   contract, platform, unlocks)
+    item['reviewed'] = None  # Owner selection, no online identity review.
+    return item
+
+
+PROFILES.extend([
+    additional('TRX','TRON','ترون',1958,'tron','tron','https://tron.network/','https://tronscan.org/',
+               'tronprotocol/java-tron','پاداش بلوک و سوزاندن کارمزد'),
+    additional('DOGE','Dogecoin','دوج کوین',74,'dogecoin','dogecoin','https://dogecoin.com/',
+               'https://dogechain.info/','dogecoin/dogecoin','انتشار با پاداش استخراج'),
+    additional('LTC','Litecoin','لایت کوین',2,'litecoin','litecoin','https://litecoin.org/',
+               'https://blockchair.com/litecoin','litecoin-project/litecoin','پاداش استخراج با هاوینگ'),
+    additional('SUI','Sui','سویی',20947,'sui','sui','https://sui.io/','https://suiscan.xyz/',
+               'MystenLabs/sui','عرضه محدود و توزیع تدریجی','آزادسازی توکن'),
+    additional('HBAR','Hedera','هدرا',4642,'hedera','hedera-hashgraph','https://hedera.com/',
+               'https://hashscan.io/','hiero-ledger/hiero-consensus-node','عرضه محدود','توزیع خزانه'),
+    additional('UNI','Uniswap','یونی سواپ',7083,'uniswap','uniswap','https://uniswap.org/',
+               'https://etherscan.io/token/0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',
+               'Uniswap/governance','توکن حاکمیتی','تغییرات خزانه',network='Ethereum',
+               contract='0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',platform='ethereum'),
+    additional('ICP','Internet Computer','اینترنت کامپیوتر',8916,'internet-computer','internet-computer',
+               'https://internetcomputer.org/','https://dashboard.internetcomputer.org/',
+               'dfinity/ic','پاداش و تبدیل به چرخه‌های محاسباتی','پایان قفل حاکمیتی'),
+    additional('ARB','Arbitrum','آربیتروم',11841,'arbitrum','arbitrum','https://arbitrum.io/',
+               'https://arbiscan.io/token/0x912CE59144191C1204E64559FE8253a0e49E6548',
+               'OffchainLabs/nitro','توکن حاکمیتی','آزادسازی توکن',network='Arbitrum One',
+               contract='0x912CE59144191C1204E64559FE8253a0e49E6548',platform='arbitrum-one'),
+    additional('FIL','Filecoin','فایل کوین',2280,'filecoin','filecoin','https://filecoin.io/',
+               'https://filfox.info/','filecoin-project/lotus','پاداش ذخیره‌سازی و وثیقه','آزادسازی وثیقه و پاداش'),
+    additional('VET','VeChain','وی چین',3077,'vechain','vechain','https://vechain.org/',
+               'https://explore.vechain.org/','vechain/thor','تفکیک VET از توکن کارمزد VTHO',network='VeChainThor'),
+    additional('SEI','Sei','سی',23149,'sei','sei-network','https://www.sei.io/',
+               'https://seiscan.io/','sei-protocol/sei-chain','توزیع تدریجی','آزادسازی توکن'),
+    additional('TIA','Celestia','سلستیا',22861,'celestia','celestia','https://celestia.org/',
+               'https://celenium.io/','celestiaorg/celestia-app','انتشار و پاداش سهام‌گذاری','آزادسازی توکن'),
+])
+
+
 def normalize(name):
     return ' '.join(name.casefold().replace('ي','ی').replace('ك','ک').replace('‌',' ').split())
 
@@ -81,3 +128,31 @@ def lookup(asset):
         if name.endswith('usdt'):
             return None
     return NAMES.get(name)
+
+
+def explorer_api(p):
+    host = {'ethereum':'eth', 'arbitrum-one':'arbitrum'}[p['platform']]
+    return f"https://{host}.blockscout.com/api/v2/tokens/{p['contract']}"
+
+
+def matches_network(p, chain):
+    names = {'ethereum': {'eth','ethereum','erc20'},
+             'arbitrum-one': {'arb','arbitrum','arbitrum one','arbitrum-one','arbitrumone'}}
+    return any(str(chain.get(field,'')).lower() in names[p['platform']]
+               for field in ('chainId','chainName'))
+
+
+def request_assets(prompt):
+    """Only explicit comma lists are batches. Never mine a sentence for tickers."""
+    text = normalize(prompt)
+    text = re.sub(r'^(?:تحلیل(?: جامع)?|analyze)\s*[:：]\s*', '', text)
+    text = text.removesuffix(' را تحلیل کن')
+    labels = re.split('[,،]', text)
+    if len(labels) > LIMIT or any(not item.strip() for item in labels):
+        raise ValueError('INVALID_ASSET_LIST')
+    unique = {}
+    for item in labels:
+        label = item.strip()
+        asset = lookup(label)
+        unique.setdefault(asset['symbol'] if asset else label, label)
+    return list(unique.values())

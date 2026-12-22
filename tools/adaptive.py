@@ -272,7 +272,7 @@ def assess(out):
     for d in out['domains']:
         name=d['domain']
         prefixes,gap=GAPS[name]
-        keys=[k for k in records if k.startswith(prefixes) or k in domain_sources.GROUPS.get(name,())]
+        keys=[k for k in records if (k.startswith(prefixes) and k!='project_updates') or k in domain_sources.GROUPS.get(name,())]
         present=bool(d['evidence_ids'])
         status='PARTIAL' if present else 'DATA_UNAVAILABLE'
         if present and name in ('technical','regime') and len(d['evidence_ids'])>=2:
@@ -320,4 +320,11 @@ def assess(out):
             'روند بین منابع سازگار است، شواهد تضعیف‌کننده را بررسی کنید' if len(budgets)>1 else 'تأیید محدود روند',
         competing='حرکت بازار مرجع یا نوسان موقت به جای تغییر بنیادی دارایی',
         evidence=list(facts),cautions=risk+conflicts)
-    return domain_sources.synthesis(out)
+    try:
+        return domain_sources.synthesis(out)
+    except (ValueError, TypeError, LookupError, ArithmeticError, AttributeError, RuntimeError, OSError) as exc:
+        # Keep the verified observations, but withhold the time window if event review failed.
+        out.setdefault('stage_errors', {})['synthesis'] = type(exc).__name__
+        out['review'].update(valid_until=None, review_at=None, reason='ترکیب شواهد کامل نشد')
+        out['horizon_candidate']='undetermined'
+        return out

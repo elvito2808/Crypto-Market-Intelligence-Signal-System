@@ -1,5 +1,6 @@
 """Public, on-demand evidence. Optional data keys only, no trading or signal authority."""
 import json
+from contextvars import ContextVar
 from http.client import HTTPException
 import re
 import time
@@ -9,7 +10,7 @@ from email.utils import parsedate_to_datetime
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener
 
 from tools import adaptive, selected, domain_sources, scenarios, spot_cost, providers
@@ -33,7 +34,7 @@ ALIASES = {'دوج کوین':'DOGE','avalanche':'AVAX','ترون':'TRX','لای�
            'رپد اتر':'weth','bnb coin':'BNB'}
 COINS = 'https://api.coingecko.com/api/v3/'
 ERRORS = (ValueError, KeyError, TypeError, ArithmeticError, AttributeError, IndexError,
-          OSError, OverflowError, RecursionError)
+          OSError, OverflowError, RecursionError, RuntimeError, HTTPException)
 
 
 class Gate:
@@ -54,6 +55,10 @@ class Gate:
 VENUES = (*REGISTRY, Gate())
 
 
+# Only share rate-limit notices within one CLI batch. Never reuse observations.
+batch_limits = ContextVar('batch_limits', default=None)
+
+
 def fetch(sources):
     """Reuse the read-only capture adapter. Retain only provenance after parsing."""
     with TemporaryDirectory() as tmp, ThreadPoolExecutor(8) as pool:
@@ -63,13 +68,18 @@ def fetch(sources):
         def chart_after(primary,url):
             try:
                 first=primary.result()
-            except (HTTPException,OSError,ValueError,KeyError):
+            except ERRORS:
                 first={}
             if first.get('http')==429:
                 return dict(url=url,http=None,outcome='SKIPPED_RATE_LIMIT',received_at=utc(time.time()))
             return capture(folder,'supply_history',url,providers.authorize)
         for k in sorted(sources,key=lambda key:key=='supply_history'):
             v=sources[k]
+            url = v[0] if isinstance(v,tuple) else v
+            if (batch_limits.get() and urlsplit(url).hostname in batch_limits.get()
+                    and providers.key_status(k)!='API_KEY_REQUIRED'):
+                records[k]=dict(url=url,http=None,outcome='SKIPPED_RATE_LIMIT',received_at=utc(time.time()))
+                continue
             if k=='supply_history' and 'project' in jobs:
                 jobs[k]=pool.submit(chart_after,jobs['project'],v)
                 continue
@@ -81,10 +91,12 @@ def fetch(sources):
         for k, job in jobs.items():
             try:
                 r = records[k] = job.result()
-            except (HTTPException, OSError, ValueError,KeyError) as exc:
+            except ERRORS as exc:
                 records[k]=dict(url=sources[k][0] if isinstance(sources[k],tuple) else sources[k],received_at=utc(time.time()),http=None,
                                 outcome=type(exc).__name__)
                 continue
+            if r['http']==429 and batch_limits.get() is not None:
+                batch_limits.get().add(urlsplit(r['url']).hostname)
             if r['http'] != 200:
                 continue
             try:
@@ -173,7 +185,7 @@ def matched(q, records, data, cutoff):
     good = set()
     for p in VENUES:
         key = 'meta_'+p.name
-        r = records[key]
+        r = records.setdefault(key,dict(outcome='MISSING_METADATA'))
         try:
             require(0 <= cutoff-_time(r['received_at']).timestamp() <= 300, 'TIME')
             if p.name=='gate':
@@ -246,6 +258,14 @@ def public(asset, interval):
                     else 'Successful public project lookup and exact name or symbol')
     except ERRORS:
         return dict(admission='REJECTED',reason='UNRESOLVED_OR_AMBIGUOUS_ASSET')
+    issues = {}
+    def optional(stage, fn, *args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except ERRORS as exc:
+            issues[stage] = type(exc).__name__
+            return None
+
     symbol = base+'-USDT'
     step = INTERVALS[interval]
     start = int(time.time())
@@ -264,7 +284,7 @@ def public(asset, interval):
         primary = pool.submit(series,symbol)
         reference = pool.submit(series,benchmark+'-USDT')
         meta, data = fetch(sources)
-        main, ref = primary.result(), reference.result()
+        main, ref = primary.result(), optional('regime', reference.result)
     records.update(meta)
     initial={}
     if not any(row['status']=='OK' for row in main['sources']) and any(
@@ -275,7 +295,7 @@ def public(asset, interval):
         interval='30m' if interval!='30m' else '5m'
         step=INTERVALS[interval]
         main=series(symbol)
-        ref=series(benchmark+'-USDT')
+        ref=optional('regime',series,benchmark+'-USDT')
         end=int(_time(main['window_end_exclusive']).timestamp())
     preliminary=matched(q,records,data,time.time())
     calculated_main=ind.calculate(main)
@@ -296,15 +316,15 @@ def public(asset, interval):
             event |= 0<=time.time()-_time(incident['updated_at'].replace('+00:00','Z')).timestamp()<=86400
     except ERRORS:
         pass
-    frame=adaptive.choose(metrics,interval,event) if metrics else None
+    frame=optional('confirmation',adaptive.choose,metrics,interval,event) if metrics else None
     secondary=None
     out_frame_reason='recent_event' if event else 'range_expansion_or_momentum_turn' if frame and INTERVALS[frame]<step else 'trend_persistence'
     if frame:
-        secondary=collect(symbol,interval=frame,count=64,providers=VENUES,
+        secondary=optional('confirmation',collect,symbol,interval=frame,count=64,providers=VENUES,
                           clock=time.time,opener=build_opener(NoRedirect).open)
     history=None
     if profile and secondary and not event:
-        eligible=scenarios.candidates(main,calculated_main,preliminary)
+        eligible=optional('history_candidates',scenarios.candidates,main,calculated_main,preliminary) or []
         history_venues=[p for p in VENUES if p.name in eligible]
         if history_venues:
             # With little time left a full bar cannot resolve a short review.
@@ -312,14 +332,14 @@ def public(asset, interval):
             finer=[k for k,t in INTERVALS.items() if t<step and step%t==0 and t<=remaining
                    and all(k in p.intervals for p in history_venues)]
             resolution=finer[-1] if finer and remaining<step/2 else interval
-            history=collect(symbol,interval=resolution,count=288,providers=history_venues,
+            history=optional('history',collect,symbol,interval=resolution,count=288,providers=history_venues,
                             clock=time.time,opener=build_opener(NoRedirect).open)
     books = {'book_'+p.name:SOURCES['book_'+p.name].replace('SOL-USDT',symbol).replace('SOLUSDT',base+'USDT')
              for p in REGISTRY if p.name in preliminary}
     if 'gate' in preliminary:
         books['book_gate'] = GATE+'order_book?currency_pair='+base+'_USDT&limit=20'
     if profile and profile['contract']:
-        books['explorer']='https://eth.blockscout.com/api/v2/tokens/'+profile['contract']
+        books['explorer']=selected.explorer_api(profile)
     try:
         candidate=data['project']
         platform_id=candidate['asset_platform_id']
@@ -335,7 +355,7 @@ def public(asset, interval):
             books['token_supply']=rpc('getTokenSupply',[mint,FINALIZED])
     except ERRORS:
         pass
-    more, raw = fetch(books)
+    more, raw = optional('liquidity',fetch,books) or ({},{})
     records.update(more)
     data.update(raw)
     cutoff = time.time()
@@ -344,10 +364,11 @@ def public(asset, interval):
                window_end=utc(end), provenance=records, admission='REJECTED',
                assessment_origin='Public observations for host agent, no authenticated producer')
     out['initial_window']=initial
+    out['stage_errors']=issues
     if profile:
         out['profile']=profile
     good = matched(q,records,data,cutoff)
-    refs = matched(bq,{k:records['ref_'+k] for k in metadata(bq)},
+    refs = matched(bq,{k:records.setdefault('ref_'+k,dict(outcome='MISSING_METADATA')) for k in metadata(bq)},
                    {k:data['ref_'+k] for k in metadata(bq) if 'ref_'+k in data},cutoff)
     currency=data.get('currency',{}).get('data',{}) if isinstance(data.get('currency'),dict) else {}
     try:
@@ -389,20 +410,26 @@ def public(asset, interval):
             require(platform==profile['platform'],'REFERENCE_NETWORK')
             if platform:
                 require(contract.lower()==profile['contract'].lower(),'REFERENCE_CONTRACT')
-                if 'ethplorer' in data:
-                    token=data['ethplorer']
-                    require(token['address'].lower()==contract.lower() and token['symbol'].upper()==base,
-                            'EXPLORER_CONFLICT')
-                if 'explorer' in data:
-                    token=data['explorer']
-                    require(token['address_hash'].lower()==contract.lower() and token['symbol'].upper()==base,
-                            'EXPLORER_CONFLICT')
+                for key, field in (('ethplorer','address'),('explorer','address_hash')):
+                    if key not in data:
+                        continue
+                    token=data[key]
+                    if not isinstance(token,dict):
+                        token={}
+                    address, ticker=token.get(field), token.get('symbol')
+                    # An optional service error envelope is not a contrary binding.
+                    if address or ticker:
+                        require((not address or address.lower()==contract.lower()) and
+                                (not ticker or ticker.upper()==base),'EXPLORER_CONFLICT')
+                    if not address or not ticker:
+                        records[key]['excluded']='EXPLORER_INCOMPLETE'
+                        del data[key]
             out['identity'].update(kind=profile['kind'],network_candidate=profile['network'],
                                    contract=profile['contract'],cmc_id=profile['cmc_id'],
                                    evidence='project' if 'project' in data else 'owner_registry')
         if base not in NATIVE:
             # Require direct exchange association for names outside the curated native set.
-            linked = {x['market']['identifier'] for x in project['tickers']
+            linked = {x['market']['identifier'] for x in project.get('tickers') or []
                       if x['base']==base and x['target']=='USDT' and x['is_stale'] is False
                       and x['is_anomaly'] is False}
             kucoin_active='kucoin' in good
@@ -411,8 +438,7 @@ def public(asset, interval):
             if platform and kucoin_active and isinstance(currency,dict) and currency.get('currency')==base and data['currency'].get('code')=='200000':
                 chains=currency.get('chains',[])
                 if profile:
-                    chains=[c for c in chains if str(c.get('chainId','')).lower() in ('eth','ethereum')
-                            or str(c.get('chainName','')).lower() in ('eth','ethereum','erc20')]
+                    chains=[c for c in chains if selected.matches_network(profile,c)]
                 contracts=[c['contractAddress'] for c in chains if c.get('contractAddress')]
                 if contract.startswith('0x'):
                     contracts=[a.lower() for a in contracts]
@@ -449,8 +475,12 @@ def public(asset, interval):
         return {r['source_id']: (r, c['metrics']) for r,c in zip(market['sources'],calculated['sources'])
                 if c['status']=='OK' and _time(utc(end)) <= _time(r['retrieved_at']) <= _time(as_of)}
     series_main=valid_series(main) if main['pair']==symbol else {}
-    series_ref=valid_series(ref) if ref['pair']==benchmark+'-USDT' else {}
+    series_ref={}
+    if ref and ref.get('pair')==benchmark+'-USDT':
+        series_ref=optional('regime',valid_series,ref) or {}
     for prefix, market in (('bars_',main),('benchmark_',ref)):
+        if not market or prefix=='benchmark_' and 'regime' in issues:
+            continue
         for row in market['sources']:
             records[prefix+row['source_id']] = dict(pair=market['pair'], url=row['source_locator'],
                 received_at=row['retrieved_at'], window_start=market['window_start'],
@@ -495,15 +525,21 @@ def public(asset, interval):
     coverage.pop('counts', None)
     out.update(source_coverage=coverage, source_outcomes=outcomes,
                source_counts={k:len(v) for k,v in coverage.items()}, analysis_used_sources=None)
-    if not used:
-        return dict(out,reason='NO_VERIFIED_CURRENT_WINDOW' if good else 'NO_VERIFIED_SPOT_IDENTITY',
+    if not good:
+        return dict(out,reason='NO_VERIFIED_SPOT_IDENTITY',
                     prerequisite='Fresh closed bars and active USDT Spot metadata linked to the exact project, network and contract')
-    if secondary and secondary['interval']==frame and secondary['pair']==symbol:
+    if secondary and secondary.get('interval')==frame and secondary.get('pair')==symbol:
+        confirmation = optional('confirmation',ind.calculate,secondary)
+        if not confirmation:
+            secondary = None
+    else:
+        secondary = None
+    if secondary:
         size=INTERVALS[frame]
         close_at=secondary['window_end_exclusive']
         out['supplemental_interval']=frame
         out['supplemental_reason']=out_frame_reason
-        for row,calc in zip(secondary['sources'],ind.calculate(secondary)['sources'],strict=True):
+        for row,calc in zip(secondary['sources'],confirmation['sources'],strict=True):
             venue=row['source_id']
             key='confirm_'+venue
             records[key]=dict(url=row['source_locator'],status=calc['status'],reason=calc['reason'],
@@ -593,8 +629,19 @@ def public(asset, interval):
             else:
                 adaptive.context(k,value,base,coin,base in NATIVE,cutoff,include)
         except ERRORS as exc:
+            # A parser may have emitted a partial value before failing validation.
+            for ref in [r for r,x in context.items() if x['provenance']==k]:
+                del context[ref]
             records[k]['excluded']=str(exc) if type(exc)==ValueError and re.fullmatch('[A-Z_]+',str(exc)) else type(exc).__name__
-    domain_sources.news_review(context,records,profile)
+    optional('news',domain_sources.news_review,context,records,profile)
+    if 'news' in issues:
+        for ref in list(context):
+            if ref.startswith('news/') and 'headlines' in context[ref]:
+                records[context.pop(ref)['provenance']]['excluded']='NEWS_REVIEW_FAILED'
+    if not used:
+        # Valid identity but no price window. Preserve context without admitting a price analysis.
+        return dict(out, reason='NO_VERIFIED_CURRENT_WINDOW', independent_context=context,
+                    prerequisite='Fresh closed bars on a verified USDT Spot market')
     # Keep non-exchange context out of the venue registry. Validate a separate inventory.
     def plan(items, cov, results, age):
         req = dict(asset=symbol,market='SPOT',interval=interval,as_of=as_of,coverage=cov,
@@ -607,9 +654,14 @@ def public(asset, interval):
     names=[v['provenance'] for v in context.values()]
     aux=dict.fromkeys(('registered','attempted','selected','successful'),names)
     aux.update(used_for_comparison=[],failed=[],excluded=[])
-    auxiliary=plan([dict(id=k,domain=k.split('/')[0],source_id=v['provenance'],status='OK',
+    auxiliary=optional('context_plan',plan,[dict(id=k,domain=k.split('/')[0],source_id=v['provenance'],status='OK',
                          observed_at=v['observed_at']) for k,v in context.items()],aux,
                    [dict(source_id=k,status='OK',reason=None) for k in names],7*86400)
+    if not auxiliary:
+        for x in context.values():
+            records[x['provenance']]['excluded']='CONTEXT_PLAN_FAILED'
+        context.clear()
+        auxiliary=primary_plan
     domains=[a if a['state']=='SELECT' else b for a,b in zip(primary_plan['domains'],auxiliary['domains'])]
     views = [facts['technical/'+v] for v in used]
     closes = [D(x['close']) for x in views]
@@ -622,7 +674,10 @@ def public(asset, interval):
                 conflicts=conflicts, price_unit='USDT/'+base,
                 horizon_candidate=primary_plan['horizon'],missing_data=[d['domain'] for d in domains
                 if d['state']!='SELECT']+['INDEPENDENT_PRODUCER','EXECUTION_COSTS']))
-    return scenarios.attach(report,series_main,data,history,secondary) if profile else report
+    optional('domain_review',domain_review,report)
+    if profile:
+        optional('scenarios',scenarios.attach,report,series_main,data,history,secondary)
+    return report
 
 
 DOMAIN_NAMES = dict(technical='تکنیکال', fundamental='بنیادی و عرضه', on_chain='درون‌زنجیره‌ای',
@@ -633,6 +688,29 @@ STATUS_NAMES = dict(ANALYZED='بررسی شد', PARTIAL='پوشش محدود', N
 CONFLICTS = dict(OPPOSING_LAST_MOVES='جهت متفاوت آخرین حرکت', MARKET_DISAGREEMENT='اختلاف قیمت فراتر از دامنه معمول',
                  TREND_DISAGREEMENT='ناهمسویی روند بازارها', TIMEFRAME_DISAGREEMENT='تعارض مقیاس‌های زمانی',
                  FLAT_TREND='نبود روند روشن', RATE_DISAGREEMENT='اختلاف نرخ‌های مرجع')
+
+
+def domain_review(report):
+    """Report observable pressure separately from the host's judgment and trade eligibility."""
+    facts = report['calculations']
+    for domain in report['domains']:
+        name = domain['domain']
+        ids = domain['evidence_ids']
+        domain['observed_direction'] = 'UNDETERMINED'
+        domain['direction_basis'] = 'HOST_REVIEW' if ids else 'NO_EVIDENCE'
+        if name == 'technical' and ids and domain['status'] != 'INSUFFICIENT_EVIDENCE':
+            signs = {D(facts[k]['close']).compare(D(facts[k][field]))
+                     for k in ids for field in ('ema20','previous')}
+            domain['direction_basis'] = 'CLOSE_VS_EMA20_AND_PREVIOUS'
+        elif name == 'liquidity' and ids:
+            signs = {D(facts[k]['imbalance']).compare(0) for k in ids}
+            domain['direction_basis'] = 'DISPLAYED_DEPTH_ONLY'
+        else:
+            continue
+        if len(signs) == 1:
+            domain['observed_direction'] = {1:'BULLISH', -1:'BEARISH', 0:'NEUTRAL'}[signs.pop()]
+        else:
+            domain['observed_direction'] = 'MIXED'
 
 
 def briefing(report):
@@ -704,7 +782,11 @@ def briefing(report):
     else:
         risk='برگشت حرکت با افت حجم یا کاهش عمق دفتر سفارش'
     count=sum(bool(d['evidence_ids']) for d in report['domains'])
-    return dict(view=view,context=context,technical_refs=list(technical),opportunity=opportunity,risk=risk,
+    return dict(signal_review=dict(status='NO_SIGNAL', triggered_venues=triggered,
+                basis='PUBLIC_DIAGNOSTIC_ONLY', requires_host_review=True,
+                unresolved=[d['domain'] for d in report['domains'] if not d['evidence_ids']],
+                stage_errors=list(report.get('stage_errors',{}))),
+                view=view,context=context,technical_refs=list(technical),opportunity=opportunity,risk=risk,
                 reassess=revisit,no_signal_reasons=reasons,domains_with_evidence=count,
                 limited_domains=[d['domain'] for d in report['domains']
                                  if d['status'] not in ('ANALYZED','NOT_APPLICABLE')])
@@ -736,6 +818,8 @@ def source_lines(report):
                   'NO_MATCHING_CURRENT_WINDOW_OR_BINDING':'پنجره زمانی یا تطبیق بازار تأیید نشد',
                   'TIME':'خارج از زمان مجاز','NO_UPCOMING_RELEASE':'بدون انتشار نزدیک در تقویم',
                   'DUPLICATE_STORIES':'خبر تکراری','Invalid, stale or insufficient depth':'دفتر نامعتبر، قدیمی یا کم‌عمق'}
+    if 'NO_RECENT_MATCH' in groups:
+        lines.append('بدون خبر تازه مرتبط — '+', '.join(groups.pop('NO_RECENT_MATCH')))
     if groups:
         lines.append('منابع ناموفق یا کنارگذاشته‌شده')
         lines.extend('• '+descriptions.get(reason,reason)+' — '+', '.join(keys) for reason,keys in groups.items())
@@ -784,11 +868,17 @@ def persian(report):
     """Standalone deterministic report. The host supplies the final contextual judgment."""
     lines=[f"بازار نقدی {report.get('asset') or 'نامشخص'} | {report['admission']} | NO_SIGNAL",
            'شناسه تحلیل '+report.get('analysis_id','—')+' | UTC '+(report.get('as_of') or report.get('requested_at','—'))]
+    for stage,error in report.get('stage_errors',{}).items():
+        lines.append(f'خطا در بخش {stage} — {error}')
     coverage=report.get('source_coverage')
     if coverage:
         lines.append(f"از {len(coverage['attempted'])} صرافی بررسی‌شده، منابع قابل استفاده "
                      + (', '.join(coverage['successful']) or 'هیچ‌کدام'))
+    if report.get('initial_window'):
+        lines.append('تغییر بازه به دلیل نقص داده — '+report['initial_window']['interval']+' → '+report['interval'])
     if report['admission']=='REJECTED':
+        if 'requested_asset' in report:
+            lines.append('درخواست — '+report['requested_asset'])
         if 'supported' in report:
             lines.append('دارایی یا جفت خارج از فهرست پشتیبانی است. بازار نقدی با USDT برای '+', '.join(report['supported']))
         else:
@@ -800,10 +890,19 @@ def persian(report):
                 lines.append('تعارض یا نقص هویتی — '+report['identity_error'])
             lines.extend(row['source_id']+' — '+str(row['reason']) for row in report.get('source_outcomes',[])
                          if row['status']!='OK')
+            for ref,x in report.get('independent_context',{}).items():
+                lines.append(f"شاهد مستقل از کندل [{ref}] — {x['observed_at']}")
             lines.extend(source_lines(report))
         lines.append('تحلیل متوقف شد. داده تاریخی جایگزین بازار جاری نشده است.')
         return '\n'.join(lines)
-    summary=report.get('owner_summary') or briefing(report)
+    if 'briefing' in report.get('stage_errors',{}):
+        lines.append('خلاصه در دسترس نیست. شواهد هر بخش در ادامه آمده است.')
+        summary=dict(view='ارزیابی کلی نامشخص',technical_refs=[],opportunity='فرصت احراز نشد',
+                     risk='خلاصه ناقص',no_signal_reasons=['عدم پذیرش مستقل'],
+                     domains_with_evidence=sum(bool(d['evidence_ids']) for d in report['domains']),
+                     reassess='نیازمند بازبینی')
+    else:
+        summary=report.get('owner_summary') or briefing(report)
     profile=report.get('profile',{})
     facts=report['calculations']
     review=report['review']
@@ -820,6 +919,16 @@ def persian(report):
     for d in report['domains']:
         name=d['domain']
         lines.append('\n'+DOMAIN_NAMES[name]+' — '+STATUS_NAMES[d['status']])
+        directions={'BULLISH':'صعودی','BEARISH':'نزولی','NEUTRAL':'خنثی',
+                    'MIXED':'متعارض','UNDETERMINED':'نامشخص'}
+        if 'observed_direction' in d:
+            basis={'DISPLAYED_DEPTH_ONLY':'فقط عمق لحظه‌ای',
+                   'CLOSE_VS_EMA20_AND_PREVIOUS':'قیمت پایانی نسبت به میانگین و کندل قبل',
+                   'NO_EVIDENCE':'شواهد ناکافی','HOST_REVIEW':'نیازمند تفسیر عامل'}
+            lines.append('جهت شواهد — '+directions[d['observed_direction']]+'، '+basis[d['direction_basis']])
+        for key,reason in d.get('unavailable',{}).items():
+            if reason not in ('NO_RECENT_MATCH','RECEIVED','UNVERIFIED'):
+                lines.append(f'محدودیت {key} — {reason}')
         if name=='fundamental' and profile:
             lines.append(profile['supply_model'])
         refs=list(d['evidence_ids'])

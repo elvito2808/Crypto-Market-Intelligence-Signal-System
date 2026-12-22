@@ -123,7 +123,7 @@ def test_public_context():
 
 
 def test_rejected(tmp_path):
-    report=analyze.analyze('DOGE')
+    report=analyze.analyze('WBTC')
     assert report['admission']=='REJECTED'
     assert not r.record(report,tmp_path)['eligible']
 
@@ -146,11 +146,11 @@ def test_vps_recheck(monkeypatch):
                        received_at=r.utc(now)) for k,v in urls.items()},body
     monkeypatch.setattr(current,'fetch',fetch)
     monkeypatch.setattr(current.time,'time',lambda:1800000003)
-    checks=o.probe(selected.REGISTRY.values(),recheck=True)['checks']
+    checks=o.probe([selected.REGISTRY[k] for k in selected.DEFAULT_COLLECTION],recheck=True)['checks']
     assert len(checks)==44
     assert {x['source'] for x in checks}=={'bars','book_kucoin','meta_kucoin','release','fees',
                                            'xrp_ledger','project','supply_history'}
-    for base in selected.REGISTRY:
+    for base in selected.DEFAULT_COLLECTION:
         rows={x['source']:x for x in checks if x['asset']==base}
         assert rows['bars']['fresh'] and rows['book_kucoin']['fresh']
         assert rows['book_kucoin']['reference_usdt']=='500'

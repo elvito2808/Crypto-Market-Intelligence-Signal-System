@@ -33,7 +33,7 @@ def plan(profile,now,previous=None,probe=False):
     urls['bars']=live.REGISTRY[0].endpoint+'?'+urlencode(dict(symbol=profile['spot'],type='1min',startAt=start,endAt=end-1))
     urls['book_kucoin']=live.SOURCES['book_kucoin'].replace('SOL-USDT',profile['spot'])
     if profile['contract']:
-        urls['explorer']='https://eth.blockscout.com/api/v2/tokens/'+profile['contract']
+        urls['explorer']=live.selected.explorer_api(profile)
     if probe:
         urls['book_gate']=live.GATE+'order_book?currency_pair='+base+'_USDT&limit=20'
         urls.update({k:v.replace('SOL-USDT',profile['spot']).replace('SOLUSDT',base+'USDT')

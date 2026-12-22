@@ -212,14 +212,18 @@ def test_partial_window_recovers_once(live,monkeypatch):
 
 @pytest.mark.parametrize('base,fa,cmc',[
     ('BTC','بیت‌کوین',1),('ETH','اتریوم',1027),('SOL','سولانا',5426),
-    ('BNB','بی ان بی',1839),('ADA','کاردانو',2010),('LINK','چین لینک',1975),('XRP','ریپل',52)])
+    ('BNB','بی ان بی',1839),('ADA','کاردانو',2010),('LINK','چین لینک',1975),('XRP','ریپل',52),
+    ('TRX','ترون',1958),('DOGE','دوج کوین',74),('LTC','لایت کوین',2),('SUI','سویی',20947),
+    ('HBAR','هدرا',4642),('UNI','یونی سواپ',7083),('ICP','اینترنت کامپیوتر',8916),
+    ('ARB','آربیتروم',11841),('FIL','فایل کوین',2280),('VET','وی چین',3077),
+    ('SEI','SEI',23149),('TIA','سلستیا',22861)])
 def test_owner_route(live,monkeypatch,base,fa,cmc):
     from tools.selected import lookup
     profile=lookup(fa)
-    live['paused']=True  # Isolate a single active market for all seven fixtures.
+    live['paused']=True  # Isolate a single active market for all fixtures.
     assert lookup(profile['name'])==lookup(base+'/USDT')==profile
     assert profile['symbol']==base and profile['cmc_id']==cmc
-    assert bool(profile['contract'])==(base=='LINK')
+    assert bool(profile['contract'])==(base in ('LINK','UNI','ARB'))
     fetch=current.fetch
     stamp=current._time(at()).timestamp()
     seen=set()
@@ -228,7 +232,7 @@ def test_owner_route(live,monkeypatch,base,fa,cmc):
         records,data=fetch(urls)
         project=data['project']
         project.update(id=profile['coingecko'],symbol=base,asset_platform_id=profile['platform'],
-                       platforms={'ethereum':live.get('contract',profile['contract'])},
+                       platforms={profile['platform']:live.get('contract',profile['contract'])},
                        tickers=[dict(base=base,target='USDT',market=dict(identifier='kucoin'),
                                      is_stale=False,is_anomaly=False)])
         for label,sym in [('',base),('ref_',profile['benchmark'])]:
@@ -256,7 +260,7 @@ def test_owner_route(live,monkeypatch,base,fa,cmc):
     assert 'imbalance' in facts['liquidity/kucoin']
     assert len(result['synthesis']['domain_effects'])==8
     assert 'NO_SIGNAL' in current.persian(result) and not result['production_authorized']
-    if base=='LINK':
+    if profile['contract']:
         live['contract']='0x'+'0'*40
         rejected=analyze.analyze(base)
         assert rejected['admission']=='REJECTED' and rejected['identity_error']=='REFERENCE_CONTRACT'
@@ -265,7 +269,7 @@ def test_owner_route(live,monkeypatch,base,fa,cmc):
 def test_membership_and_capacity(monkeypatch):
     from tools.selected import PROFILES,index
     monkeypatch.setattr(current,'fetch',Mock(side_effect=AssertionError))
-    for label in ('WBTC','WETH','WSOL','XRP-PERP','BTC/ETH','DOGE','LINK.e'):
+    for label in ('WBTC','WETH','WSOL','XRP-PERP','BTC/ETH','DOGE/BTC','LINK.e'):
         assert analyze.analyze(label)['reason']=='UNSUPPORTED_OWNER_ASSET_OR_PAIR'
     with pytest.raises(ValueError,match='OWNER_LIMIT'):
         index(PROFILES*3)

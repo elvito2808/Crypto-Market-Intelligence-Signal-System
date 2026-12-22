@@ -1,6 +1,22 @@
 # HANDOFF — CMISS
 
-## CURRENT — Targeted VPS corrections • 2026-12-21
+## CURRENT — Owner P1-01 through P1-07
+
+Owner selected 19 Spot USDT assets (tools/selected.py), explicitly removed GRAM.
+Use cmiss.py with one argument such as “تحلیل جامع: BTC, ETH, SOL”.
+Single-object JSON or ordered array, inspect siblings on exit 1. Host supplies domain judgments
+and separate buy / existing-holding exit assessment. Partial reports preserve attributed failures,
+alternative evidence and missing-key distinctions. Default background coverage remains the
+original seven assets to avoid unrequested quota growth. No new dependency or paid service.
+
+75 focused offline cases passed (requests, current, recorder, main diagnostic and CLI input checks).
+No agent live API test, new historical study, deployment or trading. Owner-linked CMC GRAM page
+returned 403, no retry. New asset identifiers, feeds and listing availability remain unverified
+online. Existing source routes and VPS recheck pending below remain in scope for the owner.
+Public admission remains NO_SIGNAL, production_authorized=false. No operational price levels,
+no independent acceptance of V1c/V1e/V3b/V4c or M-07.
+
+## Pending owner verification — Targeted VPS corrections • 2026-12-21
 
 AUTH-19 scope P01–P06 only. Owner Python 3.12.3 probe from 3d49f244306df009d7da96d69051f6a0d75f5760 inspected locally. 152 rows, 71 verified, 38 restricted, 22 unavailable, 12 missing key, 3 throttled, 3 free plan unavailable, 2 pending, 1 invalid. Preserve KuCoin 25/25 and Gate 16/16 as baseline observations only.
 
