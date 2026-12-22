@@ -96,7 +96,7 @@ def assess(report):
                   contract_match=provenance.get('currency',{}).get('binding')=='CONTRACT_MATCH',
                   issuer_verified=False,transfer_network_verified=False)
     return dict(source_grades=grades,impact=impact,priority_review=missing,identity=identity,
-                V1c='ISSUER_AND_TRANSFER_NETWORK_UNVERIFIED',V1e='PUBLIC_UNAUTHENTICATED',
+                V1c='ISSUER_AND_TRANSFER_NETWORK_UNVERIFIED',
                 V3b='REJECTED' if report.get('admission')=='REJECTED' else
                      'MATERIAL_REVIEW_REQUIRED' if missing or report.get('stage_errors') or report.get('conflicts')
                      else 'HOST_REVIEW_REQUIRED',

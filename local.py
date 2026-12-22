@@ -5,14 +5,15 @@ from pathlib import Path
 import sys
 import tempfile
 import time
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from zoneinfo import ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parent
 
 
 def check(directory):
     from tools import analyze, current, recorder, selected
-    ZoneInfo('America/New_York')
+    from tools.domain_sources import new_york_zone
+    new_york_zone()
     if len(selected.REGISTRY) != 19 or any(
             selected.lookup(p['spot']) != p for p in selected.PROFILES):
         raise ValueError('ASSET_REGISTRY')

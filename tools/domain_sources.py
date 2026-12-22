@@ -2,7 +2,8 @@
 from datetime import datetime, timezone
 from decimal import Decimal as D
 from urllib.parse import urlencode
-from zoneinfo import ZoneInfo
+from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import re
 
 from tools.kucoin import utc
@@ -28,6 +29,20 @@ GROUPS = {'fundamental':('inflation_sol','supply_history','release','distributio
 
 for domain,keys in providers.GROUPS.items():
     GROUPS[domain]+=keys
+
+
+def new_york_zone():
+    key = 'America/New_York'
+    try:
+        return ZoneInfo(key)
+    except ZoneInfoNotFoundError as error:
+        # IANA tzdb 2026c, public domain. Refresh from zoneinfo/America/New_York
+        # when US DST rules change. Prefer the installed database when available.
+        try:
+            with (Path(__file__).parent / 'data' / 'America_New_York.tzif').open('rb') as f:
+                return ZoneInfo.from_file(f, key=key)
+        except FileNotFoundError:
+            raise error
 
 
 def sources(p):
@@ -124,7 +139,7 @@ def events(text,now):
             continue
         if not match[3] and 'America/New_York' not in match[1] and 'Eastern' not in match[1]:
             continue
-        zone=timezone.utc if match[3] else ZoneInfo('America/New_York')
+        zone=timezone.utc if match[3] else new_york_zone()
         stamp=datetime.strptime(match[2],'%Y%m%dT%H%M%S').replace(tzinfo=zone).timestamp()
         if now<stamp<=now+7*86400:
             items.append((utc(stamp),label[1][:160]))

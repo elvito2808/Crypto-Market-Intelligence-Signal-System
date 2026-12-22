@@ -207,7 +207,7 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
                 return dict(out, admission='REJECTED', reason='INTAKE_REJECTED')
             out.update(assessed(report), mode='OFFLINE_BOUND_PACKET', admission=receipt['status'],
                        producer=receipt['producer'], snapshot_digest=receipt['digest'],
-                       evidence_review=dict(V1e='AUTHENTICATED_PACKET_ONLY',receipt=receipt,
+                       evidence_review=dict(packet_status='AUTHENTICATED_PACKET_ONLY',receipt=receipt,
                                             independent_provisioning_verified=False),
                        assessment_origin='Producer context and deterministic replay, no model attestation',
                        horizon_reason=packet['plan']['horizon_reason'])

@@ -32,3 +32,16 @@ def test_owner_sample_and_export(live,tmp_path,monkeypatch):
     assert not data['independent_proof']
     assert 'technical/kucoin' in data['samples'][0]['observations']
     assert len(list((tmp_path/'private'/'evaluation').glob('CMISS-*.json.gz')))==1
+
+
+def test_bundled_new_york(monkeypatch):
+    from datetime import datetime
+    from tools import domain_sources
+
+    def missing(key):
+        raise domain_sources.ZoneInfoNotFoundError(key)
+
+    missing.from_file = domain_sources.ZoneInfo.from_file
+    monkeypatch.setattr(domain_sources, 'ZoneInfo', missing)
+    zone = domain_sources.new_york_zone()
+    assert [datetime(2026, m, 1, tzinfo=zone).strftime('%z') for m in (1, 7)] == ['-0500', '-0400']

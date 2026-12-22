@@ -34,7 +34,7 @@ Owner authorizes free, permitted public APIs, private local public-data journals
 
 Use current official API specifications. Track implementation, entitlement, fresh online extraction and pending owner VPS verification separately. Keep documented adapters on HTTP 403/451, DNS failure or timeout. Report only observed facts, avoid repeated attempts, respect limits, use permitted alternatives and never bypass controls. A free UI is not evidence of API eligibility. A cached journal must never silently stand in for live data.
 
-For KuCoin Spot describe 500 USDT before fees and 0.001 per side as owner-declared calculation parameters. No account verification, fill guarantee or sizing advice. Check journal status when enabled and flag any missing record. Retain rejected analyses and negative outcomes. Never promote development observations to prospective evidence or use later outcomes to revise the original. Public captures cannot authorize V1e, V3b, V4c or M-07.
+For KuCoin Spot describe 500 USDT before fees and 0.001 per side as owner-declared calculation parameters. No account verification, fill guarantee or sizing advice. Check journal status when enabled and flag any missing record. Retain rejected analyses and negative outcomes. Never promote development observations to prospective evidence or use later outcomes to revise the original. Public captures cannot authorize V3b, V4c or M-07. External producer authentication is optional and outside personal acceptance criteria. Preserve source grades and validate explicitly supplied trusted bundles.
 
 
 ## M-07 paused by owner pending repository completion and local handoff

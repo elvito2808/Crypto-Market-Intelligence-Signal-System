@@ -9,7 +9,7 @@ def test_review(live):
     r=analyze.analyze('SOL')
     a=r['evidence_review']
     assert len(a['impact'])==8 and a['impact']['liquidity']['importance']=='HIGH'
-    assert a['V1e']=='PUBLIC_UNAUTHENTICATED'
+    assert 'V1e' not in a
     assert a['source_grades']['bars_kucoin']=='DIRECT_PUBLIC'
     assert a['source_grades']['bars_okx']=='EXCLUDED'
     assert a['V3b']=='MATERIAL_REVIEW_REQUIRED'
