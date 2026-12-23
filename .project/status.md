@@ -1,6 +1,8 @@
 # وضعیت پروژه CMISS
 
-## CURRENT — M-07 owner BTC sample reviewed. P1 personal-v1 implemented.
+## CURRENT — Two owner BTC observations documented in PRIORITIES.md. Single-asset P2 requested. No multi-asset trial or assistant live calls.
+
+## Previous — M-07 owner BTC sample reviewed. P1 personal-v1 implemented.
 
 GitHub main verified at e61141a including the prior six local commits and PRIORITIES.md. Owner requested publication of implementation too. 75 related offline tests passed. No live agent tests. Owner can use local.py export offline for the legacy sample. Final interpretation uses Codex, with no paid call. See START-HERE.md and PRIORITIES.md for conservative net reward threshold and event policy. P2/P3 and real V3b/V4c acceptance remain open. No order placement.
 
