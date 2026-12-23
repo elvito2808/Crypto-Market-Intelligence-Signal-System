@@ -1,6 +1,8 @@
 # HANDOFF — CMISS
 
-## CURRENT — M-07 paused by owner. Offline VS Code handoff only
+## CURRENT — Owner ran one BTC sample. See PRIORITIES.md. P1 planned before further trials. No assistant live tests. Owner requested GitHub publication.
+
+## Previous — M-07 paused by owner. Offline VS Code handoff only
 
 Do not resume live trials until the repository is complete and the owner coordinates local testing.
 local.py defaults to an offline readiness check. START-HERE.md describes owner-run sample, followup
