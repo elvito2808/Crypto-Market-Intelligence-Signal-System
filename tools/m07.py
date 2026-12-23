@@ -193,6 +193,7 @@ def evaluate(path, *, retrieve=False, now=None):
     now=int(time.time() if now is None else now)
     grouped=defaultdict(list)
     regimes=defaultdict(list)
+    by_method=defaultdict(list)
     seen=set()
     counts=Counter()
     blocked=set()
@@ -238,7 +239,10 @@ def evaluate(path, *, retrieve=False, now=None):
             grouped[market].append(result)
             regime=r['calculations']['technical/'+venue].get('prior_regime','UNKNOWN')
             regimes[market+'/'+regime].append(result)
+            method=r.get('personal_review',{}).get('method','legacy')
+            by_method['/'.join((method,market,regime,signal['side']))].append(result)
     return dict(protocol=PROTOCOL,delay_seconds=DELAY,cost_bps_per_side=15,
+                by_method_regime_side={k:metrics(v) for k,v in by_method.items()},
                 reports=dict(counts),markets={k:metrics(v) for k,v in grouped.items()},
                 regimes={k:metrics(v) for k,v in regimes.items()},independently_validated=False,
                 production_authorized=False)

@@ -38,6 +38,8 @@ def compact(saved):
               'window_end','source_counts','conflicts','production_authorized')
     out = {k:r[k] for k in fields if k in r}
     out['recorded_at'] = saved['recorded_at']
+    if 'forward_plan' in r:
+        out['forward_plan']=r['forward_plan']
     out['review'] = {k:r['review'][k] for k in ('review_at','valid_until') if k in r.get('review',{})}
     out['stages_with_errors'] = sorted(r.get('stage_errors',{}))
     out['sources'] = {k:{f:v[f] for f in ('http','usage','received_at','status','binding','outcome','excluded','reason','retry_at','depth_status','new_or_changed_items') if f in v}
@@ -108,23 +110,30 @@ def compact(saved):
     return out
 
 
-def export(path, destination, performance=None):
+def export(path, destination, performance=None, *, retrieve=False):
     from tools import recorder, m07
     samples = []
     for file in path.glob('CMISS-*.json.gz'):
         saved = recorder.read(file)
         if saved.get('protocol') == m07.PROTOCOL and saved['split']=='evaluation':
             samples.append(compact(saved))
-    payload = dict(protocol=m07.PROTOCOL, independent_proof=False,
+    from tools import forward_log, forward_chart
+    results,charts=forward_log.collect(path,samples,retrieve)
+    payload = dict(protocol=m07.PROTOCOL, independent_proof=False,forward_summary=results,
                    samples=sorted(samples,key=lambda item:item['recorded_at']),
                    performance=performance if performance is not None else m07.evaluate(path))
     recorder.write(destination,payload)
     print('Share after review:', destination.name, '| samples:', len(samples))
+    if charts:
+        chart=destination.with_suffix('.html')
+        forward_chart.write(chart,charts)
+        print('Local chart:',chart.name)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',nargs='?',default='check',choices=['check','sample','followup','export'])
+    parser.add_argument('action',nargs='?',default='check',choices=['check','sample','followup','export','review'])
+    parser.add_argument('--file',type=Path,help='Offline host review JSON')
     parser.add_argument('--keys',action='store_true',help='Privately prompt for optional free data API keys for one sample')
     parser.add_argument('--assets',nargs='+',default=['BTC'])
     parser.add_argument('--interval',default='1h')
@@ -144,7 +153,18 @@ def main():
         return 0
     path=recorder.location(directory,'evaluation')
     totals=None
-    if args.action=='sample':
+    if args.action=='review':
+        from tools.forward_log import register
+        if not args.file:
+            parser.error('review requires --file review.json')
+        with recorder.lock(path,'forward'):
+            try:
+                register(path,args.file)
+            except FileExistsError:
+                parser.error('Review already recorded. Original kept.')
+            except ValueError as exc:
+                parser.error('Invalid or late review. Check analysis ID, fields and start UTC.')
+    elif args.action=='sample':
         assets=list(dict.fromkeys(asset.upper() for asset in args.assets))
         if not set(assets)<=selected.REGISTRY.keys() or args.interval not in current.INTERVALS:
             parser.error('Use supported tickers and intervals, e.g. --assets BTC ETH --interval 1h')
@@ -164,12 +184,18 @@ def main():
             for asset in assets:
                 result=analyze.analyze(asset,interval=args.interval)
                 recorder.record(result,directory,'evaluation')
+                plan=result['forward_plan']
+                print('Forward:',plan['status'],result['analysis_id'])
+                if plan.get('start'):
+                    print('Review before',plan['start'],'| Full followup after',plan['end'])
                 print(asset,result['admission'],result['scenario_status'],result.get('personal_review',{}).get('preliminary','INSUFFICIENT_DATA'))
         finally:
             current.batch_limits.reset(token)
     elif args.action=='followup':
         with recorder.lock(path,'forward'):
             totals=m07.evaluate(path,retrieve=True)
+            export(path,ROOT/f'CMISS-share-{time.time_ns()}.json',totals,retrieve=True)
+        return 0
     export(path,ROOT/f'CMISS-share-{time.time_ns()}.json',totals)
     return 0
 

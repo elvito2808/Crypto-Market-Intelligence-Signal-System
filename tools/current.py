@@ -727,6 +727,13 @@ def public(asset, interval):
     optional('domain_review',domain_review,report)
     if profile:
         optional('scenarios',scenarios.attach,report,series_main,data,history,secondary)
+        if 'kucoin' in used:
+            from tools.forward import levels
+            try:
+                tick=scenarios.tick_size('kucoin',data['meta_kucoin'])
+                report['forward_seed']=levels(series_main['kucoin'][0]['candles'],tick)
+            except ERRORS as exc:
+                report['forward_unavailable']=type(exc).__name__
     return report
 
 

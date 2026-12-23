@@ -122,6 +122,13 @@ def record(report,directory,split='development'):
                 report['comparison']=dict(status='HISTORY_UNAVAILABLE')
         commit=revision()
         record_time=time.time()
+        if split=='evaluation':
+            from tools import forward
+            try:
+                report['forward_plan']=forward.plan(report,utc(record_time))
+            except current.ERRORS as exc:
+                report['forward_plan']=dict(version=forward.VERSION,status='INSUFFICIENT_DATA',
+                                            error=type(exc).__name__)
         expiry=report.get('review',{}).get('valid_until')
         quote=report.get('calculations',{}).get('liquidity/kucoin')
         eligible=bool(report['admission']=='UNAUTHENTICATED' and quote and expiry and

@@ -1,2 +1,5 @@
 /CMISS-share-*.json
 __pycache__/
+
+/CMISS-share-*.html
+/review.json

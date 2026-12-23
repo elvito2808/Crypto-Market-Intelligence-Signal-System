@@ -1,6 +1,10 @@
 # وضعیت پروژه CMISS
 
-## CURRENT — P3-01 to P3-18 approved for forward observation. Preserve research gates, separate hypothetical outcomes. Offline synthetic verification only.
+## CURRENT — conditional-v1 single-asset P3-01 through P3-18 implemented
+
+21 related offline cases passed, including repeated CLI followup with a synthetic provider, registration cutoff and ambiguous intrabar resolution. Read docs/forward.md. Existing plans are not backfilled. Owner can use offline check and export. Only owner-initiated authorized live samples can establish real outcomes. No live agent tests, trading, statistical acceptance or additional costs.
+
+## Previous — P3-01 to P3-18 approved for forward observation. Preserve research gates, separate hypothetical outcomes. Offline synthetic verification only.
 
 ## Previous — personal-v2 single-asset P2-01 through P2-13 implemented
 
