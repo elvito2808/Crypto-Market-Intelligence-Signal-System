@@ -1,6 +1,10 @@
 # وضعیت پروژه CMISS
 
-## CURRENT — Two owner BTC observations documented in PRIORITIES.md. Single-asset P2 requested. No multi-asset trial or assistant live calls.
+## CURRENT — personal-v2 single-asset P2-01 through P2-13 implemented
+
+P1 owner evidence published at 6d18adb. See PRIORITIES.md for rules and scope. 31 related offline cases passed. No online requests to providers or multi-asset trial. Preserve previous captures unchanged. P3, real market verification, V3b and V4c remain open. No owner multi-asset runs needed.
+
+## Previous — Two owner BTC observations documented. P2 requested.
 
 ## Previous — M-07 owner BTC sample reviewed. P1 personal-v1 implemented.
 

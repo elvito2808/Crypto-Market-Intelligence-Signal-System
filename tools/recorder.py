@@ -114,6 +114,12 @@ def record(report,directory,split='development'):
         raise ValueError('SAFETY')
     from tools.m07 import PROTOCOL
     with lock(path,'reports'):
+        if report.get('personal_review') and report.get('admission')=='UNAUTHENTICATED':
+            from tools.context_review import prior
+            try:
+                report['comparison']=prior(report,path)
+            except (ValueError,TypeError,ArithmeticError,LookupError,OSError,EOFError):
+                report['comparison']=dict(status='HISTORY_UNAVAILABLE')
         commit=revision()
         record_time=time.time()
         expiry=report.get('review',{}).get('valid_until')

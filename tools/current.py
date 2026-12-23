@@ -84,6 +84,11 @@ def fetch(sources):
                     records[k]=dict(url=url,http=None,received_at=saved['received'],outcome='CACHE_HIT')
                     data[k]=saved
                     continue
+            until=incremental.cooldown(cache,url,time.time()) if providers.key_status(k)!='API_KEY_REQUIRED' else 0
+            if until:
+                records[k]=dict(url=url,http=None,outcome='SKIPPED_RATE_LIMIT',
+                                retry_at=utc(until),received_at=utc(time.time()))
+                continue
             if (batch_limits.get() and urlsplit(url).hostname in batch_limits.get()
                     and providers.key_status(k)!='API_KEY_REQUIRED'):
                 records[k]=dict(url=url,http=None,outcome='SKIPPED_RATE_LIMIT',received_at=utc(time.time()))
@@ -109,8 +114,13 @@ def fetch(sources):
                 records[k]=dict(url=sources[k][0] if isinstance(sources[k],tuple) else sources[k],received_at=utc(time.time()),http=None,
                                 outcome=type(exc).__name__)
                 continue
-            if r['http']==429 and batch_limits.get() is not None:
-                batch_limits.get().add(urlsplit(r['url']).hostname)
+            if r['http']==429:
+                now=time.time()
+                delay=r.get('retry_seconds',300)
+                until=incremental.cooldown(cache,r['url'],now,delay)
+                r['retry_at']=utc(until or now+delay)
+                if batch_limits.get() is not None:
+                    batch_limits.get().add(urlsplit(r['url']).hostname)
             if r['http']==304 and feeds.get(k) and incremental.feed_headers(feeds[k],r['url']):
                 r.update(outcome='REVALIDATED',original_received_at=feeds[k]['received'],
                          new_or_changed_items=0)
@@ -240,8 +250,11 @@ def book(raw, venue, cutoff, instrument=None):
         stamp = raw['update']
     else:
         raise ValueError('NO_EVENT_TIMESTAMP')
+    require(stamp is not None,'NO_EVENT_TIMESTAMP')
     stamp = int(stamp)/1000
-    require(0 <= cutoff-stamp <= 15, 'BOOK_AGE')
+    require(stamp<=cutoff,'BOOK_FUTURE')
+    require(cutoff-stamp<=15,'BOOK_AGE')
+    require(raw['bids'] and raw['asks'],'EMPTY_BOOK')
     bid, ask = [[row[:2] for row in raw[k]] for k in ('bids','asks')]
     require(D(ask[0][0]) > D(bid[0][0]) > 0, 'CROSSED')
     values=domain_sources.depth(bid,ask)
@@ -507,7 +520,7 @@ def public(asset, interval):
             continue
         for row in market['sources']:
             records[prefix+row['source_id']] = dict(pair=market['pair'], url=row['source_locator'],
-                received_at=row['retrieved_at'], cache=row.get('cache'), window_start=market['window_start'],
+                received_at=row['retrieved_at'], cache=row.get('cache'), retry_at=row.get('retry_at'), window_start=market['window_start'],
                 window_end=market['window_end_exclusive'], interval=interval, status=row['status'],
                 reason=row['reason'], normalized_sha256=sha256(json.dumps(
                     row['candles'],sort_keys=True).encode()).hexdigest() if row['status']=='OK' else None)
@@ -544,8 +557,13 @@ def public(asset, interval):
                 try:
                     stamp, values = book(data[key],v,cutoff,data.get('meta_kucoin',{}).get('data') if v=='kucoin' else None)
                     add('liquidity',v,stamp,values,records[key]['received_at'],key)
-                except ERRORS:
-                    records[key]['excluded']='Invalid, stale or insufficient depth'
+                    if v!='kucoin' and not all(side in values for side in ('one_base_buy_vwap','one_base_sell_vwap')):
+                        records[key]['depth_status']='INSUFFICIENT_DEPTH'
+                    elif v=='kucoin':
+                        records[key]['depth_status']=values['owner_cost']['status']
+                except ERRORS as exc:
+                    allowed={'BOOK_AGE','BOOK_FUTURE','NO_EVENT_TIMESTAMP','CROSSED','DEPTH_ORDER','EMPTY_BOOK'}
+                    records[key]['excluded']=str(exc) if str(exc) in allowed else 'INVALID_BOOK'
         outcomes.append(dict(source_id=v,status=status,reason=reason))
     coverage = dict(main['coverage'])
     coverage.update(successful=used, failed=[o['source_id'] for o in outcomes if o['status']=='ERROR'],
@@ -571,7 +589,7 @@ def public(asset, interval):
             venue=row['source_id']
             key='confirm_'+venue
             records[key]=dict(url=row['source_locator'],status=calc['status'],reason=calc['reason'],
-                interval=frame,cache=row.get('cache'),received_at=row['retrieved_at'],window_end=close_at)
+                interval=frame,cache=row.get('cache'), retry_at=row.get('retry_at'),received_at=row['retrieved_at'],window_end=close_at)
             if (venue in used and calc['status']=='OK' and len(row['candles'])==64
                     and 0<=cutoff-_time(close_at).timestamp()<size
                     and _time(close_at)<=_time(row['retrieved_at'])<=_time(as_of)):
@@ -846,7 +864,9 @@ def source_lines(report):
             reason=reason.replace('_',' ')
         if reason and reason!='RECEIVED':
             groups.setdefault(reason,[]).append(k)
-    descriptions={'API_KEY_REQUIRED':'کلید اختیاری تنظیم نشده','STALE':'پاسخ قدیمی',
+    descriptions={'NO_EVENT_TIMESTAMP':'زمان رویداد دفتر سفارش نامعلوم','BOOK_AGE':'دفتر قدیمی',
+                  'BOOK_FUTURE':'زمان آینده','INVALID_BOOK':'ساختار دفتر نامعتبر','EMPTY_BOOK':'دفتر خالی',
+                  'API_KEY_REQUIRED':'کلید اختیاری تنظیم نشده','STALE':'پاسخ قدیمی',
                   'INVALID_RESPONSE':'ساختار پاسخ نامعتبر','UNSUPPORTED_INTERVAL_OR_COUNT':'بازه یا تعداد کندل پشتیبانی نمی‌شود',
                   'INVALID_OR_STALE':'نامعتبر یا قدیمی','NO_RECENT_MATCH':'بدون خبر تازه مرتبط',
                   'NO_MATCHING_CURRENT_WINDOW_OR_BINDING':'پنجره زمانی یا تطبیق بازار تأیید نشد',
@@ -915,6 +935,18 @@ def persian(report):
         hits=[k for k,r in report['provenance'].items() if r.get('outcome') in ('CACHE_HIT','REVALIDATED')]
         if reused or hits:
             lines.append(f'کندل‌های بازیابی‌شده از حافظه محلی {reused} | منابع بازاستفاده‌شده '+', '.join(hits))
+    usage=report.get('cache_usage')
+    if usage:
+        lines.append(f"کندل تازه {usage['fetched_bars']}، حداقل درخواست حذف‌شده {usage['avoided_calls_lower_bound']}")
+    for key,row in report.get('provenance',{}).items():
+        if row.get('retry_at'):
+            lines.append(f"محدودیت درخواست {key} تا {row['retry_at']}")
+    comparison=report.get('comparison',{})
+    if comparison.get('analysis_id'):
+        lines.append(f"نمونهٔ قبلی {comparison['analysis_id']} | وضعیت قبلی و فعلی کوکوین "
+                     f"{comparison.get('previous_setup')} → {comparison.get('current_setup')}")
+        if 'ask_change_pct' in comparison:
+            lines.append(f"تغییر مظنهٔ فروشنده {D(comparison['ask_change_pct']):.3f}٪")
     gaps=report.get('evidence_review',{}).get('priority_review',[])
     if gaps:
         lines.append('شکاف‌های مهم برای تصمیم — '+', '.join(DOMAIN_NAMES[k] for k in gaps))
@@ -970,6 +1002,12 @@ def persian(report):
     personal=report.get('personal_review',{})
     if personal:
         lines.append('نتیجهٔ اولیه برای بررسی عامل — '+personal['preliminary'])
+    if personal.get('news'):
+        lines.append('احساسات عمومی '+personal['news']['market_sentiment']+' | پوشش اخبار '+personal['news']['coverage'])
+        lines.append('محدودیت‌های اطمینان — '+', '.join(personal['confidence_limits']))
+        for venue,row in personal['quotes'].get('comparisons',{}).items():
+            lines.append(f"مقایسه با کوکوین {venue} — {row['status']}"+(
+                f" | اختلاف {D(row['gap_bps']):.2f} واحد پایه" if 'gap_bps' in row else ''))
     lines.extend(summary.get('context',[]))
     for d in report['domains']:
         name=d['domain']

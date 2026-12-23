@@ -196,6 +196,8 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
             from tools.m07 import assess
             out['evidence_review']=assess(out)
             from tools.personal import assessment
+            from tools.context_review import reuse
+            out['cache_usage']=reuse(out.get('provenance',{}))
             out['personal_review']=assessment(out)
             if out.get('source_counts', {}).get('successful') == 1:
                 out['coverage_warning'] = 'Single usable venue. No cross-venue confirmation.'

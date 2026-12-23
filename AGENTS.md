@@ -52,3 +52,9 @@ BUY, EXIT (existing Spot only), WAIT or INSUFFICIENT_DATA with evidence, dissent
 reassessment conditions. Require a matching recorded research signal for BUY/EXIT. Never
 invent levels, treat missing news as bearish or override unresolved material risks.
 The host's judgment is distinct from the immutable recorded sample and evaluation statistics.
+
+## Single-asset owner workflow, personal-v2
+Use one requested asset per owner run. No multi-asset trial is needed. Retain prior capabilities.
+Review comparison and cache_usage, quote timing, primary KuCoin versus secondary research signals,
+pullback persistence, separate sentiment and headline coverage, confidence limits and retry deadlines.
+Do not promote a secondary-only signal to an owner BUY/EXIT. Keep historical methods separate.

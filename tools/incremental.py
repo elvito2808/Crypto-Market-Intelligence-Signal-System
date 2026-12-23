@@ -1,5 +1,6 @@
 """Private rolling cache for on-demand analysis only. No raw API responses or credentials."""
 from contextvars import ContextVar
+from threading import Lock
 from datetime import datetime
 from hashlib import sha256
 import json
@@ -11,6 +12,7 @@ from xml.etree import ElementTree as ET
 
 from tools.kucoin import utc
 
+_limit_write = Lock()
 active = ContextVar('analysis_cache', default=None)
 ERRORS = (OSError, ValueError, TypeError, LookupError, ArithmeticError, AttributeError, RecursionError)
 
@@ -160,3 +162,61 @@ def feed_record(cache, key, record, items, previous):
     cache.save(cache.base,key,dict(url=record['url'],received=record['received_at'],items=rows,
                seen=list(dict.fromkeys(updates+old))[:2000],
                validators={'If-None-Match':record.get('etag'),'If-Modified-Since':record.get('last_modified')}))
+
+
+def retry_delay(value, now):
+    from email.utils import parsedate_to_datetime
+    from math import ceil
+    try:
+        if value and value.isdigit() and len(value)<=10:
+            return max(1,int(value))
+        return max(1,ceil(parsedate_to_datetime(value).timestamp()-now))
+    except (ValueError,TypeError,AttributeError,OverflowError,OSError):
+        return 300
+
+
+def cooldown(cache,url,now,delay=None):
+    """Persist only a host digest and deadline across restarts in this split."""
+    from urllib.parse import urlsplit
+    from tools.recorder import lock
+    if not cache:
+        return 0
+    key='limit-'+sha256((urlsplit(url).hostname or '').encode()).hexdigest()
+    try:
+        if delay is None:
+            end=(cache.load('limits',key) or {}).get('until',0)
+            return end if end>now else 0
+        folder=cache.file('limits',key).parent
+        folder.mkdir(parents=True,exist_ok=True,mode=0o700)
+        with _limit_write, lock(folder,key):
+            end=(cache.load('limits',key) or {}).get('until',0)
+            if delay is not None:
+                end=max(end,now+delay)
+                cache.save('limits',key,dict(until=end))
+            return end if end>now else 0
+    except ERRORS as exc:
+        cache.errors[key]=type(exc).__name__
+        return 0
+
+
+class RateLimited(ValueError):
+    pass
+
+
+def limited_opener(cache, opener):
+    from urllib.error import HTTPError
+    import time
+    def open_url(request,*args,**kwargs):
+        url=getattr(request,'full_url',request)
+        until=cooldown(cache,url,time.time())
+        if until:
+            raise RateLimited(utc(until))
+        try:
+            return opener(request,*args,**kwargs)
+        except HTTPError as exc:
+            if exc.code==429:
+                now=time.time()
+                delay=retry_delay((exc.headers or {}).get('Retry-After'),now)
+                exc.retry_at=utc(cooldown(cache,url,now,delay) or now+delay)
+            raise
+    return open_url

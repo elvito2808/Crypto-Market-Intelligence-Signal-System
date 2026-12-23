@@ -56,7 +56,11 @@ def capture(directory, name, source, prepare=None, validators=None):
                 if validators is not None:
                     record.update(etag=response.headers.get('ETag'),last_modified=response.headers.get('Last-Modified'))
                 retry=response.headers.get('Retry-After','')
-                if retry.isdigit() and len(retry)<10:
+                if response.status==429:
+                    from tools.incremental import retry_delay
+                    from time import time as clock
+                    record['retry_seconds']=retry_delay(retry,clock())
+                elif retry.isdigit() and len(retry)<10:
                     record['retry_seconds']=int(retry)
             body = response.read(5000001)
         record['received_at'] = utc()

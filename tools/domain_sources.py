@@ -181,8 +181,11 @@ def parse(k,v,p,received,include,facts):
         t,a=samples[0]
         u,b=samples[-1]
         require(5*86400000<=u-t<=9*86400000,'HISTORY')
-        emit('fundamental',utc(u/1000),172800,direction(b-a)+' عرضه ضمنی از ارزش بازار تقسیم بر قیمت، برآورد تقریبی و فاقد اثبات آزادسازی',
-             start=utc(t/1000),implied_supply_change_pct=delta(a,b),unit=base)
+        change=delta(a,b)
+        if abs(D(change))<D('1e-10'):
+            change='0'
+        emit('fundamental',utc(u/1000),172800,'عرضه ضمنی از ارزش بازار تقسیم بر قیمت، برآورد تقریبی و فاقد اثبات آزادسازی',
+             start=utc(t/1000),implied_supply_change_pct=change,unit=base)
     elif k=='network':
         rows=sorted(v['data'],key=lambda x:x['time'])
         require(all(r['asset']==p['coinmetrics'] for r in rows),'ASSET')

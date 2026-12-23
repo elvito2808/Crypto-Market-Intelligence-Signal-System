@@ -70,7 +70,7 @@ def test_directions_and_insufficient():
         ('macro','macro/dollar',dict(change_pct='1'),'BEARISH'),
         ('regime','regime/kucoin',dict(r='0.93',benchmark_return='0.02'),'BULLISH'),
         ('news','news/search_news',dict(material_event=True),'UNDETERMINED'),
-        ('on_chain','on_chain/tvl',dict(change_pct='-1'),'BEARISH'),
+        ('on_chain','on_chain/tvl',dict(change_pct='-1'),'UNDETERMINED'),
         ('fundamental','fundamental/supply_history',dict(implied_supply_change_pct='0'),'NEUTRAL'),
         ('derivatives','derivatives/perp',dict(funding_fraction='.01',oi_change_pct='-5'),'MIXED')]:
         assert direction(dict(domain=name,evidence_ids=[key]),{key:data})[0]==expected

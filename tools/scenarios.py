@@ -327,6 +327,28 @@ def fine_paths(report,market,venue,baseline):
     return (small,bars) if matched else None
 
 
+def pullback(rows, book, atr, failed):
+    """Last closed breakout in five bars, support retention and later live retest."""
+    for i in range(len(rows)-1,max(19,len(rows)-6),-1):
+        level=max(D(b['high']) for b in rows[i-20:i])
+        if D(rows[i]['close'])<=level:
+            continue
+        later=rows[i+1:]
+        lost=any(D(b['close'])<=level for b in later)
+        result=dict(level=str(level),closed_since=len(later),status='LOST' if lost else 'NO_BOOK')
+        if book:
+            mid=(D(book['bid'])+D(book['ask']))/2
+            distance=(mid-level)/atr
+            result.update(distance_atr=str(distance),retreat_atr=str((D(rows[i]['close'])-mid)/atr))
+            result['status']=('LOST' if lost or distance<=0 else
+                              'RETEST_PENDING' if distance<=D('0.1') and not later else
+                              'HELD' if later else 'NEW')
+        if failed:
+            result['status']='FAILED_BREAK'
+        return result
+    return dict(status='FAILED_BREAK' if failed else 'NONE')
+
+
 def evaluate(report,venue,series,metadata,history=None,secondary=None):
     row,metrics=series
     rows=row['candles']
@@ -356,6 +378,7 @@ def evaluate(report,venue,series,metadata,history=None,secondary=None):
                 exit_check='WITHHELD',statistics=dict(status='NO_ELIGIBLE_SETUP'))
     def state(code,reason):
         return dict(result,state=code,reason=reason)
+    result['pullback']=pullback(rows,book,s['atr'],'failed_break' in s['tags'])
     if until and ind.stamp(until)<=now:
         return state('EXPIRED','افق ارزیابی سپری شده است')
     if 'failed_break' in s['tags']:
@@ -583,6 +606,8 @@ def render(report):
                 lines.append('خرید — '+v['buy_check']+' | شروط ناقص خروج — '+', '.join(v['exit_missing']))
         if v.get('entry_case',{}).get('break_even_fraction'):
             lines.append(f"نرخ برد لازم برای سربه‌سر در فرض دو نتیجه — {100*D(v['entry_case']['break_even_fraction']):.2f}٪")
+        if v.get('pullback'):
+            lines.append('پایداری شکست — '+v['pullback']['status'])
         if v.get('patterns'):
             lines.append('الگوها — '+'، '.join(patterns.get(k,k) for k in v['patterns']))
         for event in v.get('events',[]):

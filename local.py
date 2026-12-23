@@ -40,7 +40,7 @@ def compact(saved):
     out['recorded_at'] = saved['recorded_at']
     out['review'] = {k:r['review'][k] for k in ('review_at','valid_until') if k in r.get('review',{})}
     out['stages_with_errors'] = sorted(r.get('stage_errors',{}))
-    out['sources'] = {k:{f:v[f] for f in ('http','usage','received_at','status','binding','outcome','excluded','reason') if f in v}
+    out['sources'] = {k:{f:v[f] for f in ('http','usage','received_at','status','binding','outcome','excluded','reason','retry_at','depth_status','new_or_changed_items') if f in v}
                       for k,v in r.get('provenance',{}).items()}
     review = r.get('evidence_review',{})
     out['gaps'] = review.get('priority_review',[])
@@ -71,10 +71,26 @@ def compact(saved):
                                       for k,v in personal.get('domains',{}).items()}
     cost=r.get('calculations',{}).get('liquidity/kucoin',{}).get('owner_cost',{})
     out['kucoin_cost']=pick(cost,'status buy_fee_usdt sell_fee_usdt roundtrip_usdt break_even_move_pct spread_usdt buy_slippage_pct sell_slippage_pct')
+    if 'cache_usage' in r:
+        out['cache_usage']=pick(r['cache_usage'],'reused_bars fetched_bars full_windows snapshots avoided_calls_lower_bound revalidated rate_limited')
+        out['cache_windows']={key:pick(v['cache'],'reused fetched requested_from prior_received_at')
+                              for key,v in r.get('provenance',{}).items() if v.get('cache')}
+    if 'comparison' in r:
+        out['comparison']=pick(r['comparison'],'status unreadable_records analysis_id as_of elapsed_seconds previous_status previous_method '
+                                              'previous_setup current_setup prior_trigger close_change_pct ask_change_pct')
+    if 'quotes' in personal:
+        view=out['personal_review']
+        view.update(pick(personal,'confidence confidence_limits supply_floor_pct'))
+        view['news']=pick(personal['news'],'market_sentiment coverage feeds no_recent_match unavailable material asset_direction confidence_effect')
+        view['quotes']=pick(personal['quotes'],'status primary')
+        view['quotes']['comparisons']={k:pick(q,'skew_seconds gap_bps threshold_bps status')
+                                      for k,q in personal['quotes'].get('comparisons',{}).items()}
     case_fields=('assumed_fee_bps_each spread_factor impact_factor flat_roundtrip_bps '
                  'net_gain_pct net_loss_pct net_reward_risk break_even_fraction costs_erase_gain')
     for venue,v in r.get('diagnostics',{}).get('venues',{}).items():
         dest=out['venues'][venue]=pick(v,'state reason risks expires_at signal_blocker signal_error error candidate_side buy_check exit_missing exit_check setup')
+        if 'pullback' in v:
+            dest['pullback']=pick(v['pullback'],'level closed_since status distance_atr retreat_atr')
         risk=v.get('risk',{})
         dest['cost_cases']=[pick(case,case_fields) for case in risk.get('cases',[])]
         dest['entry_case']=pick(v.get('entry_case',{}),case_fields)

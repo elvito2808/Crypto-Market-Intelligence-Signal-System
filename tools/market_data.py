@@ -12,6 +12,7 @@ from typing import Protocol
 from urllib.parse import urlencode
 from urllib.request import urlopen
 from urllib.error import HTTPError
+from tools.incremental import RateLimited, limited_opener
 from tools.kucoin import utc
 from tools.identity import validate_identity, verify_instrument_metadata
 
@@ -187,13 +188,17 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
             if cache is None:
                 status,candles,missing=normalize(provider.rows(q,opener),q)
             else:
-                (status,candles,missing),info,pending_save=cache.bars(provider,q,opener,normalize)
+                (status,candles,missing),info,pending_save=cache.bars(provider,q,limited_opener(cache,opener),normalize)
                 item['cache']=info
                 if pending_save:
                     item['_save']=pending_save
             item.update(status=status,candles=candles,missing_intervals=missing,response_valid=True,
                         reason=None if status=='OK' else 'INCOMPLETE_WINDOW')
+        except RateLimited as e:
+            item.update(status='ERROR',reason='SKIPPED_RATE_LIMIT',retry_at=str(e))
         except HTTPError as e:
+            if hasattr(e,'retry_at'):
+                item['retry_at']=e.retry_at
             item.update(status='ERROR',reason='HTTP_'+str(e.code))
         except (OSError,ValueError,TypeError,ArithmeticError) as e:
             item.update(status='ERROR',reason=type(e).__name__)

@@ -1,20 +1,24 @@
 """Owner review of recorded observations. No network, orders or model calls."""
 from decimal import Decimal as D
 from tools.market_data import INTERVALS
+from tools import context_review as context
 
 
-def direction(domain, facts):
+def direction(domain, facts, asset="", interval="1h"):
     """Describe the proxy only. Do not equate missing evidence with stability."""
     name = domain['domain']
     rows = {k: facts[k] for k in domain['evidence_ids'] if k in facts}
     if name in ('technical', 'liquidity'):
         return domain.get('observed_direction','UNDETERMINED'), domain.get('direction_basis')
+    if name=='derivatives':
+        return context.derivatives(rows,facts)
+    if name=='news':
+        return 'UNDETERMINED','جهت خبر دارایی نیازمند بررسی متن است. احساسات عمومی جداست'
+    if name=='on_chain':
+        return 'UNDETERMINED','ارزش قفل‌شده یا ازدحام به‌تنهایی جریان خرید و فروش را مشخص نمی‌کند'
     votes = []
     basis = {
         'fundamental':'تغییر عرضهٔ ضمنی، بدون فرض فروش',
-        'on_chain':'تغییر ارزش قفل‌شده، حساس به قیمت',
-        'derivatives':'فشار موقعیت‌ها و نرخ تأمین مالی، کاهش موقعیت باز جهت قطعی ندارد',
-        'news':'شاخص احساسات عمومی، اثر رویداد جداگانه بررسی شود',
         'macro':'جهت سهام و ذخایر در مقابل دلار و نرخ بهره',
         'regime':'حرکت اخیر مرجع با همبستگی قوی، بدون استنباط علیت',
     }
@@ -30,20 +34,10 @@ def direction(domain, facts):
             elif key=='macro/macro':
                 vote('change_bp', -1)
         elif name == 'fundamental' and x.get('implied_supply_change_pct') is not None:
-            if abs(D(x['implied_supply_change_pct'])) < D('1e-10'):
+            if abs(D(x['implied_supply_change_pct'])) < context.supply_floor(asset,interval):
                 votes.append(0)
             else:
                 vote('implied_supply_change_pct', -1)
-        elif key == 'on_chain/tvl':
-            vote('change_pct')
-        elif name == 'derivatives':
-            vote('funding_fraction')
-        elif name == 'news' and x.get('market_index') is not None:
-            votes.append(D(x['market_index']).compare(50))
-    if name=='derivatives' and votes and any(D(x.get('oi_change_pct') or 0)<0 for x in rows.values()):
-        return 'MIXED', basis[name]
-    if name=='news' and any(x.get('material_event') for x in rows.values()):
-        return 'UNDETERMINED', basis[name]
     signs=set(votes)-{0}
     label = ('UNDETERMINED' if not votes else 'MIXED' if len(signs)>1 else
              'BULLISH' if 1 in signs else 'BEARISH' if -1 in signs else 'NEUTRAL')
@@ -62,7 +56,7 @@ def assessment(report):
                 not long_window and name in ('derivatives','news')):
             level='HIGH'
         try:
-            label,basis=direction(d,facts)
+            label,basis=direction(d,facts,report.get('asset',''),report.get('interval','1h'))
         except (ValueError,TypeError,ArithmeticError):
             label,basis='UNDETERMINED','خطای تفسیر داده'
         domains[name]=dict(direction=label,basis=basis,importance=level)
@@ -72,15 +66,46 @@ def assessment(report):
     if report.get('signal_reason') or report.get('reason'):
         reasons.append(report.get('signal_reason') or report['reason'])
     status=report.get('scenario_status')
+    try:
+        quotes=context.quotes(report)
+    except (ValueError,TypeError,ArithmeticError,KeyError):
+        quotes=dict(primary='kucoin',status='INVALID')
+    try:
+        news=context.headlines(report)
+    except (ValueError,TypeError,ArithmeticError):
+        news=dict(confidence_effect='REDUCED',coverage='INVALID',market_sentiment='UNDETERMINED')
+    uncertainty=[]
+    if news['confidence_effect']=='REDUCED':
+        uncertainty.append('NEWS_COVERAGE_OR_EVENT')
+    if quotes['status']!='ALIGNED':
+        uncertainty.append('QUOTE_'+quotes['status'])
+    primary=venues.get('kucoin',{})
+    pullback=primary.get('pullback',{})
+    if pullback.get('status') in ('RETEST_PENDING','LOST','FAILED_BREAK'):
+        uncertainty.append('BREAKOUT_'+pullback['status'])
+
     if report.get('admission')=='REJECTED' or not venues:
         action='INSUFFICIENT_DATA'
-    elif report.get('signals') and status in ('RESEARCH_BUY','RESEARCH_EXIT'):
-        action=status.removeprefix('RESEARCH_')
-    elif all(v.get('state')=='INSUFFICIENT_EVIDENCE' or v.get('signal_error') or
-             v.get('signal_blocker') in ('NO_VALID_BOOK','NO_CONFIRMATION','NO_HORIZON',
-                                         'QUOTE_TIME','STAGE_FAILURE') for v in venues.values()):
+    elif not primary or primary.get('signal_error') or primary.get('signal_blocker') in (
+            'NO_VALID_BOOK','NO_CONFIRMATION','NO_HORIZON','QUOTE_TIME','STAGE_FAILURE',
+            'INSUFFICIENT_DEPTH','OWNER_COST_UNKNOWN'):
         action='INSUFFICIENT_DATA'
+        reasons.append('PRIMARY_UNAVAILABLE')
+    elif any(x.get('venue')=='kucoin' for x in report.get('signals',[])) and status in ('RESEARCH_BUY','RESEARCH_EXIT'):
+        action=status.removeprefix('RESEARCH_')
+        if quotes['status']=='DIVERGENT' or (action=='BUY' and pullback.get('status') in
+                                              ('RETEST_PENDING','LOST','FAILED_BREAK')):
+            action='WAIT'
+            reasons.append('PRIMARY_RECHECK')
+    elif primary.get('state')=='INSUFFICIENT_EVIDENCE':
+        action='INSUFFICIENT_DATA'
+    elif report.get('signals'):
+        action='WAIT'
+        reasons.append('SECONDARY_ONLY')
     else:
         action='WAIT'
     return dict(preliminary=action,domains=domains,review_reasons=reasons,
-                requires_host_review=True,method='personal-v1',minimum_net_reward_risk='1')
+                quotes=quotes,news=news,confidence_limits=uncertainty,
+                confidence='REDUCED' if uncertainty or action=='INSUFFICIENT_DATA' else 'UNRATED',
+                supply_floor_pct=str(context.supply_floor(report.get('asset',''),report.get('interval','1h'))),
+                requires_host_review=True,method='personal-v2',minimum_net_reward_risk='1')
