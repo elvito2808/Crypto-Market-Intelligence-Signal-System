@@ -40,7 +40,7 @@ def compact(saved):
     out['recorded_at'] = saved['recorded_at']
     out['review'] = {k:r['review'][k] for k in ('review_at','valid_until') if k in r.get('review',{})}
     out['stages_with_errors'] = sorted(r.get('stage_errors',{}))
-    out['sources'] = {k:{f:v[f] for f in ('http','usage','received_at','status','binding','outcome') if f in v}
+    out['sources'] = {k:{f:v[f] for f in ('http','usage','received_at','status','binding','outcome','excluded','reason') if f in v}
                       for k,v in r.get('provenance',{}).items()}
     review = r.get('evidence_review',{})
     out['gaps'] = review.get('priority_review',[])
@@ -50,12 +50,45 @@ def compact(saved):
     for ref, row in r.get('calculations',{}).items():
         fields = ('observed_at','available_at','close','previous','ema20','atr14','rsi14','macd_histogram',
                   'relative_volume','bid','ask','spread_bps','market_index','funding_fraction','r',
+                  'benchmark','benchmark_return','change_pct','implied_supply_change_pct','fees_usd','tvl_usd','imbalance',
                   'material_event','circulating','change_bp','oi_change_pct')
         out['observations'][ref] = {k:row[k] for k in fields if k in row}
         if 'articles' in row:
             out['observations'][ref]['article_count'] = len(row['articles'])
     out['signals'] = [{k:s[k] for k in ('signal_id','venue','side','entry','stop','target','exit',
-                      'quote_at','review_at','analysis_until','scope') if k in s} for s in r.get('signals',[])]
+                      'quote_at','review_at','analysis_until','scope','review_due','basis','existing_holding_only') if k in s} for s in r.get('signals',[])]
+    out['source_grades']=review.get('source_grades',{})
+
+    out['decision_reason']=r.get('signal_reason') or r.get('reason')
+    out['supplemental_interval']=r.get('supplemental_interval')
+    out['review']['constraints']=r.get('review',{}).get('constraints',[])
+    out['venues']={}
+    def pick(obj, keys):
+        return {key:obj[key] for key in keys.split() if key in obj}
+    personal=r.get('personal_review',{})
+    out['personal_review']=pick(personal,'method preliminary requires_host_review minimum_net_reward_risk review_reasons') if personal else dict(method='legacy',requires_host_review=True)
+    out['personal_review']['domains']={k:pick(v,'direction basis importance')
+                                      for k,v in personal.get('domains',{}).items()}
+    cost=r.get('calculations',{}).get('liquidity/kucoin',{}).get('owner_cost',{})
+    out['kucoin_cost']=pick(cost,'status buy_fee_usdt sell_fee_usdt roundtrip_usdt break_even_move_pct spread_usdt buy_slippage_pct sell_slippage_pct')
+    case_fields=('assumed_fee_bps_each spread_factor impact_factor flat_roundtrip_bps '
+                 'net_gain_pct net_loss_pct net_reward_risk break_even_fraction costs_erase_gain')
+    for venue,v in r.get('diagnostics',{}).get('venues',{}).items():
+        dest=out['venues'][venue]=pick(v,'state reason risks expires_at signal_blocker signal_error error candidate_side buy_check exit_missing exit_check setup')
+        risk=v.get('risk',{})
+        dest['cost_cases']=[pick(case,case_fields) for case in risk.get('cases',[])]
+        dest['entry_case']=pick(v.get('entry_case',{}),case_fields)
+        dest['events']=[]
+        for raw in v.get('events',[]):
+            if not raw.get('material'):
+                continue
+            event=pick(raw,'ref kind topics material impact published updated time_basis relevance '
+                           'age_seconds recent corroborated comparison prior_move_pct next_full_bar_pct')
+            if raw.get('times'):
+                event['scheduled_at']=[t for t,_ in raw['times']]
+            dest['events'].append(event)
+    for d in r.get('domains',[]):
+        out['domains'][d['domain']]['unavailable']=d.get('unavailable',{})
     return out
 
 
@@ -115,7 +148,7 @@ def main():
             for asset in assets:
                 result=analyze.analyze(asset,interval=args.interval)
                 recorder.record(result,directory,'evaluation')
-                print(asset,result['admission'],result['scenario_status'])
+                print(asset,result['admission'],result['scenario_status'],result.get('personal_review',{}).get('preliminary','INSUFFICIENT_DATA'))
         finally:
             current.batch_limits.reset(token)
     elif args.action=='followup':

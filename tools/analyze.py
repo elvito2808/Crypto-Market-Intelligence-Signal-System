@@ -195,6 +195,8 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
                     out.setdefault('stage_errors',{})['briefing']=type(exc).__name__
             from tools.m07 import assess
             out['evidence_review']=assess(out)
+            from tools.personal import assessment
+            out['personal_review']=assessment(out)
             if out.get('source_counts', {}).get('successful') == 1:
                 out['coverage_warning'] = 'Single usable venue. No cross-venue confirmation.'
             return out

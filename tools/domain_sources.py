@@ -372,7 +372,10 @@ def news_review(context,records,profile):
             topics.update(categories)
             rumor=bool(re.search(r'\b(rumou?r|alleged|unconfirmed|reportedly)\b',title,re.I))
             opinion=bool(re.search(r'\b(opinion|analysis|forecast|prediction|could|may)\b',title,re.I))
+            names = [str((profile or {}).get(k) or '') for k in ('symbol','name')]
+            direct = official or any(n and re.search(r'\b'+re.escape(n)+r'\b', title, re.I) for n in names)
             articles.append(dict(edition,published=stamp,title=title,topics=categories,
+                                 relevance='ASSET' if direct else 'CONTEXT',
                                  locator=x.get('links',{}).get(title),
                                  attribution='rumor' if rumor else 'official_publication' if official
                                  else 'interpretation' if opinion else 'discovery_only' if ref=='news/search_news' else 'reported_claim'))

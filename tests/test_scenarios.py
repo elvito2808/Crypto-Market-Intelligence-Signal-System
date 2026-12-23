@@ -64,7 +64,8 @@ def test_touch_order_and_gap():
     assert s.first_touch([dict(both,low='98',high='103')],95,105)[0]=='neither'
 
 
-def test_main_diagnostic(live,monkeypatch,tmp_path):
+@pytest.mark.parametrize('bid,ask',[('142.99','143.01'),('140.19','140.21')])
+def test_main_diagnostic(live,monkeypatch,tmp_path,bid,ask):
     original=current.collect
     fetch=current.fetch
     def candles(symbol,**opts):
@@ -82,14 +83,22 @@ def test_main_diagnostic(live,monkeypatch,tmp_path):
         records,data=fetch(urls)
         data['sentiment']=dict(status=dict(error_code=0),data=dict(value=50,update_time=at()))
         data['meta_kucoin']['data'].update(priceIncrement='0.01',quoteIncrement='0.01',baseIncrement='0.001',baseMinSize='0.001',baseMaxSize='1000',quoteMinSize='1',quoteMaxSize='100000',minFunds='1')
-        data['book_kucoin']['data'].update(bids=[['142.99','5']],asks=[['143.01','5']])
+        data['book_kucoin']['data'].update(bids=[[bid,'5']],asks=[[ask,'5']])
         return records,data
     monkeypatch.setattr(current,'collect',candles)
     monkeypatch.setattr(current,'fetch',context)
     report=analyze.analyze('سولانا')
+    if ask=='143.01':
+        v=report['diagnostics']['venues']['kucoin']
+        assert v['signal_blocker']=='NET_REWARD_BELOW_RISK'
+        assert D(v['entry_case']['break_even_fraction'])>D('0.5')
+        assert report['scenario_status']=='NO_SIGNAL'
+        assert report['personal_review']['preliminary']=='WAIT'
+        assert 'NET_REWARD_BELOW_RISK' in current.persian(report)
+        return
     assert report['scenario_status']=='RESEARCH_BUY' and report['production_authorized'] is False
     signal,=report['signals']
-    assert signal['venue']=='kucoin' and D(signal['stop'])<D(signal['entry'])==D('143.01')<D(signal['target'])
+    assert signal['venue']=='kucoin' and D(signal['stop'])<D(signal['entry'])==D(ask)<D(signal['target'])
     assert signal['scope']=='RESEARCH_ONLY' and 'expires_at' not in signal and signal['review_at']==report['review']['review_at']
     assert 'ورود مرجع' in current.persian(report)
     from tools import recorder
@@ -179,3 +188,18 @@ def test_repost_and_update():
     news_review(items,records,None)
     assert list(items)==['news/release']
     assert items['news/release']['articles'][0]['time_basis']=='update_only'
+
+
+def test_event_relevance_and_recency():
+    event=dict(kind='discovery_only',topics=['network'],published=at(-1800),relevance='ASSET')
+    assert s.review_event(event,at(),'1h')=='BLOCK'
+    assert s.review_event(dict(event,relevance='CONTEXT'),at(),'1h')=='REVIEW'
+    assert s.review_event(dict(event,published=at(-7200)),at(),'1h')=='REVIEW'
+    assert s.review_event(dict(event,topics=['security']),at(),'1h')=='BLOCK'
+    r,series,meta=triggered()
+    r['calculations']['news/release']=dict(articles=[
+        dict(published=at(-9000),topics=['security'],attribution='official_publication')])
+    diagnostic=s.evaluate(r,'kucoin',series,meta)
+    r['calculations']['confirmation/kucoin']=dict(close='140',ema20='130')
+    assert s.research_signal(r,'kucoin',series,meta,diagnostic) is None
+    assert diagnostic['signal_blocker']=='EVENT_REVIEW'

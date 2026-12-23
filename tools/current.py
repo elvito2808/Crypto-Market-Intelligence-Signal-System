@@ -537,7 +537,7 @@ def public(asset, interval):
                 x,y = [ind.returns([D(b['close']) for b in a['candles']])[1:] for a in (bars,other)]
                 r = ind.corr(x,y)
                 if r is not None:
-                    add('regime',v,utc(end),dict(benchmark=benchmark+'-USDT',samples=len(x),r=str(r)),
+                    add('regime',v,utc(end),dict(benchmark=benchmark+'-USDT',samples=len(x),r=str(r),benchmark_return=str(y[-1])),
                         max(bars['retrieved_at'],other['retrieved_at']),['bars_'+v,'benchmark_'+v])
             key = 'book_'+v
             if key in data:
@@ -705,7 +705,7 @@ def public(asset, interval):
     report=adaptive.assess(dict(out,admission='UNAUTHENTICATED', calculations=facts|context,domains=domains,
                 conflicts=conflicts, price_unit='USDT/'+base,
                 horizon_candidate=primary_plan['horizon'],missing_data=[d['domain'] for d in domains
-                if d['state']!='SELECT']+['INDEPENDENT_PRODUCER','EXECUTION_COSTS']))
+                if d['state']!='SELECT']))
     optional('domain_review',domain_review,report)
     if profile:
         optional('scenarios',scenarios.attach,report,series_main,data,history,secondary)
@@ -772,28 +772,25 @@ def briefing(report):
     venues=report.get('diagnostics',{}).get('venues',{})
     triggered=[k for k,v in venues.items() if v['state']=='TRIGGERED']
     states={v['state'] for v in venues.values()}
-    reasons=[]
     if report.get('scenario_status')=='RESEARCH_EXIT':
         opportunity='شکست حمایت با حجم و مومنتوم نزولی، هشدار خروج فقط برای دارایی موجود'
     elif triggered and not report.get('signals'):
         opportunity='شرط اولیه برقرار است اما کنترل‌های قیمت، هزینه، زمان یا رویداد برای سیگنال کافی نیست'
-        reasons.append('شرط اولیه به تنهایی کافی نیست')
     elif triggered:
         opportunity='شرط فنی در '+', '.join(triggered)+' مشاهده شد، پذیرش معاملاتی ندارد'
     elif not states or 'INSUFFICIENT_EVIDENCE' in states:
         opportunity='شواهد برای تأیید فرصت کافی نیست. نبود فرصت اثبات نشده است'
-        reasons.append('شواهد ناکافی برای ارزیابی کامل سناریو')
     else:
         opportunity='در زمان قطع داده‌ها شرط فنی معتبر و به‌موقع مشاهده نشد'
-        reasons.append('شرط فنی برقرار نیست')
-    if report['conflicts'] or len(states)>1:
-        reasons.append('ناهمسویی شواهد یا وضعیت بازارها')
-    if any('COST_SENSITIVE' in v.get('risks',[]) for v in venues.values()):
-        reasons.append('حذف مزیت در برخی فرض‌های هزینه')
-    if any(v.get('statistics',{}).get('status') in ('INSUFFICIENT_SAMPLE','HORIZON_SHORTER_THAN_BAR')
-           for v in venues.values()):
-        reasons.append('نمونه یا تفکیک زمانی برای آمار کافی نیست')
-    reasons.extend(['اصالت مستقل و هزینه واقعی اجرای دوطرفه احراز نشده‌اند','انتشار سیگنال عملیاتی مجاز نیست'])
+    if not report.get('signals'):
+        reasons = [k+' '+(v.get('signal_blocker') or v['signal_error'])
+                   for k,v in venues.items() if v.get('signal_blocker') or v.get('signal_error')]
+        if report.get('signal_reason'):
+            reasons.append(report['signal_reason'])
+        if not reasons:
+            reasons.append(opportunity)
+    else:
+        reasons = ['فقط برای بررسی شخصی']
     constraints=report['review']['constraints']
     event_ids=[k for k in constraints if k in facts and k.startswith(('news/','macro/'))]
     funding={k:D(x['funding_fraction']) for k,x in facts.items() if 'funding_fraction' in x}
@@ -953,7 +950,7 @@ def persian(report):
     if 'briefing' in report.get('stage_errors',{}):
         lines.append('خلاصه در دسترس نیست. شواهد هر بخش در ادامه آمده است.')
         summary=dict(view='ارزیابی کلی نامشخص',technical_refs=[],opportunity='فرصت احراز نشد',
-                     risk='خلاصه ناقص',no_signal_reasons=['عدم پذیرش مستقل'],
+                     risk='خلاصه ناقص',no_signal_reasons=['خطای تولید خلاصه'],
                      domains_with_evidence=sum(bool(d['evidence_ids']) for d in report['domains']),
                      reassess='نیازمند بازبینی')
     else:
@@ -970,13 +967,19 @@ def persian(report):
                   f"{profile.get('name',report['asset'])} روی {report['identity']['network_candidate']} | بازه‌ها "
                   +', '.join(frames)+f" | شواهد در {summary['domains_with_evidence']} حوزه از ۸",
                   'آخرین کندل بسته در '+report['window_end']+'، قیمت‌ها به تتر'])
+    personal=report.get('personal_review',{})
+    if personal:
+        lines.append('نتیجهٔ اولیه برای بررسی عامل — '+personal['preliminary'])
     lines.extend(summary.get('context',[]))
     for d in report['domains']:
         name=d['domain']
         lines.append('\n'+DOMAIN_NAMES[name]+' — '+STATUS_NAMES[d['status']])
         directions={'BULLISH':'صعودی','BEARISH':'نزولی','NEUTRAL':'خنثی',
                     'MIXED':'متعارض','UNDETERMINED':'نامشخص'}
-        if 'observed_direction' in d:
+        assessment=personal.get('domains',{}).get(name)
+        if assessment and name not in ('technical','liquidity'):
+            lines.append('برداشت اولیه — '+directions[assessment['direction']]+'، '+assessment['basis']+' | '+assessment['importance'])
+        elif 'observed_direction' in d:
             basis={'DISPLAYED_DEPTH_ONLY':'فقط عمق لحظه‌ای',
                    'CLOSE_VS_EMA20_AND_PREVIOUS':'قیمت پایانی نسبت به میانگین و کندل قبل',
                    'NO_EVIDENCE':'شواهد ناکافی','HOST_REVIEW':'نیازمند تفسیر عامل'}

@@ -205,6 +205,24 @@ def replay(rows,metrics,now_setup,step,duration,tick,book,fine=None):
                 frequencies={k:str(D(result['counts'].get(k,0))/count) for k in ('target','stop','neither')})
 
 
+def review_event(event, as_of, interval):
+    """Classify leads for host review. A price move cannot verify a story."""
+    if event['kind'] in ('scheduled', 'active_incident'):
+        return 'BLOCK'
+    topics = set(event['topics'])
+    age = ind.stamp(as_of) - ind.stamp(event['published'])
+    event['age_seconds'] = age
+    event['recent'] = 0 <= age <= min(86400, INTERVALS[interval])
+    if not topics:
+        return 'CONTEXT'
+    if 'security' in topics or event['kind']=='official_publication':
+        return 'BLOCK'
+    if event['recent'] and ('economic' in topics or
+            (event['relevance'] != 'CONTEXT' and topics & {'legal','regulation','supply','network'})):
+        return 'BLOCK'
+    return 'REVIEW'
+
+
 def events(report,rows):
     """Publication time is not necessarily event time. Compare only completed bars."""
     effects=[]
@@ -231,6 +249,7 @@ def events(report,rows):
                 elif before*after>0:
                     comparison='continued_after_publication'
             effects.append(dict(ref=ref,comparison=comparison,kind=item['attribution'],published=item['published'],
+                relevance=item.get('relevance','UNKNOWN'), corroborated=x.get('corroborated',False),
                 locator=item.get('locator'),updated=item.get('updated'),time_basis=item.get('time_basis','publication'),topics=item['topics'],material=bool(item['topics']),
                 prior_move_pct=str(100*before) if before is not None else None,
                 next_full_bar_pct=str(100*after) if after is not None else None,
@@ -322,7 +341,9 @@ def evaluate(report,venue,series,metadata,history=None,secondary=None):
     book=report['calculations'].get('liquidity/'+venue)
     timeline=events(report,rows)
     risks=list(review['constraints'])
-    if any(e['material'] for e in timeline):
+    for event in timeline:
+        event['impact'] = review_event(event, report['as_of'], report['interval'])
+    if any(e['impact']=='BLOCK' for e in timeline):
         risks.append('EVENT_REVIEW')
     if 'range_shock' in s['tags']:
         risks.append('RANGE_SHOCK')
@@ -434,18 +455,28 @@ def research_signal(report, venue, series, metadata, diagnostic):
     book=facts.get('liquidity/'+venue)
     confirm=facts.get('confirmation/'+venue)
     until=diagnostic.get('expires_at')
-    if not book or not confirm or not until or report['conflicts'] or diagnostic.get('error'):
+    def reject(code):
+        diagnostic['signal_blocker']=code
         return None
+
+    for failed,code in [(not book,'NO_VALID_BOOK'),(not confirm,'NO_CONFIRMATION'),
+                        (not until,'NO_HORIZON'),(report['conflicts'],'CONFLICT'),
+                        (diagnostic.get('error'),'DIAGNOSTIC_ERROR')]:
+        if failed:
+            return reject(code)
     now=ind.stamp(report['as_of'])
     quote=ind.stamp(book['observed_at'])
     review_at=min(ind.stamp(until), ind.stamp(report['review']['review_at']))
     if report.get('provenance',{}).get('cmc_supply',{}).get('excluded')=='CMC_ID':
-        diagnostic['signal_error']='CMC_ID_CONFLICT'
-        return None
+        return reject('CMC_ID_CONFLICT')
     if report.get('stage_errors',{}).keys() & {'news','context_plan','synthesis'}:
-        return None
-    if not 0<=now-quote<=15 or now>=review_at or 'EVENT_REVIEW' in diagnostic['risks']:
-        return None
+        return reject('STAGE_FAILURE')
+    if not 0<=now-quote<=15:
+        return reject('QUOTE_TIME')
+    if now>=review_at:
+        return reject('REVIEW_DUE')
+    if 'EVENT_REVIEW' in diagnostic['risks']:
+        return reject('EVENT_REVIEW')
     bid,ask=D(book['bid']),D(book['ask'])
     tick=tick_size(venue,metadata)
     rows,metrics=series
@@ -453,26 +484,36 @@ def research_signal(report, venue, series, metadata, diagnostic):
     bars=rows['candles']
     s=scan(bars,metrics,i)
     if not 0<bid<ask or ask-bid>=s['atr'] or bid%tick or ask%tick:
-        return None
+        return reject('BOOK_OR_TICK')
     if 'owner_cost' in book:
         if book['owner_cost']['status']!='ESTIMATED':
-            return None
+            return reject('OWNER_COST_UNKNOWN')
     elif not all(k in book for k in ('one_base_buy_vwap','one_base_sell_vwap')):
-        return None
+        return reject('INSUFFICIENT_DEPTH')
     if diagnostic['state']=='TRIGGERED' and D(confirm['close'])>D(confirm['ema20']):
         duration=D(str(ind.stamp(until)-now))/INTERVALS[report['interval']]
         stop,target=structure(bars,i,s,ask,tick,ask-bid,duration)
         costs=economics((bid+ask)/2,stop,target,book)
-        if stop>=bid or target<=ask or any(c['costs_erase_gain'] for c in costs['cases']):
-            return None
+        diagnostic['entry_case']=costs['cases'][1]
+        if stop>=bid or target<=ask:
+            return reject('INVALID_LEVELS')
+        if any(c['costs_erase_gain'] for c in costs['cases']):
+            return reject('COST_SENSITIVE')
+        if D(diagnostic['entry_case']['break_even_fraction']) > D('0.5'):
+            return reject('NET_REWARD_BELOW_RISK')
         levels=dict(side='BUY',entry=str(ask),stop=str(stop),target=str(target),basis=s['setup'],
                     net_gain_pct_10bps=costs['cases'][1]['net_gain_pct'])
     else:
         support=min(D(r['low']) for r in bars[-21:-1])
-        if not (s['close']<support and bid<support and s['close']<D(metrics['ema20'][i])
-                and D(confirm['close'])<D(confirm['ema20']) and D(metrics['rsi14'][i])<50
-                and D(metrics['macd_histogram'][i])<0 and s['volume'] and s['volume']>1):
-            return None
+        diagnostic['buy_check']='CONFIRMATION_BELOW_OR_AT_EMA' if diagnostic['state']=='TRIGGERED' else diagnostic['state']
+        checks={'SUPPORT':s['close']<support and bid<support,
+                'TREND':s['close']<D(metrics['ema20'][i]),
+                'CONFIRMATION':D(confirm['close'])<D(confirm['ema20']),
+                'RSI':D(metrics['rsi14'][i])<50, 'MACD':D(metrics['macd_histogram'][i])<0,
+                'VOLUME':s['volume'] and s['volume']>1}
+        diagnostic['exit_missing']=[k for k,ok in checks.items() if not ok]
+        if diagnostic['exit_missing']:
+            return reject('BUY_OR_EXIT_NOT_CONFIRMED')
         levels=dict(side='EXIT',exit=str(bid),basis='CLOSE_BELOW_PRIOR_20_LOW',
                     broken_support=str(support),existing_holding_only=True)
     identity='/'.join((report['asset'],venue,report['interval'],report['window_end'],levels['side']))
@@ -490,6 +531,10 @@ def decision(report, now):
     sides={s['side'] for s in valid}
     if len(sides)>1:
         report['signal_reason']='CONFLICTING_SIDES'
+    elif report.get('conflicts'):
+        report['signal_reason']='CONFLICT'
+    elif report.get('admission')!='UNAUTHENTICATED':
+        report['signal_reason']='ADMISSION'
     if len(sides)!=1 or report.get('conflicts') or report.get('admission')!='UNAUTHENTICATED':
         valid=[]
     report['signals']=valid
@@ -511,6 +556,7 @@ def attach(report,series,data,history=None,secondary=None):
         try:
             signal=research_signal(report,venue,series[venue],data.get('meta_'+venue),diagnostic)
             if signal:
+                diagnostic['candidate_side']=signal['side']
                 candidates.append(signal)
         except ERRORS as exc:
             diagnostic['signal_error']=type(exc).__name__
@@ -530,6 +576,13 @@ def render(report):
     effects={}
     for venue,v in diagnostics.get('venues',{}).items():
         lines.append(f"[technical/{venue}] {v['state']} — {v['reason']}")
+        blocker=v.get('signal_blocker') or v.get('signal_error')
+        if blocker:
+            lines.append('علت توقف این بازار — '+blocker)
+            if v.get('exit_missing'):
+                lines.append('خرید — '+v['buy_check']+' | شروط ناقص خروج — '+', '.join(v['exit_missing']))
+        if v.get('entry_case',{}).get('break_even_fraction'):
+            lines.append(f"نرخ برد لازم برای سربه‌سر در فرض دو نتیجه — {100*D(v['entry_case']['break_even_fraction']):.2f}٪")
         if v.get('patterns'):
             lines.append('الگوها — '+'، '.join(patterns.get(k,k) for k in v['patterns']))
         for event in v.get('events',[]):
