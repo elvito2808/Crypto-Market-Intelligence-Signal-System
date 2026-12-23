@@ -1,6 +1,8 @@
 # وضعیت پروژه CMISS
 
-## CURRENT — personal-v2 single-asset P2-01 through P2-13 implemented
+## CURRENT — P3-01 to P3-18 approved for forward observation. Preserve research gates, separate hypothetical outcomes. Offline synthetic verification only.
+
+## Previous — personal-v2 single-asset P2-01 through P2-13 implemented
 
 P1 owner evidence published at 6d18adb. See PRIORITIES.md for rules and scope. 31 related offline cases passed. No online requests to providers or multi-asset trial. Preserve previous captures unchanged. P3, real market verification, V3b and V4c remain open. No owner multi-asset runs needed.
 
