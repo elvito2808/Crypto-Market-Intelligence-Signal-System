@@ -135,6 +135,7 @@ def test_integrated_sample_and_offline_chart(live,tmp_path,monkeypatch):
     local.export(tmp_path/'evaluation',output)
     sample=json.loads(output.read_text())['samples'][0]
     assert sample['forward_plan']['status']=='FROZEN'
+    assert sample['forward_plan']['version']=='conditional-v2'
     assert sample['forward_result']['status']=='PENDING'
     html=output.with_suffix('.html').read_text()
     assert '<svg' in html and 'https:' not in html and '<script' not in html

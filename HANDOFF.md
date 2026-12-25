@@ -1,6 +1,10 @@
 # HANDOFF — CMISS
 
-## CURRENT — First owner conditional-v1 followup recorded in PRIORITIES.md. One observation. P3-19 through P3-32 authorized. Preserve frozen v1 results.
+## CURRENT — P3-19 through P3-32 implemented for prospective conditional-v2
+
+27 relevant offline tests passed, including synthetic paired evaluation, isolated book failure, host registration and offline export. See PRIORITIES.md and docs/forward.md. Frozen v1 preserved. No new market tests or historical replays. Next evidence requires a new owner single-asset sample and followup. No empirical acceptance or profitability claim.
+
+## Previous — First owner conditional-v1 followup recorded in PRIORITIES.md. One observation. P3-19 through P3-32 authorized. Preserve frozen v1 results.
 
 ## Previous — conditional-v1 single-asset P3-01 through P3-18 implemented
 

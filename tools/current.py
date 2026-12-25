@@ -237,9 +237,10 @@ def matched(q, records, data, cutoff):
 
 def book(raw, venue, cutoff, instrument=None):
     if venue=='kucoin':
-        require(raw['code']=='200000', 'BOOK')
-        raw = raw['data']
-        stamp = raw['time']
+        require(isinstance(raw,dict) and raw.get('code')=='200000','KUCOIN_STATUS')
+        raw=raw.get('data')
+        require(isinstance(raw,dict),'KUCOIN_DATA')
+        stamp=raw.get('time')
     elif venue=='okx':
         require(raw['code']=='0','BOOK')
         raw = raw['data'][0]
@@ -251,10 +252,23 @@ def book(raw, venue, cutoff, instrument=None):
     else:
         raise ValueError('NO_EVENT_TIMESTAMP')
     require(stamp is not None,'NO_EVENT_TIMESTAMP')
+    if venue=='kucoin':
+        require(str(stamp).isdigit() or (isinstance(stamp,float) and stamp.is_integer()),'INVALID_TIMESTAMP')
     stamp = int(stamp)/1000
     require(stamp<=cutoff,'BOOK_FUTURE')
     require(cutoff-stamp<=15,'BOOK_AGE')
-    require(raw['bids'] and raw['asks'],'EMPTY_BOOK')
+    if venue=='kucoin':
+        for side in ('bids','asks'):
+            require(isinstance(raw.get(side),list),'MISSING_'+side.upper())
+            require(raw[side],'EMPTY_BOOK')
+            for row in raw[side]:
+                require(isinstance(row,(list,tuple)) and len(row)>=2,'INVALID_LEVEL')
+                try:
+                    require(all(D(x).is_finite() and D(x)>0 for x in row[:2]),'INVALID_AMOUNT')
+                except (ArithmeticError,TypeError):
+                    raise ValueError('INVALID_AMOUNT') from None
+    else:
+        require(raw['bids'] and raw['asks'],'EMPTY_BOOK')
     bid, ask = [[row[:2] for row in raw[k]] for k in ('bids','asks')]
     require(D(ask[0][0]) > D(bid[0][0]) > 0, 'CROSSED')
     values=domain_sources.depth(bid,ask)
@@ -555,7 +569,10 @@ def public(asset, interval):
             key = 'book_'+v
             if key in data:
                 try:
+                    phase='BOOK_PARSE'
                     stamp, values = book(data[key],v,cutoff,data.get('meta_kucoin',{}).get('data') if v=='kucoin' else None)
+                    phase='BOOK_TIME_BINDING'
+                    require(_time(stamp)<=_time(records[key]['received_at']),'EVENT_AFTER_RECEIPT')
                     add('liquidity',v,stamp,values,records[key]['received_at'],key)
                     if v!='kucoin' and not all(side in values for side in ('one_base_buy_vwap','one_base_sell_vwap')):
                         records[key]['depth_status']='INSUFFICIENT_DEPTH'
@@ -563,7 +580,10 @@ def public(asset, interval):
                         records[key]['depth_status']=values['owner_cost']['status']
                 except ERRORS as exc:
                     allowed={'BOOK_AGE','BOOK_FUTURE','NO_EVENT_TIMESTAMP','CROSSED','DEPTH_ORDER','EMPTY_BOOK'}
-                    records[key]['excluded']=str(exc) if str(exc) in allowed else 'INVALID_BOOK'
+                    allowed.update({'KUCOIN_STATUS','KUCOIN_DATA','INVALID_TIMESTAMP','INVALID_AMOUNT',
+                                    'INVALID_LEVEL','MISSING_BIDS','MISSING_ASKS','EVENT_AFTER_RECEIPT','TIME'})
+                    records[key].update(book_stage=phase,book_error=type(exc).__name__,
+                        excluded=str(exc) if str(exc) in allowed else 'INVALID_BOOK')
         outcomes.append(dict(source_id=v,status=status,reason=reason))
     coverage = dict(main['coverage'])
     coverage.update(successful=used, failed=[o['source_id'] for o in outcomes if o['status']=='ERROR'],
@@ -731,7 +751,9 @@ def public(asset, interval):
             from tools.forward import levels
             try:
                 tick=scenarios.tick_size('kucoin',data['meta_kucoin'])
-                report['forward_seed']=levels(series_main['kucoin'][0]['candles'],tick)
+                from tools.outlook import structure
+                ku,metrics=series_main['kucoin']
+                report['forward_seed']=dict(levels(ku['candles'],tick),**structure(ku['candles'],metrics))
             except ERRORS as exc:
                 report['forward_unavailable']=type(exc).__name__
     return report

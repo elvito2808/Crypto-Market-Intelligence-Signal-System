@@ -42,7 +42,7 @@ def compact(saved):
         out['forward_plan']=r['forward_plan']
     out['review'] = {k:r['review'][k] for k in ('review_at','valid_until') if k in r.get('review',{})}
     out['stages_with_errors'] = sorted(r.get('stage_errors',{}))
-    out['sources'] = {k:{f:v[f] for f in ('http','usage','received_at','status','binding','outcome','excluded','reason','retry_at','depth_status','new_or_changed_items') if f in v}
+    out['sources'] = {k:{f:v[f] for f in ('http','usage','received_at','status','binding','outcome','excluded','reason','retry_at','depth_status','book_stage','book_error','new_or_changed_items') if f in v}
                       for k,v in r.get('provenance',{}).items()}
     review = r.get('evidence_review',{})
     out['gaps'] = review.get('priority_review',[])
@@ -73,6 +73,9 @@ def compact(saved):
                                       for k,v in personal.get('domains',{}).items()}
     cost=r.get('calculations',{}).get('liquidity/kucoin',{}).get('owner_cost',{})
     out['kucoin_cost']=pick(cost,'status buy_fee_usdt sell_fee_usdt roundtrip_usdt break_even_move_pct spread_usdt buy_slippage_pct sell_slippage_pct')
+    if cost.get('reason') in ('INVALID_RULES','INVALID_INCREMENT','INVALID_LEVEL','INSUFFICIENT_ASK_DEPTH',
+                              'BASE_LIMIT','INSUFFICIENT_BID_DEPTH','DEPTH','BUDGET','QUOTE_LIMIT','INVALID_OR_MISSING_RULES'):
+        out['kucoin_cost']['reason']=cost['reason']
     if 'cache_usage' in r:
         out['cache_usage']=pick(r['cache_usage'],'reused_bars fetched_bars full_windows snapshots avoided_calls_lower_bound revalidated rate_limited')
         out['cache_windows']={key:pick(v['cache'],'reused fetched requested_from prior_received_at')

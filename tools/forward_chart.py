@@ -45,9 +45,10 @@ def instructions(name,plan):
         'breakdown':f"بسته‌شدن زیر {plan['support']} با حجم حداقل {plan['min_volume']}، فقط رصد افت",
         'pullback':f"کف حداکثر {plan['touch_limit']}، کندل مثبت بالای حمایت و حجم حداقل {plan['mean_volume']}",
         'range':'هر سه کندل بین حمایت و مقاومت بسته شوند.',
+        'price_shadow':'فقط تغییر قیمت در شش کندل، بدون ورود فرضی یا محاسبه سود معامله.',
         'shadow':'فقط بازشدن اولین کندل رصد در محدوده، برای مقایسهٔ فرضی تصمیم صبر'
     }[name]
-    if name not in ('range','shadow'):
+    if name not in ('range','shadow','price_shadow'):
         text+='، بازشدن کندل بعدی باید در ناحیهٔ طلایی باشد.'
     return '<p dir="rtl">'+escape(text)+'</p>'
 
@@ -78,19 +79,39 @@ Intervening partial bars are omitted. Intrabar highs and lows determine hits, no
         heading=' · '.join(escape(plan[k]) for k in ('asset','interval','analysis_id'))
         html.append(f"<section><h2>{heading}</h2><p>{escape(plan['start'])} → {escape(plan['end'])} · {len(rows)}/12</p>")
         html.append('<p dir="rtl">مقایسهٔ جهت حرکت با اولین قیمت بازشدن در بازهٔ رصد. ناحیهٔ طلایی فقط برای پایش است. برای هر هدف خروج مستقل فرض می‌شود.</p>')
-        html.append(table([('Bars','Baseline','Neutral ± %','Due UTC','Observed')]+[
-            (n,d['direction'],round(float(d['neutral_pct']),3),d['due'],
-             result.get('forecast',{}).get(n,{}).get('actual','—'))
-            for n,d in sorted(plan['forecast'].items(),key=lambda x:int(x[0]))]))
+        def label(value):
+            return {'UP':'▲ UP','DOWN':'▼ DOWN','RANGE':'◆ RANGE'}.get(value,value)
+        base=plan.get('baseline',plan)
+        host=result.get('registered_forecast',{})
+        comparison=[('Bars','v1','v2','Agent','Observed','Neutral ± %','Due UTC')]
+        for n,d in sorted(plan['forecast'].items(),key=lambda x:int(x[0])):
+            actual=result.get('forecast',{}).get(n,{})
+            comparison.append((n,label(base['forecast'][n]['direction']),
+                label(d['direction']) if 'baseline' in plan else '—',
+                label(host.get(n,actual.get('host','—'))),label(actual.get('actual','—')),
+                round(float(d['neutral_pct']),3),d['due']))
+        html.append(table(comparison))
+        if 'bands' in plan:
+            html.append(table([('Band','Support','Resistance','Selected')]+[
+                (k,b['support'],b['resistance'],'✓' if k==plan['selected_band'] else '')
+                for k,b in plan['bands'].items()]))
+            quality=plan['range_quality']
+            html.append('<p>Range · '+escape(quality['grade'])+f" · {float(quality['width_atr']):.2f} ATR</p>")
+            html.append(table([('Omitted','Reason')]+list(plan['omission_reasons'].items())))
         for name,spec in plan['scenarios'].items():
             html.append('<article>'+panel(name,spec,plan,rows))
             html.append(instructions(name,plan))
             if spec.get('side')=='PAPER_LONG':
-                html.append(table([('Target','Net %','Loss %','Net R/R','Break-even %')]+[
+                html.append(table([('Target','Net %','Loss %','Net R/R','Break-even %','Grade','ATR')]+[
                     [t['price']]+[round(float(t[k]),3) if t.get(k) else '—'
-                                  for k in ('net_gain_pct','net_loss_pct','reward_risk','break_even_win_pct')]
+                                  for k in ('net_gain_pct','net_loss_pct','reward_risk','break_even_win_pct')]+[t.get('grade','—'),round(float(t['distance_atr']),2) if 'distance_atr' in t else '—']
                     for t in spec['targets']]))
             outcome=result.get('scenarios',{}).get(name,{})
+            if outcome.get('checks'):
+                html.append(table([('UTC','Conditions')]+[(c['at'],' · '.join(
+                    k+'='+str(v) for k,v in c.items() if k!='at')) for c in outcome['checks']]))
+            if 'change_pct' in outcome:
+                html.append(f"<p>Price change {float(outcome['change_pct']):+.3f}%</p>")
             statuses=[leg['status'] for leg in outcome.get('targets',[])] or [outcome.get('status',result.get('status','PENDING'))]
             html.append('<p>'+escape(spec['condition'])+' · '+escape(' / '.join(statuses))+'</p></article>')
         html.append('</section>')

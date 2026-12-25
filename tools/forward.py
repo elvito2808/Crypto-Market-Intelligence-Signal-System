@@ -38,6 +38,14 @@ def levels(rows, tick):
 
 
 def plan(r, recorded):
+    legacy=_plan(r,recorded)
+    if legacy['status']=='FROZEN' and 'bands' in r['forward_seed']:
+        from tools.outlook import build
+        return build(r,recorded,legacy)
+    return legacy
+
+
+def _plan(r, recorded, extended=False):
     seed=r.get('forward_seed')
     if not seed or r.get('admission')!='UNAUTHENTICATED':
         return dict(version=VERSION,status='INSUFFICIENT_DATA',
@@ -55,10 +63,12 @@ def plan(r, recorded):
         return (x/tick).to_integral_value(rounding=ROUND_CEILING if up else ROUND_FLOOR)*tick
     pad=max(tick,atr/4)
     scenarios={}
+    omissions={}
     def add(name,pivot,lower,upper,stop,targets,condition,down=False):
         a,b=grid(lower,True),grid(upper)
         sl=grid(stop,down)
         if not (0<a<=b and (sl>b if down else 0<sl<a)):
+            omissions[name]="INVALID_ZONE_OR_STOP"
             return
         items=[]
         for x in sorted(set(grid(v,down) for v in targets),reverse=down):
@@ -72,6 +82,8 @@ def plan(r, recorded):
             items.append(target)
             if len(items)==3:
                 break
+        if not items:
+            omissions[name]="NO_TARGET_WITHIN_REACH" if not targets else "NO_TARGET_BEYOND_ZONE"
         if items:
             scenarios[name]=dict(condition=condition,level=str(pivot),zone=[str(a),str(b)],
                                  invalidation=str(sl),targets=items,
@@ -99,6 +111,9 @@ def plan(r, recorded):
         base=max([v for v in lows+[low] if v<ref] or [ref-atr])
         add('shadow',ref,ref-pad,ref+pad,min(base-pad,ref-2*pad),
             [v for v in upside+[high] if v<=ref+reach],'FIRST_OPEN_ONLY')
+    if extended:
+        if action!='WAIT' or not quote:
+            omissions['shadow']='REQUIRES_WAIT' if action!='WAIT' else 'NO_VALID_ASK'
     omitted=[x for x in ('breakout','pullback','breakdown') if x not in scenarios]
     if action=='WAIT' and 'shadow' not in scenarios:
         omitted.append('shadow')
@@ -110,7 +125,7 @@ def plan(r, recorded):
                else 'RANGE' if abs(price-pivot)<=atr/4 else 'UNKNOWN')
         forecast[str(n)]=dict(direction=label,neutral_pct=str(max(200*COST/(1-COST),25*atr*D(n).sqrt()/price)),
                               due=utc(start+n*step))
-    return dict(version=VERSION,status='FROZEN',venue='kucoin',asset=r['asset'],interval=r['interval'],
+    return dict(**({'omission_reasons':omissions} if extended else {}),version=VERSION,status='FROZEN',venue='kucoin',asset=r['asset'],interval=r['interval'],
                 analysis_id=r['analysis_id'],recorded_at=recorded,reference_close=str(price),
                 start=utc(start),trigger_until=utc(start+TRIGGER*step),end=utc(start+max(HORIZONS)*step),
                 review_at=r.get('review',{}).get('review_at'),hold_bars=HOLD,trigger_bars=TRIGGER,
@@ -169,38 +184,55 @@ def leg(path,stop,target,down,number,fine,complete):
 
 def scenario(plan,name,rows,fine=None):
     spec=plan['scenarios'][name]
+    checks=[]
+    def done(**data):
+        if 'baseline' in plan:
+            data['checks']=checks
+        return data
+
+    if name=='price_shadow':
+        path=rows[:HOLD]
+        if not path:
+            return done(status='PENDING')
+        first=D(path[0]['open'])
+        return done(status='PRICE_OBSERVED' if len(path)==HOLD else 'PENDING',
+                    change_pct=str(100*(D(path[-1]['close'])/first-1)),**excursions(first,path))
     if name=='range':
-        if any(not D(spec['lower'])<=D(b['close'])<=D(spec['upper']) for b in rows[:TRIGGER]):
-            return dict(status='INVALIDATED')
-        return dict(status='RANGE_HELD' if len(rows)>=TRIGGER else 'PENDING')
+        for b in rows[:TRIGGER]:
+            inside=D(spec['lower'])<=D(b['close'])<=D(spec['upper'])
+            checks.append(dict(at=b['close_at'],close=b['close'],inside=inside))
+            if not inside:
+                return done(status='INVALIDATED')
+        return done(status='RANGE_HELD' if len(rows)>=TRIGGER else 'PENDING')
     down=name=='breakdown'
     stop,level=D(spec['invalidation']),D(spec['level'])
     offset=0
     if name!='shadow':
         for offset,b in enumerate(rows[:TRIGGER],1):
             c=D(b['close'])
-            # Before a breakout the opposite boundary cancels the hypothesis.
-            if (c>=D(plan['resistance']) if down else c<=(
-                    stop if name=='pullback' else D(plan['support']))):
-                return dict(status='INVALIDATED',at=b['close_at'])
+            valid=c<D(plan['resistance']) if down else c>(stop if name=='pullback' else D(plan['support']))
+            conditions=dict(valid=valid,close_pass=c<level if down else c>level,
+                            volume_pass=D(b['base_volume'])>=D(plan['mean_volume' if name=='pullback' else 'min_volume']))
             if name=='pullback':
-                fired=(D(b['low'])<=D(plan['touch_limit']) and c>level and c>D(b['open'])
-                       and D(b['base_volume'])>=D(plan['mean_volume']))
-            else:
-                fired=(c<level if down else c>level) and D(b['base_volume'])>=D(plan['min_volume'])
-            if fired:
+                conditions.update(touch=D(b['low'])<=D(plan['touch_limit']),bullish=c>D(b['open']))
+            checks.append(dict(at=b['close_at'],close=b['close'],volume=b['base_volume'],**conditions))
+            if not valid:
+                return done(status='INVALIDATED',at=b['close_at'])
+            if all(conditions.values()):
                 break
         else:
-            return dict(status='EXPIRED' if len(rows)>=TRIGGER else 'PENDING')
+            return done(status='EXPIRED' if len(rows)>=TRIGGER else 'PENDING')
     if offset>=len(rows):
-        return dict(status='AWAITING_OPEN',trigger_bar=offset)
+        return done(status='AWAITING_OPEN',trigger_bar=offset)
     path=rows[offset:offset+HOLD]
     entry=D(path[0]['open'])
-    if not D(spec['zone'][0])<=entry<=D(spec['zone'][1]):
-        return dict(status='OUTSIDE_ZONE',open=str(entry),trigger_bar=offset)
+    inside=D(spec['zone'][0])<=entry<=D(spec['zone'][1])
+    checks.append(dict(at=path[0]['open_at'],open=str(entry),in_zone=inside))
+    if not inside:
+        return done(status='OUTSIDE_ZONE',open=str(entry),trigger_bar=offset)
     results=[leg(path,stop,D(item['price']),down,i,fine,len(path)==HOLD)
              for i,item in enumerate(spec['targets'],1)]
-    return dict(status=results[0]['status'],trigger_bar=offset,entry=str(entry),
+    return done(status=results[0]['status'],trigger_bar=offset,entry=str(entry),
                 entry_at=path[0]['open_at'],targets=results,**excursions(entry,path))
 
 
@@ -221,4 +253,6 @@ def evaluate(plan,rows,fine=None,host=None):
         result['benchmark']=dict(buy_hold_net_pct=str(net(entry,last)),
                                  exit_advantage_pct=str(100*(1-COST-last/entry)),
                                  **excursions(entry,rows[:HOLD]))
+    if 'baseline' in plan:
+        result['baseline']=evaluate(plan['baseline'],rows,fine)
     return result

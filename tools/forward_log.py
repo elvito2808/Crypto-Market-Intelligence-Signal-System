@@ -7,7 +7,7 @@ import re
 import time
 import zlib
 from urllib.request import build_opener
-from tools import forward as fw, incremental, indicators, market_data, recorder, selected
+from tools import forward as fw, outlook, incremental, indicators, market_data, recorder, selected
 from tools.kucoin import utc
 from tools.m05_public import NoRedirect
 
@@ -34,12 +34,12 @@ def register(path,source):
     r=saved['analysis']
     plan=r['forward_plan']
     if (saved['split']!='evaluation' or plan['status']!='FROZEN' or plan['analysis_id']!=key
-            or plan['version']!=fw.VERSION):
+            or plan['version'] not in (fw.VERSION,outlook.VERSION)):
         raise ValueError('NO_PLAN')
     if not isinstance(data['forecast'],dict) or set(data['forecast'])!=set(plan['forecast']) or not all(
             x in fw.DIRECTIONS for x in data['forecast'].values()):
         raise ValueError('FORECAST')
-    for field,allowed in [('watch',set(plan['scenarios'])-{'shadow'}),
+    for field,allowed in [('watch',set(plan['scenarios'])-{'shadow','price_shadow'}),
                           ('reasons',{'TREND','VOLUME','SUPPORT','MOMENTUM','LIQUIDITY','NEWS',
                                       'MACRO','DERIVATIVES','SUPPLY','NETWORK','RISK','GAPS'})]:
         values=data[field]
@@ -142,17 +142,43 @@ def observe(path,plan,retrieve,now,pool):
 
 
 def summary(items):
+    paired=defaultdict(Counter)
+    scenario_pairs=defaultdict(Counter)
+    observations=defaultdict(Counter)
     groups=defaultdict(list)
     forecast=defaultdict(Counter)
     for item in items:
         p,r,h=item['plan'],item['result'],item['host']
         prefix='/'.join((p['version'],p['method'],p['asset'],p['interval'],p['regime']))
+        if 'baseline' in r:
+            old=r['baseline']['scenarios']
+            new=r['scenarios']
+            for name in sorted(set(old)|set(new)):
+                if name=='price_shadow':
+                    continue
+                first=old.get(name,{}).get('status','OMITTED')
+                second=new.get(name,{}).get('status','OMITTED')
+                scenario_pairs[prefix+'/'+name][first+' / '+second]+=1
         for horizon,row in r.get('forecast',{}).items():
+            base=r.get('baseline',{}).get('forecast',{}).get(horizon)
+            if base:
+                pair=paired[prefix+'/'+horizon]
+                if 'UNKNOWN' in (base['model'],row['model']):
+                    pair['unscored']+=1
+                else:
+                    pair['n']+=1
+                    pair['v1_correct']+=int(base['model']==row['actual'])
+                    pair['v2_correct']+=int(row['model']==row['actual'])
             for source in ('model','host') if h else ('model',):
                 label=row[source]
                 counts=forecast[prefix+'/'+source+'/'+horizon]
                 counts['unknown' if label=='UNKNOWN' else 'correct' if label==row['actual'] else 'wrong']+=1
         for name,value in r.get('scenarios',{}).items():
+            if name=='price_shadow':
+                observations[prefix+'/price_shadow'][value['status']]+=1
+                continue
+            if name=='range' and 'range_quality' in p:
+                observations[prefix+'/range/'+p['range_quality']['grade']][value['status']]+=1
             for i,leg in enumerate(value.get('targets') or [value],1):
                 suffix=name+'/'+str(i)
                 groups[prefix+'/scenario/'+suffix].append(leg)
@@ -203,7 +229,9 @@ def summary(items):
         n=counts['correct']+counts['wrong']
         counts['evaluated']=n
         counts['accuracy_pct']=str(100*D(counts['correct'])/n) if n else None
-    return dict(direction=dict(forecast),groups=metrics,descriptive_only=True,overlap_possible=True)
+    return dict(paired_direction=dict(paired),paired_scenarios=dict(scenario_pairs),
+                observations=dict(observations),direction=dict(forecast),groups=metrics,
+                descriptive_only=True,overlap_possible=True)
 
 
 def collect(path,samples,retrieve=False,now=None):
@@ -213,14 +241,14 @@ def collect(path,samples,retrieve=False,now=None):
     pool={}
     for sample in sorted(samples,key=lambda x:x['recorded_at']):
         plan=sample.get('forward_plan')
-        if not plan or plan.get('status')!='FROZEN' or plan.get('version')!=fw.VERSION:
+        if not plan or plan.get('status')!='FROZEN' or plan.get('version') not in (fw.VERSION,outlook.VERSION):
             continue
         try:
             item,rows=observe(path,plan,retrieve,now,pool)
         except ERRORS as exc:
             item,rows=dict(plan=plan,host=None,result=dict(status='INSUFFICIENT_DATA',error=type(exc).__name__)),[]
         items.append(item)
-        charts.append((plan,rows,item['result']))
+        charts.append((plan,rows,dict(item['result'],registered_forecast=(item.get('host') or {}).get('forecast',{}))))
         sample['forward_result']=item['result']
         sample['host_review']=item['host']
         sample['unmeasured_due']=item.get('unmeasured_due')

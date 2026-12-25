@@ -59,10 +59,10 @@ Review comparison and cache_usage, quote timing, primary KuCoin versus secondary
 pullback persistence, separate sentiment and headline coverage, confidence limits and retry deadlines.
 Do not promote a secondary-only signal to an owner BUY/EXIT. Keep historical methods separate.
 
-## conditional-v1 prospective review
+## conditional-v1 and conditional-v2 prospective review
 For an owner share with a FROZEN plan, interpret its frozen conditions and levels without
 changing the recorded decision. Distinguish watch-only prices, downside monitoring and the
-WAIT shadow from actual research signals. Before the plan start, provide review.json for
+WAIT shadow and price_shadow from actual research signals. Exclude both shadows from watch. Treat WIDE ranges as low-information and BELOW_MIN targets as uneconomic. Before the plan start, provide review.json for
 the requested ID in the exact offline schema in docs/forward.md, including all horizons,
 only existing watch names and allowed reason codes. Explain opinions in chat separately.
 Never create a retrospective host forecast for a window already started. Do not treat
