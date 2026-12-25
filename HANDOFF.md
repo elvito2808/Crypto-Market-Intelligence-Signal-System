@@ -1,6 +1,8 @@
 # HANDOFF — CMISS
 
-## CURRENT — conditional-v1 single-asset P3-01 through P3-18 implemented
+## CURRENT — First owner conditional-v1 followup recorded in PRIORITIES.md. One observation. P3-19 through P3-32 authorized. Preserve frozen v1 results.
+
+## Previous — conditional-v1 single-asset P3-01 through P3-18 implemented
 
 21 related offline cases passed, including repeated CLI followup with a synthetic provider, registration cutoff and ambiguous intrabar resolution. Read docs/forward.md. Existing plans are not backfilled. Owner can use offline check and export. Only owner-initiated authorized live samples can establish real outcomes. No live agent tests, trading, statistical acceptance or additional costs.
 
