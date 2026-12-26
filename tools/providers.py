@@ -1,5 +1,5 @@
 """Public data only. Transport credentials are resolved after URL construction."""
-import os
+from tools import api_keys
 from datetime import datetime, timezone
 from decimal import Decimal as D
 from urllib.parse import urlsplit, urlencode
@@ -32,7 +32,7 @@ EXTRA={k for group in GROUPS.values() for k in group}
 def key_status(k):
     if k not in AUTH:
         return 'NOT_REQUIRED'
-    if os.environ.get(AUTH[k][0],'').strip():
+    if api_keys.get(AUTH[k][0]):
         return 'PRESENT'
     return 'OPTIONAL_ABSENT' if k in OPTIONAL else 'API_KEY_REQUIRED'
 
@@ -41,7 +41,7 @@ def authorize(name,request):
     if name not in AUTH or key_status(name)=='OPTIONAL_ABSENT':
         return request
     env,host,header=AUTH[name]
-    token=os.environ[env].strip()
+    token=api_keys.get(env)
     req=Request(request) if isinstance(request,str) else request
     parts=urlsplit(req.full_url)
     require(parts.scheme=='https' and parts.netloc==host and token and token.isascii()

@@ -3,3 +3,6 @@ __pycache__/
 
 /CMISS-share-*.html
 /review.json
+
+# Local provider credentials
+/.cmiss-keys.env*

@@ -36,8 +36,7 @@ def location(directory,split):
 
 def encode(value):
     text=json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
-    for name,_,_ in set(providers.AUTH.values()):
-        token=os.getenv(name,'').strip()
+    for token in providers.api_keys.protected_values():
         if token:
             for form in {json.dumps(token,ensure_ascii=False)[1:-1],quote(token,safe=''),quote_plus(token)}:
                 if form in text:

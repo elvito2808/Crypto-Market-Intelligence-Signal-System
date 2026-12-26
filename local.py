@@ -213,11 +213,11 @@ def main():
             parser.error('Use supported tickers and intervals, e.g. --assets BTC ETH --interval 1h')
         if args.keys:
             from getpass import getpass
-            from tools.providers import AUTH
+            from tools.providers import AUTH, api_keys
             if not sys.stdin.isatty():
                 parser.error('Use an interactive terminal for optional keys.')
             for name in sorted({v[0] for v in AUTH.values()}):
-                if not os.getenv(name):
+                if not api_keys.get(name):
                     key=getpass(name+' (Enter to skip): ').strip()
                     if key:
                         os.environ[name]=key

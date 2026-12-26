@@ -65,10 +65,17 @@ def capture(directory, name, source, prepare=None, validators=None):
             body = response.read(5000001)
         record['received_at'] = utc()
         if prepare:
-            from tools.providers import AUTH
-            import os
+            from tools.providers import AUTH, api_keys
             from urllib.parse import quote_plus, quote
-            secret=os.getenv(AUTH[name][0],'').strip() if name in AUTH else ''
+            secret=api_keys.get(AUTH[name][0]) if name in AUTH else ''
+            if secret:
+                payload = None
+                if len(body) <= 5000000 and (response.status != 200 or body.lstrip().startswith(b'{')):
+                    try:
+                        payload = json.loads(body)
+                    except (ValueError, RecursionError):
+                        pass
+                api_keys.notice(AUTH[name][0], response.status, payload, record.get('retry_seconds'))
             if secret and any(form.encode() in body for form in (secret,quote_plus(secret),quote(secret,safe=''))):
                 record['outcome']='UNSAFE_RESPONSE'
                 return record
