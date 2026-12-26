@@ -79,6 +79,14 @@ def compact(saved):
     out['personal_review']['domains']={k:pick(v,'direction basis importance')
                                       for k,v in personal.get('domains',{}).items()}
     cost=r.get('calculations',{}).get('liquidity/kucoin',{}).get('owner_cost',{})
+    if 'regime_windows' in r:
+        out['regime_windows'] = []
+        for row in r['regime_windows']:
+            summary = pick(row, 'venue benchmark status delta_r')
+            for key in ('full', 'recent', 'previous'):
+                if key in row:
+                    summary[key] = pick(row[key], 'start end pairs expected r status')
+            out['regime_windows'].append(summary)
     if 'source_review' in r:
         notes = r['source_review']
         out['source_review'] = pick(notes, 'asset cmc_id scope truncated')

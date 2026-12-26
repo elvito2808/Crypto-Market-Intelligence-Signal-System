@@ -55,7 +55,18 @@ NOTE = record({
 SOURCE_REVIEW = record({"asset": {"type": "string", "pattern": "^[A-Z0-9]+-USDT$"},
                         "cmc_id": {"type": "integer"}, "scope": {"const": "HOST_REVIEW_ONLY"},
                         "truncated": {"type": "boolean"}, "notes": array(NOTE)})
+CORRELATION = {"type": ["string", "null"], "pattern": r"^-?[0-9]+(?:[.][0-9]+)?(?:[eE][+-]?[0-9]+)?$"}
+WINDOW = record({"start": STAMP, "end": STAMP, "pairs": {"type": "integer"},
+                 "expected": {"enum": [20, 63]}, "r": CORRELATION,
+                 "status": {"enum": ["OK", "INCOMPLETE", "ZERO_VARIANCE", "NUMERIC_MISMATCH"]}})
+REGIME = record({"venue": {"enum": ["kucoin", "binance", "okx", "gate", "coinbase"]},
+                 "benchmark": {"enum": ["BTC-USDT", "ETH-USDT"]},
+                 "status": {"enum": ["OK", "PARTIAL", "NO_VALID_BENCHMARK",
+                                     "PANDAS_UNAVAILABLE", "CALCULATION_FAILED"]},
+                 "delta_r": CORRELATION, "full": WINDOW, "recent": WINDOW, "previous": WINDOW},
+                "venue benchmark status")
 SAMPLE = record({
+    "regime_windows": array(REGIME),
     "source_review": SOURCE_REVIEW,
     "analysis_id": ID, "recorded_at": TEXT, "asset": TEXT, "interval": TEXT,
     "production_authorized": FALSE,

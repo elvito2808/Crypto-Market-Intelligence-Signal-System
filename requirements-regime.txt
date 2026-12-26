@@ -1,0 +1,3 @@
+# Optional U-08 descriptive analysis. No change to the Decimal signal path.
+pandas==3.1.2
+numpy==2.5.5

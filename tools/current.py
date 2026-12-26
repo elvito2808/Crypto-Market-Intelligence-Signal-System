@@ -318,6 +318,9 @@ def public(asset, interval):
 
     symbol = base+'-USDT'
     step = INTERVALS[interval]
+    from tools import regime_windows
+    # Load optional analytics before taking the quote window.
+    optional("regime_engine", regime_windows.engine)
     start = int(time.time())
     end = start//step*step
     q = Query(base,'USDT',interval,end-64*step,end,start)
@@ -756,6 +759,10 @@ def public(asset, interval):
                 report['forward_seed']=dict(levels(ku['candles'],tick),**structure(ku['candles'],metrics))
             except ERRORS as exc:
                 report['forward_unavailable']=type(exc).__name__
+        windows = optional("regime_windows", regime_windows.report, used, series_main,
+                           series_ref, refs, benchmark, end, step)
+        if windows:
+            report["regime_windows"] = windows
         # Supplemental extraction stays outside evidence, decision and frozen plan inputs.
         from tools.source_review import from_feeds
         review = optional('source_review', from_feeds, profile, context, data)
@@ -1061,6 +1068,9 @@ def persian(report):
                 lines.append(f'محدودیت {key} — {reason}')
         if name=='fundamental' and profile:
             lines.append(profile['supply_model'])
+        if name == 'regime' and report.get('regime_windows'):
+            from tools.regime_windows import describe
+            lines.extend(describe(row) for row in report['regime_windows'])
         refs=list(d['evidence_ids'])
         if name=='technical':
             refs.extend(k for k in facts if k.startswith('confirmation/'))
