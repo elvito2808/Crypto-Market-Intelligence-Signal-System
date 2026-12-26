@@ -193,3 +193,7 @@ python3 -m tools.analyze SOL --bundle /path/to/packet.json --trust /private/veri
 | T04 | trader-news/news.py، trader-analyst/facts.py | ادغام بازنشر، تازگی و تقدم زمانی شواهد |
 | T05 | trader-timemachine/timemachine.py | نخستین برخورد، ابهام و صدک‌ها روی مسیرهای مشاهده‌شده |
 | T06 | trader-scanner/scan.py | غربال الگوها با نوسان محلی و اندیکاتورهای موجود |
+
+## انتقال نتیجه به پروژه
+
+[روال بازگرداندن خروجی محلی، بایگانی خصوصی و همگام‌سازی کد](docs/personal-sync-fa.md)
