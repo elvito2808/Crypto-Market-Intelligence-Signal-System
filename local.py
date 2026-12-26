@@ -57,6 +57,9 @@ def compact(saved):
                   'benchmark','benchmark_return','change_pct','implied_supply_change_pct','fees_usd','tvl_usd','imbalance',
                   'material_event','circulating','change_bp','oi_change_pct')
         out['observations'][ref] = {k:row[k] for k in fields if k in row}
+        if ref == 'on_chain/transfers' and row.get('precision_source') == 'EXPLORER_METADATA':
+            out['observations'][ref].update({k:row[k] for k in (
+                'sample_count', 'sample_volume', 'unit', 'chain_id', 'decimals', 'finality', 'precision_source')})
         if ref == 'fundamental/unlocks' and row.get('upcoming') and row.get('unit') == r['asset'].split('-')[0]:
             from tools.source_review import unlock_snapshot
             snapshot = unlock_snapshot(row)

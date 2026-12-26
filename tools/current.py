@@ -690,11 +690,13 @@ def public(asset, interval):
             elif k=='explorer':
                 require(value['address_hash'].lower()==contract.lower() and value['symbol'].upper()==base
                         and value['type']=='ERC-20','EXPLORER_ID')
-                decimals=int(value['decimals'])
-                supply=D(value['total_supply'])
-                require(0<=decimals<=255 and supply.is_finite() and supply>0,'TOKEN_SUPPLY')
+                from tools.blockscout_review import uint, units
+                decimals = uint(value['decimals'], 255)
+                supply = uint(value['total_supply'])
+                require(supply > 0, 'TOKEN_SUPPLY')
                 include('on_chain',k,utc(parsedate_to_datetime(records[k]['server_date']).timestamp()),
-                        dict(contract=contract,supply=str(supply.scaleb(-decimals)),network=platform,
+                        dict(contract=contract,supply=units(supply, decimals),network=platform,
+                             decimals=decimals,precision_source='EXPLORER_METADATA',
                              time_basis='HTTP response, indexed block unknown'),60)
             elif k=='token_supply':
                 values=adaptive.context(k,value,base,coin,False,cutoff,include)
@@ -706,6 +708,12 @@ def public(asset, interval):
             for ref in [r for r,x in context.items() if x['provenance']==k]:
                 del context[ref]
             records[k]['excluded']=str(exc) if type(exc)==ValueError and re.fullmatch('[A-Z_]+',str(exc)) else type(exc).__name__
+    transfer = context.get('on_chain/transfers')
+    explorer = context.get('on_chain/explorer')
+    if transfer and explorer and transfer['decimals'] != explorer['decimals']:
+        for key in ('transfers', 'explorer'):
+            context.pop('on_chain/' + key)
+            records[key]['excluded'] = 'DECIMALS_CONFLICT'
     optional('news',domain_sources.news_review,context,records,profile)
     if 'news' in issues:
         for ref in list(context):
@@ -930,6 +938,9 @@ def observation(ref,x):
         return f"پایانی {x['interval']} برابر {x['close']} در {x['observed_at']}"
     if ref.startswith('liquidity/'):
         return f"تقاضا {x['bid']} و عرضه {x['ask']} در {x['observed_at']}، شکاف {D(x['spread_bps']):.3g} واحد پایه"
+    if ref == 'on_chain/transfers' and x.get('finality') == 'UNKNOWN':
+        return (f"{x['sample_count']} انتقال نمونه به مجموع {x['sample_volume']} {x['unit']}، "
+                "قطعیت زنجیره نامعلوم و فروش احراز نشده است")
     if ref.startswith('regime/'):
         return f"همبستگی با {x['benchmark']} در {x['samples']} بازده هم‌زمان {D(x['r']):.2f}"
     if x.get('headlines'):

@@ -283,17 +283,10 @@ def parse(k,v,p,received,include,facts):
             emit('fundamental',utc(t.timestamp()),120*86400,'موجودی امانی گزارش‌شده در پایان دوره، آزادسازی معادل فروش نیست',
                  escrow_xrp=int(m[1].replace(',','')))
     elif k=='transfers':
-        transfers={}
-        for x in v['items']:
-            require(x['token']['address_hash'].lower()==p['contract'].lower(),'ADDRESS')
-            t=_time(x['timestamp']).timestamp()
-            if 0<=now-t<=86400:
-                transfers[(x['transaction_hash'],x['log_index'])]=(t,number(x['total']['value'])/
-                    (D(10)**int(x['total']['decimals'])))
-        require(transfers,'NO_TRANSFERS')
-        emit('on_chain',utc(max(t for t,_ in transfers.values())),86400,
-             'نمونه انتقال توکن، نه حجم کل روز یا جریان صرافی',sample_count=len(transfers),
-             sample_volume=str(sum(q for _,q in transfers.values())),unit=base)
+        from tools.blockscout_review import sample
+        latest, summary = sample(v['items'], p, now)
+        emit('on_chain', utc(latest), 86400,
+             'نمونهٔ انتقال توکن با قطعیت نامعلوم، بدون اثبات فروش یا جریان صرافی', **summary)
     elif k in ('stats','position'):
         gate=k=='stats'
         timefield,field=('time','open_interest') if gate else ('timestamp','sumOpenInterest')
