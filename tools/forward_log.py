@@ -20,13 +20,16 @@ def digest(value):
 
 def register(path,source):
     from tools.analyze import decode
+    from tools.contracts import validate_review
     with Path(source).open('rb') as f:
         raw=f.read(8193)
     if len(raw)>8192:
         raise ValueError('REVIEW_SIZE')
-    data=decode(raw.decode('utf-8-sig'))
-    if not isinstance(data,dict) or set(data)!={'analysis_id','decision','forecast','watch','reasons'}:
-        raise ValueError('REVIEW_FIELDS')
+    try:
+        data=decode(raw.decode('utf-8-sig'))
+    except RecursionError:
+        raise ValueError('REVIEW_DEPTH') from None
+    validate_review(data)
     key=data['analysis_id']
     if not isinstance(key,str) or not re.fullmatch('CMISS-[0-9a-f]{12}',key):
         raise ValueError('ID')
@@ -36,16 +39,10 @@ def register(path,source):
     if (saved['split']!='evaluation' or plan['status']!='FROZEN' or plan['analysis_id']!=key
             or plan['version'] not in (fw.VERSION,outlook.VERSION)):
         raise ValueError('NO_PLAN')
-    if not isinstance(data['forecast'],dict) or set(data['forecast'])!=set(plan['forecast']) or not all(
-            x in fw.DIRECTIONS for x in data['forecast'].values()):
+    if set(data['forecast']) != set(plan['forecast']):
         raise ValueError('FORECAST')
-    for field,allowed in [('watch',set(plan['scenarios'])-{'shadow','price_shadow'}),
-                          ('reasons',{'TREND','VOLUME','SUPPORT','MOMENTUM','LIQUIDITY','NEWS',
-                                      'MACRO','DERIVATIVES','SUPPLY','NETWORK','RISK','GAPS'})]:
-        values=data[field]
-        if (not isinstance(values,list) or not all(isinstance(x,str) for x in values) or len(values)!=len(set(values)) or
-                not set(values)<=allowed or (field=='reasons' and not values)):
-            raise ValueError('REVIEW_VALUES')
+    if not set(data['watch']) <= set(plan['scenarios']) - {'shadow', 'price_shadow'}:
+        raise ValueError('REVIEW_VALUES')
     if data['decision'] not in ('WAIT','INSUFFICIENT_DATA',plan['decision']):
         raise ValueError('UNSUPPORTED_ACTION')
     now=time.time()

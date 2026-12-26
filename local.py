@@ -7,6 +7,8 @@ import tempfile
 import time
 from zoneinfo import ZoneInfoNotFoundError
 
+from tools import contracts
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -122,9 +124,10 @@ def export(path, destination, performance=None, *, retrieve=False):
             samples.append(compact(saved))
     from tools import forward_log, forward_chart
     results,charts=forward_log.collect(path,samples,retrieve)
-    payload = dict(protocol=m07.PROTOCOL, independent_proof=False,forward_summary=results,
+    payload = dict(schema_version=contracts.VERSION, protocol=m07.PROTOCOL, independent_proof=False,forward_summary=results,
                    samples=sorted(samples,key=lambda item:item['recorded_at']),
                    performance=performance if performance is not None else m07.evaluate(path))
+    contracts.validate_share(payload)
     recorder.write(destination,payload)
     print('Share after review:', destination.name, '| samples:', len(samples))
     if charts:
@@ -135,8 +138,8 @@ def export(path, destination, performance=None, *, retrieve=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',nargs='?',default='check',choices=['check','sample','followup','export','review'])
-    parser.add_argument('--file',type=Path,help='Offline host review JSON')
+    parser.add_argument('action',nargs='?',default='check',choices=['check','sample','followup','export','review','validate'])
+    parser.add_argument('--file',type=Path,help='Offline review or share JSON')
     parser.add_argument('--keys',action='store_true',help='Privately prompt for optional free data API keys for one sample')
     parser.add_argument('--assets',nargs='+',default=['BTC'])
     parser.add_argument('--interval',default='1h')
@@ -144,6 +147,19 @@ def main():
     if sys.version_info < (3,12):
         print('Please select Python 3.12 or later in VS Code.')
         return 2
+    if args.action == 'validate':
+        if not args.file:
+            parser.error('validate requires --file CMISS-share.json')
+        from tools.analyze import decode
+        try:
+            payload = decode(args.file.read_text(encoding='utf-8-sig'))
+            version = contracts.validate_share(payload, allow_legacy=True)
+        except contracts.ContractError as exc:
+            parser.error(str(exc))
+        except (ValueError, RecursionError):
+            parser.error('Invalid share JSON')
+        print('OFFLINE SHARE STRUCTURE OK |', version)
+        return 0
     from tools import analyze, current, m07, recorder, selected
     directory=os.getenv('CMISS_DATA_DIR') or recorder.DEFAULT
     try:
@@ -165,6 +181,8 @@ def main():
                 register(path,args.file)
             except FileExistsError:
                 parser.error('Review already recorded. Original kept.')
+            except contracts.ContractError as exc:
+                parser.error(str(exc))
             except ValueError as exc:
                 parser.error('Invalid or late review. Check analysis ID, fields and start UTC.')
     elif args.action=='sample':
@@ -206,6 +224,9 @@ def main():
 if __name__=='__main__':
     try:
         raise SystemExit(main())
+    except contracts.ContractError as exc:
+        print("Invalid structure:", exc)
+        raise SystemExit(1)
     except (OSError,ValueError,TypeError,LookupError,ArithmeticError,RuntimeError) as exc:
         print('Local check or export failed:',type(exc).__name__)
         raise SystemExit(1)
