@@ -77,3 +77,6 @@ For the regime domain read optional regime_windows per venue alongside regime/<v
 
 ## U-03 — targeted Blockscout review
 Read docs/blockscout-review.md for a material public EVM transaction claim. Installation metadata is not evidence that the tools are callable. On an authorized request with available Blockscout Blockchain Data, use only read-only chain, transaction, block, transfer and decimals() lookups as needed. Normalize reported facts outside git for tools.blockscout_review. Never supply missing metadata, infer finality from success or confirmations alone, or treat a receipt as a sale, custody label or signal. Keep identifiers out of the share. If access or required evidence is missing, report that gap and finish independent domains. No online probes or automated enrichment.
+
+## Owner stage gate after U-03
+Do not start a later stage until the present stage is fully complete. See docs/tool-adoption-progress.md. U-03 is still open for sustained direct plugin access. The owner's limited authorization for public read-only Blockscout and free public RPC verification applies only to U-03. No market samples, credential disclosure, paid calls or moving to U-04. Reuse completed evidence. Never start a new session to evade a service limit.
