@@ -1,6 +1,10 @@
 # HANDOFF — CMISS
 
-## CURRENT — P3-19 through P3-32 implemented for prospective conditional-v2
+## CURRENT — انتخاب ابزارهای CMISS
+
+[سند پیشرفت ۱۱ بخش](docs/tool-adoption-progress.md) شامل تصمیم‌های مالک، نتیجهٔ انتخاب و معیارهای پذیرش است. اجرای فنی هنوز آغاز نشده است. پس از هر بخش، وضعیت و شواهد را در همان سند ثبت کنید. شروع پیشنهادی U-01 با مقایسهٔ آفلاین TA-Lib است. رفع خطای KuCoin طبق گزارش مالک پذیرفته شد. محدودیت افق ۱ و پوشش افق ۱۲ در نمونه‌های آینده بررسی شوند. وضعیت فنی conditional-v2 و محدودیت آزمون آنلاین تغییر نکرده است.
+
+## Previous — P3-19 through P3-32 implemented for prospective conditional-v2
 
 27 relevant offline tests passed, including synthetic paired evaluation, isolated book failure, host registration and offline export. See PRIORITIES.md and docs/forward.md. Frozen v1 preserved. No new market tests or historical replays. Next evidence requires a new owner single-asset sample and followup. No empirical acceptance or profitability claim.
 
