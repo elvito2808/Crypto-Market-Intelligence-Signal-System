@@ -5,6 +5,9 @@ from tools import api_keys
 
 @pytest.fixture(autouse=True)
 def isolated_api_keys(tmp_path, monkeypatch):
+    monkeypatch.setenv('CMISS_DATA_DIR', str(tmp_path / 'cmiss-data'))
+    monkeypatch.delenv('CMISS_SPLIT', raising=False)
+    monkeypatch.delenv('CMISS_JOURNAL', raising=False)
     monkeypatch.setattr(api_keys, 'FILE', tmp_path / '.cmiss-keys.env')
     monkeypatch.setattr(api_keys.key_vault, 'PRIVATE', tmp_path / 'CMISS-unlock.key')
     monkeypatch.setattr(api_keys.key_vault, 'BUNDLE', tmp_path / 'providers.fernet')

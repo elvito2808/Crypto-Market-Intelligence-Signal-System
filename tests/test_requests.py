@@ -21,7 +21,6 @@ def test_prompt():
 
 
 def test_portable_entry(tmp_path, monkeypatch):
-    monkeypatch.delenv('CMISS_DATA_DIR',raising=False)
     script = Path(__file__).resolve().parents[1]/'cmiss.py'
     result = subprocess.run([sys.executable,'-B',str(script),'--json','--','BTC/ETH'],
                             cwd=tmp_path,text=True,capture_output=True)
@@ -30,7 +29,6 @@ def test_portable_entry(tmp_path, monkeypatch):
 
 
 def test_mixed_batch(live,monkeypatch,capsys):
-    monkeypatch.delenv('CMISS_DATA_DIR',raising=False)
     monkeypatch.setattr(sys,'argv',['cmiss','--json','--','تحلیل: BTC, BTC/ETH، SOL, Solana'])
     original=current.public
     def fail_one(symbol, interval):

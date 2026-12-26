@@ -77,15 +77,44 @@ def quotes(report):
     return result
 
 
+def alternatives(report):
+    """Choose validated parallel evidence, never rewrite a failed source or admission."""
+    facts=report.get('calculations') or {}
+    options={
+        'cmc_supply':('circulating','fundamental/project'),
+        'project':('circulating','fundamental/cmc_supply'),
+        'fred_cpi':('change_pct','macro/inflation'),
+        'inflation':('change_pct','macro/fred_cpi'),
+    }
+    result={}
+    for source,row in report.get('provenance',{}).items():
+        if not (row.get('excluded') or row.get('http') in (403,429) or
+                row.get('outcome') in ('API_KEY_REQUIRED','SKIPPED_RATE_LIMIT','SKIPPED_ACCESS_DENIED')):
+            continue
+        if source in options:
+            field,ref=options[source]
+            fact=facts.get(ref,{})
+            if fact.get(field) is not None:
+                result[source]=dict(reference=ref,field=field,observed_at=fact.get('observed_at'),
+                                    scope='CONTEXT_ONLY')
+    return result
+
+
 def reuse(provenance):
     bars={k:r['cache'] for k,r in provenance.items() if isinstance(r.get('cache'),dict)
           and 'reused' in r['cache']}
     hits=[k for k,r in provenance.items() if r.get('outcome')=='CACHE_HIT']
     full=[k for k,c in bars.items() if c['reused'] and c.get('requested_from') is None and not c.get('fetched')]
-    return dict(reused_bars=sum(c['reused'] for c in bars.values()),
+    denied={}
+    for key,row in provenance.items():
+        if row.get('http')==403 and row.get('sha256'):
+            denied.setdefault(row['sha256'],[]).append(key)
+    return dict(matching_denials=[sorted(keys) for keys in denied.values() if len(keys)>1],
+                reused_bars=sum(c['reused'] for c in bars.values()),
                 fetched_bars=sum(c.get('fetched',0) for c in bars.values()),
                 full_windows=full,snapshots=hits,avoided_calls_lower_bound=len(full)+len(hits),
                 revalidated=[k for k,r in provenance.items() if r.get('outcome')=='REVALIDATED'],
+                access_deferred=[k for k,r in provenance.items() if r.get('outcome')=='SKIPPED_ACCESS_DENIED'],
                 rate_limited=[k for k,r in provenance.items() if r.get('outcome')=='SKIPPED_RATE_LIMIT'
                               or r.get('reason')=='SKIPPED_RATE_LIMIT'])
 
@@ -97,6 +126,19 @@ def compare(report, previous):
     def state(r):
         return r.get('diagnostics',{}).get('venues',{}).get('kucoin',{}).get('state')
     result.update(previous_setup=state(previous),current_setup=state(report))
+    def blocker(r):
+        return r.get('diagnostics',{}).get('venues',{}).get('kucoin',{}).get('signal_blocker')
+    result.update(previous_blocker=blocker(previous),current_blocker=blocker(report),
+                  previous_decision=previous.get('personal_review',{}).get('preliminary'),
+                  current_decision=report.get('personal_review',{}).get('preliminary'))
+    result['indicators']={}
+    for ref,fields in [('technical/kucoin',('rsi14','relative_volume','ema20')),
+                       ('liquidity/kucoin',('imbalance','spread_bps')),
+                       ('derivatives/perp',('funding_fraction',))]:
+        for field in fields:
+            old,new=[r.get('calculations',{}).get(ref,{}).get(field) for r in (previous,report)]
+            if old is not None and new is not None:
+                result['indicators'][field]=dict(previous=old,current=new)
     if state(previous)=='TRIGGERED':
         result['prior_trigger']='LOST' if state(report)=='INVALIDATED' else (
             'STILL_TRIGGERED' if state(report)=='TRIGGERED' else 'UNCONFIRMED')

@@ -55,7 +55,7 @@ class Gate:
 VENUES = (*REGISTRY, Gate())
 
 
-# Only share rate-limit notices within one CLI batch. Never reuse observations.
+# Batch rate limits supplement the persistent, split-scoped cache.
 batch_limits = ContextVar('batch_limits', default=None)
 
 
@@ -93,8 +93,13 @@ def fetch(sources):
                     and providers.key_status(k)!='API_KEY_REQUIRED'):
                 records[k]=dict(url=url,http=None,outcome='SKIPPED_RATE_LIMIT',received_at=utc(time.time()))
                 continue
+            blocked=incremental.forbidden(cache,k,url,time.time())
+            if blocked and providers.key_status(k)!='API_KEY_REQUIRED':
+                records[k]=dict(url=url,http=None,outcome='SKIPPED_ACCESS_DENIED',
+                                retry_at=utc(blocked),received_at=utc(time.time()))
+                continue
             if cache and k in adaptive.FEEDS:
-                previous=cache.load(cache.base,k)
+                previous=cache.load(incremental.feed_scope(cache,k),k)
                 validators=incremental.feed_headers(previous,url)
                 feeds[k]=previous if previous and previous['url']==url else None
                 jobs[k]=pool.submit(capture,folder,k,v,providers.authorize,validators)
@@ -114,6 +119,10 @@ def fetch(sources):
                 records[k]=dict(url=sources[k][0] if isinstance(sources[k],tuple) else sources[k],received_at=utc(time.time()),http=None,
                                 outcome=type(exc).__name__)
                 continue
+            if r['http']==403:
+                until=incremental.forbidden(cache,k,r['url'],time.time(),denied=True)
+                if until:
+                    r['local_retry_at']=utc(until)
             if r['http']==429:
                 now=time.time()
                 delay=r.get('retry_seconds',300)
@@ -991,12 +1000,22 @@ def persian(report):
     if usage:
         lines.append(f"کندل تازه {usage['fetched_bars']}، حداقل درخواست حذف‌شده {usage['avoided_calls_lower_bound']}")
     for key,row in report.get('provenance',{}).items():
-        if row.get('retry_at'):
+        if row.get('outcome')=='SKIPPED_ACCESS_DENIED':
+            lines.append(f"مکث محلی پس از ۴۰۳ برای {key} تا {row['retry_at']}")
+        elif row.get('retry_at'):
             lines.append(f"محدودیت درخواست {key} تا {row['retry_at']}")
+        if row.get('local_retry_at'):
+            lines.append(f"دسترسی رد شد {key}، پایان مکث محلی {row['local_retry_at']}")
+    for group in (usage or {}).get('matching_denials',[]):
+        lines.append('پاسخ یکسان ۴۰۳ با علت نامشخص برای '+', '.join(group))
+    for key,alt in report.get('alternative_evidence',{}).items():
+        lines.append(f"شاهد جایگزین برای {key} فقط در زمینهٔ {alt['field']} از {alt['reference']}")
     comparison=report.get('comparison',{})
     if comparison.get('analysis_id'):
         lines.append(f"نمونهٔ قبلی {comparison['analysis_id']} | وضعیت قبلی و فعلی کوکوین "
                      f"{comparison.get('previous_setup')} → {comparison.get('current_setup')}")
+        if comparison.get('previous_blocker'):
+            lines.append(f"مانع قبلی {comparison['previous_blocker']}، مانع فعلی {comparison.get('current_blocker') or 'گزارش نشده'}")
         if 'ask_change_pct' in comparison:
             lines.append(f"تغییر مظنهٔ فروشنده {D(comparison['ask_change_pct']):.3f}٪")
     gaps=report.get('evidence_review',{}).get('priority_review',[])

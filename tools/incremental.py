@@ -21,11 +21,16 @@ def stamp(value):
     return int(datetime.fromisoformat(value).timestamp())
 
 
+def data_root():
+    parent = Path(__file__).resolve().parents[2]
+    default = parent/'.cmiss-data' if parent == Path('/workspace') else Path.home()/'.cmiss'
+    return Path(os.getenv('CMISS_DATA_DIR') or default).expanduser().resolve()
+
+
 class Cache:
     def __init__(self, base, directory=None):
         root = Path(__file__).resolve().parents[1]
-        default = root.parent/'.cmiss-data' if root.parent == Path('/workspace') else Path.home()/'.cmiss'
-        directory = Path(directory or os.getenv('CMISS_DATA_DIR') or default).expanduser().resolve()
+        directory = Path(directory or data_root()).expanduser().resolve()
         split = os.getenv('CMISS_SPLIT','development')
         if split not in ('development','evaluation') or directory==root or root in directory.parents:
             raise ValueError('PRIVATE_DIRECTORY_REQUIRED')
@@ -132,17 +137,32 @@ REFRESH = dict(fred_cpi=3600, cmc_supply=300, unlocks=300, cq_liq=900, cq_oi=900
                supply_history=900, sentiment=300, etherscan=120, helius=30)
 
 
+# Only asset-independent, normalized observations may cross symbols.
+SHARED = {'fred_cpi','sentiment','macro','policy','inflation','bls_cpi',
+          'dollar','reserves','equities','calendar','fomc'}
+REFRESH.update(macro=900, policy=900, inflation=3600, bls_cpi=3600,
+               dollar=900, reserves=900, equities=900, calendar=300, fomc=300,
+               distribution=3600)
+
+
 def snapshot(cache, key, now):
-    asset='GLOBAL' if key in ('fred_cpi','sentiment') else cache.base
+    asset='GLOBAL' if key in SHARED else cache.base
     item=cache.load(asset,key)
     if item and 0 <= now-stamp(item['received']) < REFRESH[key] and now < item['expires']:
+        # A release passing its deadline changes the interpretation immediately.
+        if any(stamp(t) <= now for t,_ in item['values'].get('upcoming',[])):
+            return None
         return item
 
 
 def remember(cache, key, domain, observed, received, values, ttl):
-    asset='GLOBAL' if key in ('fred_cpi','sentiment') else cache.base
+    asset='GLOBAL' if key in SHARED else cache.base
     cache.save(asset,key,dict(domain=domain,observed=observed,received=received,
                               values=values,expires=stamp(observed)+ttl,ttl=ttl))
+
+
+def feed_scope(cache, key):
+    return 'GLOBAL' if key in ('wire','secondary','fed') else cache.base
 
 
 def feed_headers(item, url):
@@ -159,7 +179,7 @@ def feed_record(cache, key, record, items, previous):
     old=(previous or {}).get('seen',[])
     updates=[fingerprint(row) for row in rows]
     record['new_or_changed_items']=len(set(updates)-set(old))
-    cache.save(cache.base,key,dict(url=record['url'],received=record['received_at'],items=rows,
+    cache.save(feed_scope(cache,key),key,dict(url=record['url'],received=record['received_at'],items=rows,
                seen=list(dict.fromkeys(updates+old))[:2000],
                validators={'If-None-Match':record.get('etag'),'If-Modified-Since':record.get('last_modified')}))
 
@@ -173,6 +193,20 @@ def retry_delay(value, now):
         return max(1,ceil(parsedate_to_datetime(value).timestamp()-now))
     except (ValueError,TypeError,AttributeError,OverflowError,OSError):
         return 300
+
+
+def forbidden(cache, key, url, now, denied=False):
+    # Short local backoff, not a claim about plan, IP or provider recovery time.
+    # Do not suppress exchange identity checks, books, or perps.
+    if not cache or (key not in REFRESH and key not in {
+            'network','explorer','transfers','release','fed','wire','secondary'}):
+        return 0
+    digest = sha256((key+'|'+url).encode()).hexdigest()
+    if denied:
+        cache.save('denied',digest,dict(until=now+900))
+        return now+900
+    until = (cache.load('denied',digest) or {}).get('until',0)
+    return until if now < until <= now+900 else 0
 
 
 def cooldown(cache,url,now,delay=None):

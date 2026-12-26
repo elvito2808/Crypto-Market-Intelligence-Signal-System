@@ -101,12 +101,17 @@ def compact(saved):
                               'BASE_LIMIT','INSUFFICIENT_BID_DEPTH','DEPTH','BUDGET','QUOTE_LIMIT','INVALID_OR_MISSING_RULES'):
         out['kucoin_cost']['reason']=cost['reason']
     if 'cache_usage' in r:
-        out['cache_usage']=pick(r['cache_usage'],'reused_bars fetched_bars full_windows snapshots avoided_calls_lower_bound revalidated rate_limited')
+        out['cache_usage']=pick(r['cache_usage'],'reused_bars fetched_bars full_windows snapshots avoided_calls_lower_bound revalidated rate_limited access_deferred')
         out['cache_windows']={key:pick(v['cache'],'reused fetched requested_from prior_received_at')
                               for key,v in r.get('provenance',{}).items() if v.get('cache')}
     if 'comparison' in r:
         out['comparison']=pick(r['comparison'],'status unreadable_records analysis_id as_of elapsed_seconds previous_status previous_method '
-                                              'previous_setup current_setup prior_trigger close_change_pct ask_change_pct')
+                                              'previous_setup current_setup prior_trigger close_change_pct ask_change_pct '
+                                              'previous_blocker current_blocker previous_decision current_decision')
+        if 'indicators' in r['comparison']:
+            out['comparison']['indicators']={
+                k:pick(v,'previous current') for k,v in r['comparison']['indicators'].items()
+                if k in ('rsi14','relative_volume','ema20','imbalance','spread_bps','funding_fraction')}
     if 'quotes' in personal:
         view=out['personal_review']
         view.update(pick(personal,'confidence confidence_limits supply_floor_pct'))

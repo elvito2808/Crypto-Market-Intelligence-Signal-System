@@ -196,7 +196,8 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
             from tools.m07 import assess
             out['evidence_review']=assess(out)
             from tools.personal import assessment
-            from tools.context_review import reuse
+            from tools.context_review import reuse, alternatives
+            out['alternative_evidence']=alternatives(out)
             out['cache_usage']=reuse(out.get('provenance',{}))
             out['personal_review']=assessment(out)
             if out.get('source_counts', {}).get('successful') == 1:
@@ -290,10 +291,10 @@ def run_requests(labels, options, evidence):
 
 
 def record_if_enabled(result):
-    if os.getenv('CMISS_DATA_DIR') and 'analysis_id' in result:
+    if os.getenv('CMISS_JOURNAL','1')!='0' and 'analysis_id' in result:
         from tools import recorder
         try:
-            result['journal']=recorder.record(result,os.environ['CMISS_DATA_DIR'],
+            result['journal']=recorder.record(result,incremental.data_root(),
                                                os.getenv('CMISS_SPLIT','development'))
         except current.ERRORS as exc:
             result['journal']=dict(status='NOT_RECORDED',reason=type(exc).__name__)
