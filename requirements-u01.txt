@@ -1,0 +1,4 @@
+# Optional reference environment only
+-r requirements-dev.txt
+numpy==2.5.5
+TA-Lib==0.8.4
