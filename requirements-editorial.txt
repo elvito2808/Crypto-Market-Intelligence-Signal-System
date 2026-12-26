@@ -1,0 +1,2 @@
+# Optional, local-only extraction for U-02 and U-06.
+trafilatura==2.4.0

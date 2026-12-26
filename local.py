@@ -57,6 +57,11 @@ def compact(saved):
                   'benchmark','benchmark_return','change_pct','implied_supply_change_pct','fees_usd','tvl_usd','imbalance',
                   'material_event','circulating','change_bp','oi_change_pct')
         out['observations'][ref] = {k:row[k] for k in fields if k in row}
+        if ref == 'fundamental/unlocks' and row.get('upcoming') and row.get('unit') == r['asset'].split('-')[0]:
+            from tools.source_review import unlock_snapshot
+            snapshot = unlock_snapshot(row)
+            if snapshot:
+                out['observations'][ref]['unlock'] = snapshot
         if 'articles' in row:
             out['observations'][ref]['article_count'] = len(row['articles'])
     out['signals'] = [{k:s[k] for k in ('signal_id','venue','side','entry','stop','target','exit',
@@ -74,6 +79,12 @@ def compact(saved):
     out['personal_review']['domains']={k:pick(v,'direction basis importance')
                                       for k,v in personal.get('domains',{}).items()}
     cost=r.get('calculations',{}).get('liquidity/kucoin',{}).get('owner_cost',{})
+    if 'source_review' in r:
+        notes = r['source_review']
+        out['source_review'] = pick(notes, 'asset cmc_id scope truncated')
+        out['source_review']['notes'] = [
+            pick(n, 'ref published updated retrieved_at status topics supply_check event_at '
+                    'amount unit duplicate_of') for n in notes['notes']]
     out['kucoin_cost']=pick(cost,'status buy_fee_usdt sell_fee_usdt roundtrip_usdt break_even_move_pct spread_usdt buy_slippage_pct sell_slippage_pct')
     if cost.get('reason') in ('INVALID_RULES','INVALID_INCREMENT','INVALID_LEVEL','INSUFFICIENT_ASK_DEPTH',
                               'BASE_LIMIT','INSUFFICIENT_BID_DEPTH','DEPTH','BUDGET','QUOTE_LIMIT','INVALID_OR_MISSING_RULES'):

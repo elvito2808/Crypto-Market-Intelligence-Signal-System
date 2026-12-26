@@ -756,6 +756,11 @@ def public(asset, interval):
                 report['forward_seed']=dict(levels(ku['candles'],tick),**structure(ku['candles'],metrics))
             except ERRORS as exc:
                 report['forward_unavailable']=type(exc).__name__
+        # Supplemental extraction stays outside evidence, decision and frozen plan inputs.
+        from tools.source_review import from_feeds
+        review = optional('source_review', from_feeds, profile, context, data)
+        if review and review['notes']:
+            report['source_review'] = review
     return report
 
 

@@ -41,7 +41,22 @@ PLAN = record({"version": {"enum": ["conditional-v1", "conditional-v2"]},
               "version status", closed=False)
 SIGNAL = record({"signal_id": TEXT, "side": {"enum": ["BUY", "EXIT"]},
                  "scope": {"const": "RESEARCH_ONLY"}, "venue": TEXT}, closed=False)
+STAMP = {"type": ["string", "null"], "pattern": r"^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?Z$"}
+REF = {"type": "string", "pattern": "^news/(release|project_updates|news|wire|secondary)#[0-9]+$"}
+NOTE = record({
+    "ref": REF, "duplicate_of": REF, "published": STAMP, "updated": STAMP,
+    "retrieved_at": STAMP, "event_at": STAMP,
+    "amount": {"type": "string", "pattern": "^[0-9]{1,22}([.][0-9]{1,18})?$"},
+    "unit": {"type": "string", "pattern": "^[A-Z0-9]{2,10}$"},
+    "topics": array({"enum": "economic security legal regulation supply network adoption".split()}),
+    "supply_check": {"enum": "MATCH CONFLICT NO_API_MATCH MISSING_PUBLICATION INVALID_EVENT_TIME UNIT_OR_AMOUNT_MISMATCH AMBIGUOUS_OR_INCOMPLETE".split()},
+    "status": {"enum": "NO_BODY TOO_LARGE EXTRACTOR_UNAVAILABLE EXTRACTION_FAILED NO_TEXT EXTRACTED DUPLICATE UNBOUND_ASSET INVALID_TIME".split()},
+}, "ref published updated retrieved_at status")
+SOURCE_REVIEW = record({"asset": {"type": "string", "pattern": "^[A-Z0-9]+-USDT$"},
+                        "cmc_id": {"type": "integer"}, "scope": {"const": "HOST_REVIEW_ONLY"},
+                        "truncated": {"type": "boolean"}, "notes": array(NOTE)})
 SAMPLE = record({
+    "source_review": SOURCE_REVIEW,
     "analysis_id": ID, "recorded_at": TEXT, "asset": TEXT, "interval": TEXT,
     "production_authorized": FALSE,
     "scenario_status": {"enum": ["NO_SIGNAL", "RESEARCH_BUY", "RESEARCH_EXIT"]},
@@ -70,7 +85,7 @@ class ContractError(ValueError):
     """Only trusted field names and array offsets can appear in diagnostics."""
 
 
-_TYPES = {"array": list, "object": dict, "string": str, "null": type(None), "integer": int}
+_TYPES = {"array": list, "object": dict, "string": str, "null": type(None), "integer": int, "boolean": bool}
 _RULES = {"$schema", "type", "properties", "required", "additionalProperties",
           "items", "minItems", "uniqueItems", "minLength", "maxLength", "pattern",
           "const", "enum"}
