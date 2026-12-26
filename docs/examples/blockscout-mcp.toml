@@ -1,0 +1,5 @@
+# Optional Codex MCP server. Supply the value only in the client's private environment.
+[mcp_servers.cmiss_blockscout]
+url = "https://mcp.blockscout.com/mcp"
+env_http_headers = { "Blockscout-MCP-Pro-Api-Key" = "BLOCKSCOUT_PRO_API_KEY" }
+enabled_tools = ["get_transaction_info", "get_block_info", "read_contract"]
