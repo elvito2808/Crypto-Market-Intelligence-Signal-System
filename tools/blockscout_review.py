@@ -72,6 +72,9 @@ def sample(items, profile, now):
 
 
 def review(asset, tx_hash, log_index, evidence, as_of):
+    if evidence["schema_version"] == "evm-rpc-review-v1":
+        from tools.evm_receipt import review_rpc
+        return review_rpc(asset, tx_hash, log_index, evidence, as_of)
     profile = selected.REGISTRY[asset]
     chain = CHAINS.get(profile["platform"]) if profile["contract"] else NATIVE.get(asset)
     require(chain is not None, "UNSUPPORTED_CHAIN")
@@ -129,7 +132,7 @@ def main():
         require(len(raw) <= 65536, "SIZE")
         evidence = decode(raw.decode("utf-8-sig"))
         result = review(args.asset, args.tx, args.log_index, evidence, args.as_of)
-    except (ValueError, KeyError, TypeError, OSError, ArithmeticError, RecursionError) as exc:
+    except (ValueError, KeyError, TypeError, OSError, ArithmeticError, RecursionError, IndexError) as exc:
         reason = str(exc) if type(exc) is ValueError and re.fullmatch("[A-Z_]{1,48}", str(exc)) else "INVALID_INPUT"
         print(json.dumps(dict(status="REJECTED", reason=reason)))
         return 2
