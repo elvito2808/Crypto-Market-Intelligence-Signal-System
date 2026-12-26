@@ -89,3 +89,6 @@ Offline evaluation complete. Keep direct venue adapters. CCXT 4.5.99 is an optio
 
 ## U-07 — point-in-time macro review
 For historical macro questions read docs/macro-vintages.md. Use tools.macro_vintages only on authorized complete ALFRED packets with an independent decision cutoff. Keep period, vintage, scheduled time, actual publication, availability and archive retrieval distinct. Unknown same-day timing blocks intraday inference. Never use latest observations, a calendar entry or fredapi date filtering alone to establish availability. Preserve existing official live sources. FMP deferred pending entitlement and evidence. No new online test authorization.
+
+## New sessions and encrypted provider bundle
+Read docs/new-session-fa.md and docs/provider-keys.md for setup. Use python -m tools.api_keys for status only. The encrypted repository bundle is a fallback after provider environment and private local file. Use only a trusted checkout. Never read or echo the unlock file in the conversation, solicit its contents, dump the environment, commit unlock material or add secrets to downloads of the repository. Never assume a different cloud instance has access. A locked bundle need not block individually configured or public sources.

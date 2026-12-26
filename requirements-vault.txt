@@ -1,0 +1,2 @@
+# Optional authenticated decryption for the repository credential bundle
+cryptography==50.0.0

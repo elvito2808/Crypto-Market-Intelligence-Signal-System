@@ -6,3 +6,6 @@ __pycache__/
 
 # Local provider credentials
 /.cmiss-keys.env*
+# Never package or commit the private vault unlock file.
+*.key
+/.cmiss-private/

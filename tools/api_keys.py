@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import stat
 import sys
+from tools import key_vault
 
 FILE = Path(__file__).resolve().parents[1] / '.cmiss-keys.env'
 NAMES = ('CMC_API_KEY', 'COINGECKO_DEMO_API_KEY', 'ETHERSCAN_API_KEY',
@@ -30,11 +31,18 @@ def local_values():
 
 def values():
     saved = local_values()
-    return {k: os.getenv(k, saved[k]).strip() for k in NAMES}
+    vault, _ = key_vault.load(NAMES)
+    return {k: os.getenv(k, saved[k] or vault.get(k, '')).strip() for k in NAMES}
 
 
 def protected_values():
-    return set(local_values().values()) | {os.getenv(k, '').strip() for k in NAMES}
+    vault, _ = key_vault.load(NAMES)
+    protected = set(local_values().values()) | set(vault.values()) | {os.getenv(k, '').strip() for k in NAMES}
+    try:
+        protected.add(key_vault.unlock().decode('ascii'))
+    except (OSError, UnicodeError):
+        pass
+    return protected
 
 
 def status(name, keys):
@@ -126,8 +134,11 @@ def notice(name, code, body=None, retry=None):
 if __name__ == '__main__':
     keys = values()
     saved = local_values()
+    vault, vault_status = key_vault.load(NAMES)
+    print('CMISS_VAULT', vault_status)
     for name in NAMES:
-        source = 'environment' if name in os.environ else 'file'
+        source = ('environment' if name in os.environ else 'file' if saved[name]
+                  else 'vault' if name in vault else 'missing')
         print(name, 'file=' + status(name, saved), 'source=' + source, 'effective=' + status(name, keys))
         alert = last_alert(name)
         if alert:
