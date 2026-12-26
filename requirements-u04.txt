@@ -1,0 +1,2 @@
+# Optional, offline comparison only. Keep out of the market runtime.
+ccxt==4.5.99

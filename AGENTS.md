@@ -83,3 +83,6 @@ Do not start a later stage until the present stage is fully complete. See docs/t
 
 ## Local provider access and quota reporting
 Before authorized provider use, run python -m tools.api_keys. It is offline. Never display or source .cmiss-keys.env, include it in archives, or commit it. Environment wins over the private file. PRESENT means configured only. Tell the owner in Persian about missing or wrong-provider keys affecting the task and any new CMISS quota/access notices, naming the provider, retry time if known and coverage impact. Compare last_alert timestamps with previous notices. They are historical, not proof of a current block. Never rotate to bypass limits. Read docs/provider-keys.md. Direct Blockscout MCP is separate from the built-in plugin. This does not authorize market tests.
+
+## U-04 — derivatives comparison
+Offline evaluation complete. Keep direct venue adapters. CCXT 4.5.99 is an optional development comparator only (docs/ccxt-review.md). Treat the same exchange row as one source. Distinguish contract count, base amount and notional. Keep unknown units and funding intervals unknown. Do not equate observation time, scheduled funding and historical settlement. Do not pool incompatible windows or compare raw rates as equivalent costs for different intervals. No market-test authorization is implied.
