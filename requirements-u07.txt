@@ -1,0 +1,5 @@
+# Optional ALFRED comparison only. The offline selector uses the standard library.
+fredapi==0.5.2
+pandas==3.1.2
+numpy==2.5.5
+tzdata==2026.6; sys_platform == "win32"

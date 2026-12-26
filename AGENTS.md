@@ -86,3 +86,6 @@ Before authorized provider use, run python -m tools.api_keys. It is offline. Nev
 
 ## U-04 — derivatives comparison
 Offline evaluation complete. Keep direct venue adapters. CCXT 4.5.99 is an optional development comparator only (docs/ccxt-review.md). Treat the same exchange row as one source. Distinguish contract count, base amount and notional. Keep unknown units and funding intervals unknown. Do not equate observation time, scheduled funding and historical settlement. Do not pool incompatible windows or compare raw rates as equivalent costs for different intervals. No market-test authorization is implied.
+
+## U-07 — point-in-time macro review
+For historical macro questions read docs/macro-vintages.md. Use tools.macro_vintages only on authorized complete ALFRED packets with an independent decision cutoff. Keep period, vintage, scheduled time, actual publication, availability and archive retrieval distinct. Unknown same-day timing blocks intraday inference. Never use latest observations, a calendar entry or fredapi date filtering alone to establish availability. Preserve existing official live sources. FMP deferred pending entitlement and evidence. No new online test authorization.
