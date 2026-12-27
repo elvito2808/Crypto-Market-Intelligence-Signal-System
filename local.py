@@ -82,6 +82,8 @@ def compact(saved):
     out['personal_review']['domains']={k:pick(v,'direction basis importance')
                                       for k,v in personal.get('domains',{}).items()}
     cost=r.get('calculations',{}).get('liquidity/kucoin',{}).get('owner_cost',{})
+    if r.get('btc_risk',{}).get('scope')=='REVIEW_ONLY':
+        out['btc_risk']=r['btc_risk']
     btc = r.get('btc_context',{})
     if 'frames' in btc:
         summary = pick(btc,'version scope venue benchmark as_of dependency regime')

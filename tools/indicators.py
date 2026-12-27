@@ -46,7 +46,7 @@ def bands(xs,n=20):
 def returns(xs):
     return [None]+[(b/a-1)*100 for a,b in zip(xs,xs[1:])] if xs else []
 def corr(a,b):
-    if len(a)!=len(b) or len(a)<2: return None
+    if len(a)!=len(b) or len(a)<2 or min(a)==max(a) or min(b)==max(b): return None
     x,y=mean(a),mean(b)
     u=[v-x for v in a]; w=[v-y for v in b]
     den=(sum(v*v for v in u)*sum(v*v for v in w)).sqrt()

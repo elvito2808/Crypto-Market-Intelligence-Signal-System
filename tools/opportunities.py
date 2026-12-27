@@ -48,7 +48,7 @@ def residual(x,y):
     u,v = a[:-1],b[:-1]
     mx,my = ind.mean(u),ind.mean(v)
     den = sum((p-mx)**2 for p in u)
-    if not den:
+    if min(u)==max(u) or not den:
         return dict(status='ZERO_VARIANCE')
     beta = sum((p-mx)*(q-my) for p,q in zip(u,v))/den
     alpha = my-beta*mx
@@ -228,6 +228,11 @@ def screen(packets, active, ticker, cutoff):
         item=metrics(rows,benchmark,quotes.get(base))
         item['response']=response(base,valid)
         items[base]=item
+    from tools.btc_risk import shocks
+    for item in items.values():
+        down=item.get('downside',{})
+        if item.get('beta_window')==168 and down.get('status')=='OK':
+            item['btc_stress']=shocks(D(down['value']))
     counts=breadth(items)
     order=ranking(items)
     return dict(version='kucoin-screen-v1',cost_model=dict(buy=str(spot_cost.BUY_FEE),

@@ -95,7 +95,16 @@ BTC_CONTEXT = record({"version":{"const":"btc-context-v1"},"scope":{"const":"DES
                       "frames":array(BTC_FRAME),"windows":array(BTC_WINDOW),
                       "response":BTC_RESPONSE},
                      "version scope venue benchmark as_of dependency regime frames windows")
+SHOCK = record({"btc_pct":{"enum":["-0.5","-1","-2","-3","-5"]},
+                "adverse_pct":CORRELATION,"reaches_stop":{"type":["boolean","null"]}})
+BTC_RISK = record({"status":{"enum":["OK","MISSING_BETA"]},"scope":{"const":"REVIEW_ONLY"},
+                   "downside_beta":CORRELATION,"negative_hours":{"type":["integer","null"]},
+                   "stop_status":{"enum":"NO_RECORDED_BUY REVIEW_DUE INVALID_REFERENCE COMPARED MISSING_BETA".split()},
+                   "stop_distance_pct":CORRELATION,"scenarios":array(SHOCK),
+                   "existing_holding_review":{"enum":"UNCONFIRMED PRIORITY_REVIEW WATCH NO_ALERT".split()},
+                   **dict.fromkeys(("btc_bearish","weak_both_frames","high_volatility"),{"type":"boolean"})})
 SAMPLE = record({
+    "btc_risk":BTC_RISK,
     "btc_context": BTC_CONTEXT,
     "regime_windows": array(REGIME),
     "source_review": SOURCE_REVIEW,

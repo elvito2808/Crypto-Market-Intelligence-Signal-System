@@ -9,3 +9,7 @@ __pycache__/
 # Never package or commit the private vault unlock file.
 *.key
 /.cmiss-private/
+
+# Local-only portfolio inputs and study output
+/cmiss-weights.json
+/CMISS-study-*.json

@@ -133,6 +133,8 @@ def beta(pairs):
     if n < MIN_SIDE:
         return dict(n=n,status='INSUFFICIENT_SAMPLE',value=None)
     x,y = zip(*pairs)
+    if min(x)==max(x):
+        return dict(n=n,status='ZERO_VARIANCE',value=None)
     mx,my = ind.mean(x),ind.mean(y)
     variance = sum((v-mx)**2 for v in x)
     if not variance:

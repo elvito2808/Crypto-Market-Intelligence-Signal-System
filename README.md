@@ -205,3 +205,7 @@ python3 -m tools.analyze SOL --bundle /path/to/packet.json --trust /private/veri
 ## غربالگری فرصت‌های فهرست منتخب
 
 [راهنمای مرحلهٔ دوم، رتبه‌بندی و تحلیل تأخیر](docs/opportunities-fa.md)
+
+## سنجش ریسک و مقایسهٔ عملکرد
+
+[راهنمای مراحل سوم و چهارم، سبد خصوصی و ارزیابی پیش‌رونده](docs/btc-risk-validation-fa.md)

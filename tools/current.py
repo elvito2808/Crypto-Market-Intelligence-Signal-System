@@ -1014,7 +1014,9 @@ def persian(report):
         hits=[k for k,r in report['provenance'].items() if r.get('outcome') in ('CACHE_HIT','REVALIDATED')]
         if reused or hits:
             lines.append(f'کندل‌های بازیابی‌شده از حافظه محلی {reused} | منابع بازاستفاده‌شده '+', '.join(hits))
+    from tools import btc_risk
     lines.extend(btc_context.lines(report.get('btc_context')))
+    lines.extend(btc_risk.lines(report.get('btc_risk')))
     usage=report.get('cache_usage')
     if usage:
         lines.append(f"کندل تازه {usage['fetched_bars']}، حداقل درخواست حذف‌شده {usage['avoided_calls_lower_bound']}")

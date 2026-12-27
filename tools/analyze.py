@@ -3,7 +3,7 @@ import argparse
 import os
 import json
 from uuid import uuid4
-from tools import current, incremental, scenarios
+from tools import current, incremental, scenarios, btc_risk
 from pathlib import Path
 
 from tools import indicators, m05_sol_case
@@ -189,6 +189,7 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
                 require(out['admission']=='UNAUTHENTICATED' and out['identity']['approved'] is False
                         and out['identity']['cmc_id']==profile['cmc_id'],'PUBLIC_ONLY')
                 scenarios.decision(out,current.time.time())
+                btc_risk.attach(out)
                 try:
                     out['owner_summary']=current.briefing(out)
                 except current.ERRORS as exc:
@@ -235,6 +236,8 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--portfolio',type=Path,help='ارزیابی آفلاین وزن‌های خصوصی سبد')
+    parser.add_argument('--btc-study',action='store_true',help='بازپخش و مقایسهٔ آفلاین برای یک آلت‌کوین')
     parser.add_argument('--screen', action='store_true', help='غربالگری توصیفی همهٔ ارزهای منتخب در کوکوین')
     parser.add_argument('asset', nargs='?', help='Spot USDT, e.g. BTC or «تحلیل: BTC, ETH»')
     parser.add_argument('--market', type=Path, help='offline market_data 0.2 JSON')
@@ -246,6 +249,33 @@ def main():
     parser.add_argument('--interval', choices=INTERVALS, default='1h')
     options = vars(parser.parse_args())
     evidence = options.pop('json')
+    study=options.pop('btc_study')
+    weights=options.pop('portfolio')
+    if study or weights:
+        if (any(options[k] for k in ('market','bundle','trust','historical','live','screen'))
+                or options['interval']!='1h' or (weights and (study or options['asset']))):
+            parser.error('مسیرهای آفلاین سبد و ارزیابی باید جدا اجرا شوند')
+        try:
+            if study:
+                from tools import btc_validation
+                profile=current.selected.lookup(options['asset'] or '')
+                if options['asset']=='ALL':
+                    result=btc_validation.universe()
+                elif not profile or profile['symbol']=='BTC':
+                    parser.error('نام یک آلت‌کوین منتخب یا ALL لازم است')
+                else:
+                    result=btc_validation.validate(profile['symbol'])
+            else:
+                result=btc_risk.portfolio(weights)
+        except current.ERRORS as exc:
+            result=dict(status='INVALID_INPUT',reason=type(exc).__name__,production_authorized=False)
+        if evidence:
+            print(json.dumps(result,indent=2,ensure_ascii=False))
+        elif result['status']=='INVALID_INPUT':
+            print('ورودی یا دسترسی به دادهٔ خصوصی معتبر نیست')
+        else:
+            print(btc_validation.persian(result) if study else btc_risk.portfolio_text(result))
+        return int(result['status'] in ('INVALID_INPUT','INSUFFICIENT_DATA'))
     if options.pop('screen'):
         if any(options[k] for k in ('market','bundle','trust','historical','asset','live')) or options['interval']!='1h':
             parser.error('غربالگری مستقل است و بازهٔ اصلی آن یک ساعت است')
@@ -285,6 +315,7 @@ def run_requests(labels, options, evidence):
     for result in results:
         if result.get('signals'):
             scenarios.decision(result,current.time.time())
+            btc_risk.attach(result)
         record_if_enabled(result)
         if not evidence:
             if 'journal' in result:
