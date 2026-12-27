@@ -18,7 +18,7 @@ def digest(value):
     return sha256(recorder.encode(value)).hexdigest()
 
 
-def register(path,source):
+def register(path,source,*,late_note=False):
     from tools.analyze import decode
     from tools.contracts import validate_review
     with Path(source).open('rb') as f:
@@ -46,8 +46,16 @@ def register(path,source):
     if data['decision'] not in ('WAIT','INSUFFICIENT_DATA',plan['decision']):
         raise ValueError('UNSUPPORTED_ACTION')
     now=time.time()
-    if not indicators.stamp(plan['recorded_at'])<=now<indicators.stamp(plan['start']):
-        raise ValueError('REVIEW_CLOSED')
+    if now<indicators.stamp(plan['recorded_at']):
+        raise ValueError('CLOCK_BEFORE_RECORD')
+    if late_note:
+        if now<indicators.stamp(plan['start']):
+            raise ValueError('STILL_OPEN')
+        recorder.write(path/('late-'+key+'.json.gz'),dict(data,scope='LATE_NOTE_ONLY',
+                       registered_at=utc(now),plan_hash=digest(plan)))
+        return
+    if now>=indicators.stamp(plan['start']):
+        raise ValueError('REVIEW_CLOSED '+plan['start'])
     recorder.write(path/('host-'+key+'.json.gz'),dict(data,registered_at=utc(now),plan_hash=digest(plan)))
 
 

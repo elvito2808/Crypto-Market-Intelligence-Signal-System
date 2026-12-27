@@ -37,6 +37,10 @@ def levels(rows, tick):
                 closes=[b['close'] for b in rows[-20:]])
 
 
+def review_start(recorded,step):
+    return ceil((recorded+(1200 if step==3600 else 180))/step)*step
+
+
 def plan(r, recorded):
     legacy=_plan(r,recorded)
     if legacy['status']=='FROZEN' and 'bands' in r['forward_seed']:
@@ -51,7 +55,7 @@ def _plan(r, recorded, extended=False):
         return dict(version=VERSION,status='INSUFFICIENT_DATA',
                     reason='NO_PRIMARY_STRUCTURE' if not seed else 'ADMISSION')
     step=INTERVALS[r['interval']]
-    start=ceil((stamp(recorded)+180)/step)*step
+    start=review_start(stamp(recorded),step)
     facts=r['calculations']
     t=facts['technical/kucoin']
     price,ema,atr,macd=map(D,(t['close'],t['ema20'],t['atr14'],t['macd_histogram']))

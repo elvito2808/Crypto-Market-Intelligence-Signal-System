@@ -84,6 +84,9 @@ def alternatives(report):
         'cmc_supply':('circulating','fundamental/project'),
         'project':('circulating','fundamental/cmc_supply'),
         'fred_cpi':('change_pct','macro/inflation'),
+        'derivatives':('funding_fraction','derivatives/perp'),
+        'oi':('oi_change_pct','derivatives/ku_oi'),
+        'wire':('headlines','news/backup_wire'),
         'inflation':('change_pct','macro/fred_cpi'),
     }
     result={}
@@ -94,7 +97,7 @@ def alternatives(report):
         if source in options:
             field,ref=options[source]
             fact=facts.get(ref,{})
-            if fact.get(field) is not None:
+            if fact.get(field) is not None and (field!='headlines' or fact[field]):
                 result[source]=dict(reference=ref,field=field,observed_at=fact.get('observed_at'),
                                     scope='CONTEXT_ONLY')
     return result
@@ -114,7 +117,7 @@ def reuse(provenance):
                 fetched_bars=sum(c.get('fetched',0) for c in bars.values()),
                 full_windows=full,snapshots=hits,avoided_calls_lower_bound=len(full)+len(hits),
                 revalidated=[k for k,r in provenance.items() if r.get('outcome')=='REVALIDATED'],
-                access_deferred=[k for k,r in provenance.items() if r.get('outcome')=='SKIPPED_ACCESS_DENIED'],
+                access_deferred=[k for k,r in provenance.items() if 'SKIPPED_ACCESS_DENIED' in (r.get('outcome'),r.get('reason'))],
                 rate_limited=[k for k,r in provenance.items() if r.get('outcome')=='SKIPPED_RATE_LIMIT'
                               or r.get('reason')=='SKIPPED_RATE_LIMIT'])
 

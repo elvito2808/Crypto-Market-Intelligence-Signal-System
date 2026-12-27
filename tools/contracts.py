@@ -115,7 +115,7 @@ SAMPLE = record({
     "host_review": HOST,
     "gaps": array({}), "conflicts": array({}), "source_counts": OBJECT, "source_grades": OBJECT, "stages_with_errors": array(TEXT),
     **dict.fromkeys("sources review domains observations venues personal_review forward_result "
-                    "kucoin_cost cache_usage cache_windows comparison".split(), OBJECT),
+                    "kucoin_cost cache_usage cache_windows comparison alternative_evidence".split(), OBJECT),
     **dict.fromkeys("admission reason as_of window_end decision_reason supplemental_interval".split(),
                     {"type": ["string", "null"]}),
     "unmeasured_due": {"type": ["integer", "null"]},

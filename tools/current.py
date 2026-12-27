@@ -59,6 +59,15 @@ VENUES = (*REGISTRY, Gate())
 batch_limits = ContextVar('batch_limits', default=None)
 
 
+def news_backup(meta,data):
+    # Independent publisher. Keep original denial, date checks and attribution.
+    wire=meta.get('wire',{})
+    if wire.get('http')==403 or wire.get('outcome')=='SKIPPED_ACCESS_DENIED':
+        extra,content=fetch({'backup_wire':'https://decrypt.co/feed'})
+        meta.update(extra)
+        data.update(content)
+
+
 def fetch(sources):
     """Reuse the read-only capture adapter. Retain only provenance after parsing."""
     with TemporaryDirectory() as tmp, ThreadPoolExecutor(8) as pool:
@@ -122,7 +131,7 @@ def fetch(sources):
             if r['http']==403:
                 until=incremental.forbidden(cache,k,r['url'],time.time(),denied=True)
                 if until:
-                    r['local_retry_at']=utc(until)
+                    r['retry_at']=r['local_retry_at']=utc(until)
             if r['http']==429:
                 now=time.time()
                 delay=r.get('retry_seconds',300)
@@ -348,6 +357,7 @@ def public(asset, interval):
         reference = pool.submit(series,benchmark+'-USDT')
         meta, data = fetch(sources)
         main, ref = primary.result(), optional('regime', reference.result)
+    optional('news_backup',news_backup,meta,data)
     records.update(meta)
     initial={}
     if not any(row['status']=='OK' for row in main['sources']) and any(
@@ -647,7 +657,7 @@ def public(asset, interval):
         if cache and key in incremental.REFRESH and records[key].get('outcome')!='CACHE_HIT':
             incremental.remember(cache,key,domain,stamp,received,values,ttl)
         context[domain+'/'+key] = dict(values, observed_at=stamp,available_at=received,provenance=key)
-    for k in (*additions,'project','perp','chain','macro','status','oi','derivatives','tvl','news','secondary','fed','policy','wire','search_news','token_supply','explorer'):
+    for k in (*additions,'project','perp','chain','macro','status','oi','derivatives','tvl','news','secondary','fed','policy','wire','backup_wire','search_news','token_supply','explorer'):
         if k not in data:
             continue
         try:
@@ -1021,12 +1031,11 @@ def persian(report):
     if usage:
         lines.append(f"کندل تازه {usage['fetched_bars']}، حداقل درخواست حذف‌شده {usage['avoided_calls_lower_bound']}")
     for key,row in report.get('provenance',{}).items():
-        if row.get('outcome')=='SKIPPED_ACCESS_DENIED':
-            lines.append(f"مکث محلی پس از ۴۰۳ برای {key} تا {row['retry_at']}")
-        elif row.get('retry_at'):
-            lines.append(f"محدودیت درخواست {key} تا {row['retry_at']}")
-        if row.get('local_retry_at'):
-            lines.append(f"دسترسی رد شد {key}، پایان مکث محلی {row['local_retry_at']}")
+        if row.get('retry_at'):
+            denied=(row.get('http')==403 or row.get('reason') in ('HTTP_403','SKIPPED_ACCESS_DENIED')
+                    or row.get('outcome')=='SKIPPED_ACCESS_DENIED')
+            label='پایان مکث محلی پس از ۴۰۳' if denied else 'محدودیت درخواست تا'
+            lines.append(f"{key} | {label} {row['retry_at']}")
     for group in (usage or {}).get('matching_denials',[]):
         lines.append('پاسخ یکسان ۴۰۳ با علت نامشخص برای '+', '.join(group))
     for key,alt in report.get('alternative_evidence',{}).items():

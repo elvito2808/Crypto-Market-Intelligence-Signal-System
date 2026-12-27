@@ -110,6 +110,9 @@ def compact(saved):
     if cost.get('reason') in ('INVALID_RULES','INVALID_INCREMENT','INVALID_LEVEL','INSUFFICIENT_ASK_DEPTH',
                               'BASE_LIMIT','INSUFFICIENT_BID_DEPTH','DEPTH','BUDGET','QUOTE_LIMIT','INVALID_OR_MISSING_RULES'):
         out['kucoin_cost']['reason']=cost['reason']
+    if r.get('alternative_evidence'):
+        out['alternative_evidence']={k:pick(v,'reference field observed_at scope')
+                                     for k,v in r['alternative_evidence'].items()}
     if 'cache_usage' in r:
         out['cache_usage']=pick(r['cache_usage'],'reused_bars fetched_bars full_windows snapshots avoided_calls_lower_bound revalidated rate_limited access_deferred')
         out['cache_windows']={key:pick(v['cache'],'reused fetched requested_from prior_received_at')
@@ -175,7 +178,7 @@ def export(path, destination, performance=None, *, retrieve=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',nargs='?',default='check',choices=['check','sample','followup','export','review','validate'])
+    parser.add_argument('action',nargs='?',default='check',choices=['check','sample','followup','export','review','late-note','validate'])
     parser.add_argument('--file',type=Path,help='Offline review or share JSON')
     parser.add_argument('--keys',action='store_true',help='Privately prompt for optional free data API keys for one sample')
     parser.add_argument('--assets',nargs='+',default=['BTC'])
@@ -209,18 +212,26 @@ def main():
         return 0
     path=recorder.location(directory,'evaluation')
     totals=None
-    if args.action=='review':
+    if args.action in ('review','late-note'):
         from tools.forward_log import register
         if not args.file:
             parser.error('review requires --file review.json')
         with recorder.lock(path,'forward'):
             try:
-                register(path,args.file)
+                register(path,args.file,late_note=args.action=='late-note')
+                if args.action=='late-note':
+                    print('LATE_NOTE_ONLY')
+                    return 0
+            except FileNotFoundError:
+                parser.error('REVIEW_FILE_OR_EVALUATION_ID_NOT_FOUND')
             except FileExistsError:
                 parser.error('Review already recorded. Original kept.')
             except contracts.ContractError as exc:
                 parser.error(str(exc))
             except ValueError as exc:
+                code=str(exc).split(' ',1)[0]
+                if code in ('NO_PLAN','ID','FORECAST','REVIEW_VALUES','UNSUPPORTED_ACTION','REVIEW_CLOSED','CLOCK_BEFORE_RECORD','STILL_OPEN'):
+                    parser.error('Review rejected: '+str(exc))
                 parser.error('Invalid or late review. Check analysis ID, fields and start UTC.')
     elif args.action=='sample':
         assets=list(dict.fromkeys(asset.upper() for asset in args.assets))
@@ -245,7 +256,9 @@ def main():
                 plan=result['forward_plan']
                 print('Forward:',plan['status'],result['analysis_id'])
                 if plan.get('start'):
-                    print('Review before',plan['start'],'| Full followup after',plan['end'])
+                    from tools.indicators import stamp
+                    print('Review before',plan['start'],'| Seconds left',max(0,int(stamp(plan['start'])-time.time())),
+                          '| Full followup after',plan['end'])
                 print(asset,result['admission'],result['scenario_status'],result.get('personal_review',{}).get('preliminary','INSUFFICIENT_DATA'))
         finally:
             current.batch_limits.reset(token)
@@ -253,6 +266,12 @@ def main():
         with recorder.lock(path,'forward'):
             totals=m07.evaluate(path,retrieve=True)
             export(path,ROOT/f'CMISS-share-{time.time_ns()}.json',totals,retrieve=True)
+        from tools import market_history
+        try:
+            print('BTC checkpoint',market_history.track()['checkpoint'])
+        except (OSError,ValueError,TypeError,LookupError,ArithmeticError,EOFError) as exc:
+            print('BTC_CHECKPOINT_FAILED',type(exc).__name__)
+            return 1
         return 0
     export(path,ROOT/f'CMISS-share-{time.time_ns()}.json',totals)
     return 0

@@ -76,6 +76,8 @@ def load(base, frame, count, now, cache, opener):
         return meta, rows
     except HTTPError as exc:
         meta.update(status='HTTP_'+str(exc.code), retry_at=getattr(exc,'retry_at',None))
+    except incremental.AccessDeferred as exc:
+        meta.update(status='SKIPPED_ACCESS_DENIED',retry_at=str(exc))
     except incremental.RateLimited as exc:
         meta.update(status='SKIPPED_RATE_LIMIT',retry_at=str(exc))
     except incremental.ERRORS as exc:

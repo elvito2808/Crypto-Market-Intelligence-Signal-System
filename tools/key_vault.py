@@ -37,6 +37,20 @@ def decode(token, key, names):
 
 
 def load(names):
+    # Explicit environment override takes precedence, including deliberate disable.
+    if ENV not in os.environ:
+        from tools import device_keys
+        if device_keys.installed().is_file():
+            try:
+                return device_keys.unpack(private_bytes(device_keys.installed()),names),'DEVICE_READY'
+            except ImportError:
+                return {},'INSTALL_CRYPTOGRAPHY'
+            except Exception:
+                return {},'DEVICE_UNAVAILABLE'
+    return repository(names)
+
+
+def repository(names):
     if not BUNDLE.is_file():
         return {}, 'ABSENT'
     try:

@@ -60,7 +60,7 @@ def assess(report):
     for key,source in provenance.items():
         if source.get('usage') not in ('identity','analysis'):
             grade='EXCLUDED'
-        elif key in ('search_news','secondary','wire'):
+        elif key in ('search_news','secondary','wire','backup_wire'):
             grade='LEAD'
         elif key.startswith(('meta_','bars_','book_','benchmark_','confirm_','ref_meta_')) or key in (
                 'release','project_updates','fed','bls_cpi','calendar','fomc','xrp_ledger','bsc_block'):

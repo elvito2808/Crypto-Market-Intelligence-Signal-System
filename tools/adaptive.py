@@ -12,7 +12,7 @@ from tools.m05_domains import require
 from tools.m05_public import SOURCES, supplement
 from tools.market_data import INTERVALS
 
-FEEDS = {'project_updates','release','secondary', 'news', 'fed', 'wire', 'search_news'}
+FEEDS = {'project_updates','release','secondary', 'news', 'fed', 'wire', 'backup_wire', 'search_news'}
 CHAINS = dict(XRP='XRPL',SOL='Solana', ETH='Ethereum', BTC='Bitcoin', ADA='Cardano',
               AVAX='Avalanche', BNB='BSC', TRX='Tron', DOGE='Dogecoin', LTC='Litecoin')
 
@@ -59,10 +59,10 @@ def context(key, raw, base, coin, native, cutoff, include):
             title=item.findtext('title','').strip()
             if not title:
                 continue
-            if key in ('wire','secondary','search_news') and base in ('LINK','ADA','SOL') and not re.search(
+            if key in ('wire','secondary','backup_wire','search_news') and base in ('LINK','ADA','SOL') and not re.search(
                     r'\b'+re.escape(coin)+r'\b|\$'+base+r'\b',title,re.I):
                 continue
-            if key in ('wire','secondary','search_news') and not re.search(
+            if key in ('wire','secondary','backup_wire','search_news') and not re.search(
                     r'\b'+re.escape(coin.replace('-',' '))+r'\b',title,re.I) and not re.search(
                         r'(?<!\w)'+re.escape(base)+r'(?!\w)',title):
                 continue
@@ -155,7 +155,7 @@ GAPS = {
     'on_chain': (('chain','tvl','token_supply','explorer'), 'جریان خالص صرافی‌ها قابل استنباط نیست'),
     'derivatives': (('perp','derivatives','oi'), 'تغییر اهرم و جهت موقعیت‌ها نامعلوم است'),
     'liquidity': (('book_',), 'دوام عمق و هزینه اجرای واقعی نامعلوم است'),
-    'news': (('news','secondary','wire','search_news','status'), 'احساسات و اثر خبر تأیید مستقل ندارد'),
+    'news': (('news','secondary','wire','backup_wire','search_news','status'), 'احساسات و اثر خبر تأیید مستقل ندارد'),
     'macro': (('macro','policy','fed'), 'اثر سیاست پولی بر قیمت اثبات نشده است'),
     'regime': (('benchmark_',), 'پایداری وابستگی به بازار نامعلوم است'),
 }

@@ -247,10 +247,28 @@ def main():
     parser.add_argument('--json', action='store_true', help='structured evidence for the host agent')
     parser.add_argument('--live', action='store_true', help='on-demand free public read-only candles')
     parser.add_argument('--interval', choices=INTERVALS, default='1h')
+    parser.add_argument('--history-90d',action='store_true',help='بررسی حافظهٔ ساعتی ۱۹ ارز؛ دریافت فقط با --live')
+    parser.add_argument('--track-btc',action='store_true',help='ذخیرهٔ محلی مطالعهٔ آفلاین BTC')
     options = vars(parser.parse_args())
     evidence = options.pop('json')
     study=options.pop('btc_study')
     weights=options.pop('portfolio')
+    history=options.pop('history_90d')
+    track=options.pop('track_btc')
+    if history or track:
+        if (study or weights or (track and (history or options['live'])) or options['interval']!='1h'
+                or any(options[k] for k in ('market','bundle','trust','historical','screen','asset'))):
+            parser.error('مسیر تاریخچه یا ثبت مطالعه را جدا اجرا کنید')
+        from tools import market_history
+        try:
+            result=market_history.track() if track else market_history.refresh(options['live'])
+        except current.ERRORS as exc:
+            parser.error(type(exc).__name__)
+        if evidence:
+            print(json.dumps(result,indent=2))
+        else:
+            market_history.summary(result)
+        return int(result['status'] in ('PARTIAL','INSUFFICIENT_DATA'))
     if study or weights:
         if (any(options[k] for k in ('market','bundle','trust','historical','live','screen'))
                 or options['interval']!='1h' or (weights and (study or options['asset']))):
@@ -318,6 +336,11 @@ def run_requests(labels, options, evidence):
             btc_risk.attach(result)
         record_if_enabled(result)
         if not evidence:
+            if result.get('forward_plan',{}).get('status')=='FROZEN':
+                import time
+                deadline=result['forward_plan']['start']
+                print('مهلت ثبت نظر مستقل به UTC',deadline,'| ثانیه باقی‌مانده',
+                      max(0,int(indicators.stamp(deadline)-time.time())))
             if 'journal' in result:
                 print('ثبت محلی — '+result['journal']['status'])
             try:

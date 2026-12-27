@@ -12,7 +12,7 @@ from typing import Protocol
 from urllib.parse import urlencode
 from urllib.request import urlopen
 from urllib.error import HTTPError
-from tools.incremental import RateLimited, limited_opener
+from tools.incremental import AccessDeferred, RateLimited, limited_opener
 from tools.kucoin import utc
 from tools.identity import validate_identity, verify_instrument_metadata
 
@@ -194,6 +194,8 @@ def collect(asset,interval='1h',count=24,*,providers=REGISTRY,clock=time.time,op
                     item['_save']=pending_save
             item.update(status=status,candles=candles,missing_intervals=missing,response_valid=True,
                         reason=None if status=='OK' else 'INCOMPLETE_WINDOW')
+        except AccessDeferred as e:
+            item.update(status='ERROR',reason='SKIPPED_ACCESS_DENIED',retry_at=str(e))
         except RateLimited as e:
             item.update(status='ERROR',reason='SKIPPED_RATE_LIMIT',retry_at=str(e))
         except HTTPError as e:

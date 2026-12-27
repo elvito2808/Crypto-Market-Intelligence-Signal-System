@@ -46,6 +46,26 @@ class Cache:
     def load(self, asset, key):
         try:
             path=self.file(asset,key)
+        except ERRORS as exc:
+            self.errors[key]=type(exc).__name__
+            return None
+        own=self._read(path,asset,key)
+        # Read through only closed public OHLCV windows. Never share marks,
+        # analyses, books, outcomes, authenticated snapshots or forecasts.
+        limit=asset in ('denied','limits')
+        if not limit and not re.fullmatch(r'USDT-(kucoin|gate|binance|okx|coinbase)-[0-9]+[mhd]-[0-9]+',key):
+            return own
+        split='evaluation' if self.path.parent.name=='development' else 'development'
+        peer=self.path.parents[1]/split/'cache-v1'/asset/path.name
+        other=self._read(peer,asset,key)
+        if limit:
+            valid=[x for x in (own,other) if isinstance(x,dict) and type(x.get('until')) in (int,float)]
+            return max(valid,key=lambda x:x['until'],default=None)
+        candidates=[x for x in (own,other) if isinstance(x,dict) and type(x.get('end')) is int]
+        return max(candidates,key=lambda x:x['end'],default=None)
+
+    def _read(self,path,asset,key):
+        try:
             if path.stat().st_size>5000000:
                 raise ValueError('SIZE')
             from tools.recorder import encode
@@ -76,6 +96,10 @@ class Cache:
         from dataclasses import replace
         key=f'{q.quote}-{provider.name}-{q.interval}-{q.count}'
         old=self.load(q.base,key)
+        if q.interval=='1h' and provider.name=='kucoin' and q.count<2161:
+            long=self.load(q.base,'USDT-kucoin-1h-2161') if q.quote=='USDT' else None
+            if long and long['end']<=q.end and (old is None or old['end']<long['end']):
+                old=long
         prefix=[]
         cursor=q.start
         if old:
@@ -162,7 +186,7 @@ def remember(cache, key, domain, observed, received, values, ttl):
 
 
 def feed_scope(cache, key):
-    return 'GLOBAL' if key in ('wire','secondary','fed') else cache.base
+    return 'GLOBAL' if key in ('wire','secondary','fed','backup_wire') else cache.base
 
 
 def feed_headers(item, url):
@@ -197,10 +221,13 @@ def retry_delay(value, now):
 
 def forbidden(cache, key, url, now, denied=False):
     # Short local backoff, not a claim about plan, IP or provider recovery time.
-    # Do not suppress exchange identity checks, books, or perps.
-    if not cache or (key not in REFRESH and key not in {
-            'network','explorer','transfers','release','fed','wire','secondary'}):
+    # A deferred metadata request never grants identity. Books always need a live check.
+    if not cache or (key not in REFRESH and not key.startswith(('meta_','ref_meta_')) and key not in {
+            'network','explorer','transfers','release','fed','wire','secondary','backup_wire',
+            'calendar','bls_cpi','fomc','derivatives','oi','public_bars'}):
         return 0
+    if key.startswith('ref_meta_'):
+        key=key[4:]
     digest = sha256((key+'|'+url).encode()).hexdigest()
     if denied:
         cache.save('denied',digest,dict(until=now+900))
@@ -210,7 +237,7 @@ def forbidden(cache, key, url, now, denied=False):
 
 
 def cooldown(cache,url,now,delay=None):
-    """Persist only a host digest and deadline across restarts in this split."""
+    """Persist only a host digest and deadline across restarts and splits."""
     from urllib.parse import urlsplit
     from tools.recorder import lock
     if not cache:
@@ -233,6 +260,10 @@ def cooldown(cache,url,now,delay=None):
         return 0
 
 
+class AccessDeferred(ValueError):
+    pass
+
+
 class RateLimited(ValueError):
     pass
 
@@ -245,9 +276,17 @@ def limited_opener(cache, opener):
         until=cooldown(cache,url,time.time())
         if until:
             raise RateLimited(utc(until))
+        from urllib.parse import urlsplit
+        parsed=urlsplit(url)
+        route=(parsed.hostname or '')+parsed.path
+        blocked=forbidden(cache,'public_bars',route,time.time())
+        if blocked:
+            raise AccessDeferred(utc(blocked))
         try:
             return opener(request,*args,**kwargs)
         except HTTPError as exc:
+            if exc.code==403 and cache:
+                exc.retry_at=utc(forbidden(cache,'public_bars',route,time.time(),denied=True))
             if exc.code==429:
                 now=time.time()
                 delay=retry_delay((exc.headers or {}).get('Retry-After'),now)
