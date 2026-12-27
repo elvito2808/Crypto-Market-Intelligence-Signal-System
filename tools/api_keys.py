@@ -46,7 +46,7 @@ def protected_values():
 
 
 def status(name, keys):
-    token = keys[name]
+    token = keys.get(name)
     if not token:
         return 'MISSING'
     if token.startswith('CG-') and name != 'COINGECKO_DEMO_API_KEY':
