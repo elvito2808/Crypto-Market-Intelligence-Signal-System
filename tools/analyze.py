@@ -235,7 +235,8 @@ def analyze(asset, *, market=None, bundle=None, trust=None, live=False, historic
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('asset', help='Spot USDT, e.g. BTC or «تحلیل: BTC, ETH»')
+    parser.add_argument('--screen', action='store_true', help='غربالگری توصیفی همهٔ ارزهای منتخب در کوکوین')
+    parser.add_argument('asset', nargs='?', help='Spot USDT, e.g. BTC or «تحلیل: BTC, ETH»')
     parser.add_argument('--market', type=Path, help='offline market_data 0.2 JSON')
     parser.add_argument('--bundle', type=Path, help='M06 offline producer packet')
     parser.add_argument('--trust', type=Path, help='verifier-controlled registry and ledger directory')
@@ -245,6 +246,15 @@ def main():
     parser.add_argument('--interval', choices=INTERVALS, default='1h')
     options = vars(parser.parse_args())
     evidence = options.pop('json')
+    if options.pop('screen'):
+        if any(options[k] for k in ('market','bundle','trust','historical','asset','live')) or options['interval']!='1h':
+            parser.error('غربالگری مستقل است و بازهٔ اصلی آن یک ساعت است')
+        from tools import opportunities
+        result = opportunities.run()
+        print(json.dumps(result, indent=2, ensure_ascii=False) if evidence else opportunities.persian(result))
+        return int(not result['ranking'] or result.get('journal',{}).get('status')=='NOT_RECORDED')
+    if not options['asset']:
+        parser.error('نام دارایی یا --screen لازم است')
     if any(options[k] for k in ('market','bundle','trust','historical')):
         result = analyze(**options)
         print(json.dumps(result, indent=2, ensure_ascii=False))

@@ -87,6 +87,8 @@ def compact(saved):
         summary = pick(btc,'version scope venue benchmark as_of dependency regime')
         summary['frames'] = list(btc['frames'].values())
         summary['windows'] = btc['windows']
+        if btc.get('response'):
+            summary['response'] = btc['response']
         out['btc_context'] = summary
     if 'regime_windows' in r:
         out['regime_windows'] = []

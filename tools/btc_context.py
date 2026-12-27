@@ -25,17 +25,25 @@ class PagedKuCoin(KuCoin):
         self.shared_at = None
 
     def rows(self, q, opener):
-        # The primary capture may already have the newest 64 bars for either leg.
+        # Reuse the largest matching, closed suffix across screen and asset analysis.
         tail = []
-        if q.interval in ('1h','5m','1d'):
-            previous = self.cache.load(q.base, f'USDT-kucoin-{q.interval}-64')
-            if previous and previous.get('end')==q.end and q.end<=ind.stamp(previous['received'])<=q.as_of:
-                status,_,_ = normalize(previous['rows'],replace(q,start=q.end-64*q.step))
+        sizes = (2161,169,64) if q.interval=='1h' else (64,) if q.interval in ('5m','1d') else ()
+        for size in sizes:
+            previous = self.cache.load(q.base, f'USDT-kucoin-{q.interval}-{size}')
+            if not previous or previous.get('end')!=q.end:
+                continue
+            try:
+                if not q.end<=ind.stamp(previous['received'])<=q.as_of:
+                    continue
+                status,_,_ = normalize(previous['rows'],replace(q,start=q.end-size*q.step))
                 if status=='OK':
                     tail = [r for r in previous['rows'] if r[0]>=q.start]
                     self.shared = len(tail)
                     self.shared_at = previous["received"]
                     q = replace(q,end=q.end-len(tail)*q.step)
+                    break
+            except incremental.ERRORS:
+                continue
         for start in range(q.start, q.end, self.limit*q.step):
             page = replace(q, start=start, end=min(start+self.limit*q.step, q.end))
             yield from super().rows(page, opener)
@@ -90,7 +98,7 @@ def load(base, frame, count, now, cache, opener):
 def collect(base, now, cache, opener):
     jobs = [('BTC','1m',64), ('BTC','5m',195), ('BTC','1h',2161), ('BTC','1d',455)]
     if base != 'BTC':
-        jobs.append((base,'1h',2161))
+        jobs.extend([(base,'1h',2161),(base,'5m',195),(base,'1m',64)])
     deadline = monotonic()+8
 
     def bounded(url, timeout):
@@ -216,7 +224,7 @@ def regime(frames):
     return {('UP','DOWN'):'BULLISH_RECOVERY',('DOWN','UP'):'PULLBACK'}.get((a,b),'UNCERTAIN')
 
 
-def report(base, packets, cutoff):
+def validate_packets(packets, cutoff):
     """The caller has already checked KuCoin identity for both instruments."""
     sources,valid = {},{}
     for key,(meta,rows) in packets.items():
@@ -235,6 +243,12 @@ def report(base, packets, cutoff):
             valid[key] = rows
         except incremental.ERRORS:
             item['status']='INVALID_OR_STALE'
+    return sources,valid
+
+
+def report(base, packets, cutoff):
+    from tools import opportunities
+    sources,valid=validate_packets(packets,cutoff)
     frames = {f:trend(f,valid.get('BTC/'+src,[]),cutoff) for f,(src,_) in FRAMES.items()}
     hourly_end = int(cutoff)//HOUR*HOUR
     def closes(symbol):
@@ -244,6 +258,7 @@ def report(base, packets, cutoff):
     return dict(version='btc-context-v1',scope='DESCRIPTIVE_ONLY',venue='kucoin',
                 benchmark='BTC-USDT',asset=base+'-USDT',as_of=utc(cutoff),
                 regime=regime(frames),frames=frames,windows=windows,sources=sources,
+                response=opportunities.response(base,valid) if base!='BTC' else None,
                 dependency='SELF' if base=='BTC' else 'PAIRED_HOURLY')
 
 
@@ -272,4 +287,7 @@ def lines(context):
                       f"تغییر پیرسون {num(w['delta_pearson'])}، اسپیرمن {num(w['spearman'])}، بتای صعودی {num(w['upside']['value'])} "
                       f"({w['upside']['n']})، نزولی {num(w['downside']['value'])} "
                       f"({w['downside']['n']})، تغییر نسبت به بیت‌کوین {num(w['relative_pct'])}٪")
+    if context.get('response'):
+        from tools.opportunities import describe
+        result.extend(describe(context['response']))
     return result+['این شاخص‌ها توصیفی‌اند و مجوز خرید یا خروج نیستند.']

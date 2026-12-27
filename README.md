@@ -201,3 +201,7 @@ python3 -m tools.analyze SOL --bundle /path/to/packet.json --trust /private/veri
 ## رفتار بیت‌کوین و بازار
 
 [راهنمای مرحلهٔ اول، بازه‌ها و تفسیر خروجی btc_context](docs/btc-context-fa.md)
+
+## غربالگری فرصت‌های فهرست منتخب
+
+[راهنمای مرحلهٔ دوم، رتبه‌بندی و تحلیل تأخیر](docs/opportunities-fa.md)

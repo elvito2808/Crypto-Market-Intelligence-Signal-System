@@ -78,11 +78,23 @@ BTC_FRAME = record({"interval":{"enum":"1m 5m 15m 1h 4h 1d 1w".split()},"start":
                     "strength":{"enum":["NORMAL","STRONG"]},"volatility":{"enum":["NORMAL","HIGH","UNKNOWN"]},
                     **dict.fromkeys("close adx14 return_volatility20_pct ema20 atr14 rsi14 macd_histogram return_pct relative_volume prior_high20 prior_low20".split(),CORRELATION)},
                    "interval start end status")
+LAG_ROW = record({"minutes":{"enum":[0,1,5,15,30,60,120,240]},
+                  "btc_leads":CORRELATION,"asset_leads":CORRELATION})
+LAG_TABLE = record({"frame":{"enum":["1m","5m","1h"]},"pairs":COUNT,
+                    "status":{"enum":["INCOMPLETE","OK","ZERO_VARIANCE"]},"rows":array(LAG_ROW)})
+RESIDUAL = record({"status":{"enum":["INCOMPLETE","OK","ZERO_VARIANCE"]},
+                   "participation":{"enum":["UNKNOWN","SUPPORTED","WEAK","MIXED"]},
+                   "training_pairs":{"const":72},"lagging_rally":{"type":"boolean"},
+                   **dict.fromkeys("alpha_pct beta btc_pct asset_pct fitted_pct residual_pp standardized".split(),
+                                   CORRELATION)}, "status")
+BTC_RESPONSE = record({"lags":array(LAG_TABLE),"residual":RESIDUAL})
 BTC_CONTEXT = record({"version":{"const":"btc-context-v1"},"scope":{"const":"DESCRIPTIVE_ONLY"},
                       "venue":{"const":"kucoin"},"benchmark":{"const":"BTC-USDT"},"as_of":STAMP,
                       "dependency":{"enum":["SELF","PAIRED_HOURLY"]},
                       "regime":{"enum":"UNCERTAIN BULLISH BEARISH STRONG_BULLISH STRONG_BEARISH RANGE BULLISH_RECOVERY PULLBACK".split()},
-                      "frames":array(BTC_FRAME),"windows":array(BTC_WINDOW)})
+                      "frames":array(BTC_FRAME),"windows":array(BTC_WINDOW),
+                      "response":BTC_RESPONSE},
+                     "version scope venue benchmark as_of dependency regime frames windows")
 SAMPLE = record({
     "btc_context": BTC_CONTEXT,
     "regime_windows": array(REGIME),

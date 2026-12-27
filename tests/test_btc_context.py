@@ -158,10 +158,10 @@ def test_real_collector_with_fake_exchange(monkeypatch):
         rows=[[str(t),'1','1','1','1','1','1'] for t in times]
         return io.BytesIO(json.dumps(dict(code='200000',data=rows)).encode())
     data=offline_collect('SOL',END,incremental.Cache('SOL'),fake)
-    assert len(calls)==7
+    assert len(calls)==9
     assert bc.report('SOL',data,END)['regime']=='RANGE'
     offline_collect('LINK',END,incremental.Cache('LINK'),fake)
-    assert len(calls)==9 and calls[-2:]==['LINK-USDT']*2
+    assert len(calls)==13 and calls[-4:]==['LINK-USDT']*4
 
 
 def test_history_failure_uses_only_valid_short_tail(monkeypatch):
