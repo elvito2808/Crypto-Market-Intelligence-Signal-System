@@ -82,6 +82,12 @@ def compact(saved):
     out['personal_review']['domains']={k:pick(v,'direction basis importance')
                                       for k,v in personal.get('domains',{}).items()}
     cost=r.get('calculations',{}).get('liquidity/kucoin',{}).get('owner_cost',{})
+    btc = r.get('btc_context',{})
+    if 'frames' in btc:
+        summary = pick(btc,'version scope venue benchmark as_of dependency regime')
+        summary['frames'] = list(btc['frames'].values())
+        summary['windows'] = btc['windows']
+        out['btc_context'] = summary
     if 'regime_windows' in r:
         out['regime_windows'] = []
         for row in r['regime_windows']:

@@ -197,3 +197,7 @@ python3 -m tools.analyze SOL --bundle /path/to/packet.json --trust /private/veri
 ## انتقال نتیجه به پروژه
 
 [روال بازگرداندن خروجی محلی، بایگانی خصوصی و همگام‌سازی کد](docs/personal-sync-fa.md)
+
+## رفتار بیت‌کوین و بازار
+
+[راهنمای مرحلهٔ اول، بازه‌ها و تفسیر خروجی btc_context](docs/btc-context-fa.md)

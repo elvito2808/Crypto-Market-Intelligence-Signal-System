@@ -1,10 +1,12 @@
 """Keep developer credentials out of offline tests."""
 import pytest
-from tools import api_keys
+from tools import api_keys, btc_context
 
 
 @pytest.fixture(autouse=True)
 def isolated_api_keys(tmp_path, monkeypatch):
+    # No extra network path in existing synthetic on-demand fixtures.
+    monkeypatch.setattr(btc_context, 'collect', lambda *args: {})
     monkeypatch.setenv('CMISS_DATA_DIR', str(tmp_path / 'cmiss-data'))
     monkeypatch.delenv('CMISS_SPLIT', raising=False)
     monkeypatch.delenv('CMISS_JOURNAL', raising=False)

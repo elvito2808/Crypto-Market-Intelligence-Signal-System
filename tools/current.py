@@ -14,7 +14,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener
 
 from tools import incremental, adaptive, selected, domain_sources, scenarios, spot_cost, providers
-from tools import indicators as ind
+from tools import indicators as ind, btc_context
 from tools.identity import verify_instrument_metadata
 from tools.instrument_metadata import endpoint
 from tools.kucoin import utc
@@ -418,6 +418,17 @@ def public(asset, interval):
             books['token_supply']=rpc('getTokenSupply',[mint,FINALIZED])
     except ERRORS:
         pass
+    # Collect optional context before the time-sensitive book, never in the signal inputs.
+    btc_packets = None
+    if profile and cache and 'kucoin' in preliminary:
+        btc_verified = base=='BTC' or (benchmark=='BTC' and 'kucoin' in matched(
+            bq, {k:dict(records.get('ref_'+k,{})) for k in metadata(bq)},
+            {k:data['ref_'+k] for k in metadata(bq) if 'ref_'+k in data}, time.time()))
+        if btc_verified:
+            try:
+                btc_packets = btc_context.collect(base,time.time(),cache,build_opener(NoRedirect).open)
+            except ERRORS:
+                btc_packets = None
     more, raw = optional('liquidity',fetch,books) or ({},{})
     records.update(more)
     data.update(raw)
@@ -780,6 +791,13 @@ def public(asset, interval):
                            series_ref, refs, benchmark, end, step)
         if windows:
             report["regime_windows"] = windows
+        if btc_packets and 'kucoin' in used and (base=='BTC' or 'kucoin' in refs):
+            try:
+                report['btc_context'] = btc_context.report(base,btc_packets,cutoff)
+            except ERRORS as exc:
+                report['btc_context'] = dict(status='UNAVAILABLE',reason=type(exc).__name__)
+        if 'btc_context' not in report:
+            report['btc_context'] = dict(status='UNAVAILABLE')
         # Supplemental extraction stays outside evidence, decision and frozen plan inputs.
         from tools.source_review import from_feeds
         review = optional('source_review', from_feeds, profile, context, data)
@@ -996,6 +1014,7 @@ def persian(report):
         hits=[k for k,r in report['provenance'].items() if r.get('outcome') in ('CACHE_HIT','REVALIDATED')]
         if reused or hits:
             lines.append(f'کندل‌های بازیابی‌شده از حافظه محلی {reused} | منابع بازاستفاده‌شده '+', '.join(hits))
+    lines.extend(btc_context.lines(report.get('btc_context')))
     usage=report.get('cache_usage')
     if usage:
         lines.append(f"کندل تازه {usage['fetched_bars']}، حداقل درخواست حذف‌شده {usage['avoided_calls_lower_bound']}")

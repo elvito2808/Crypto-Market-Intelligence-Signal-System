@@ -65,7 +65,26 @@ REGIME = record({"venue": {"enum": ["kucoin", "binance", "okx", "gate", "coinbas
                                      "PANDAS_UNAVAILABLE", "CALCULATION_FAILED"]},
                  "delta_r": CORRELATION, "full": WINDOW, "recent": WINDOW, "previous": WINDOW},
                 "venue benchmark status")
+COUNT = {"type":"integer"}
+BETA = record({"n":COUNT,"status":{"enum":["OK","INSUFFICIENT_SAMPLE","ZERO_VARIANCE"]},
+               "value":CORRELATION})
+BTC_WINDOW = record({"hours":{"enum":[6,12,24,72,168,720,2160]},"start":STAMP,"end":STAMP,
+                     "pairs":COUNT,"status":{"enum":["OK","INCOMPLETE","ZERO_VARIANCE"]},
+                     "previous_pairs":COUNT,
+                     **dict.fromkeys("pearson previous_pearson delta_pearson spearman ratio relative_pct excess_pp".split(),CORRELATION),
+                     **dict.fromkeys(("beta","upside","downside"),BETA)}, "hours start end pairs status")
+BTC_FRAME = record({"interval":{"enum":"1m 5m 15m 1h 4h 1d 1w".split()},"start":STAMP,"end":STAMP,
+                    "status":{"enum":["OK","INCOMPLETE"]},"direction":{"enum":["UP","DOWN","RANGE"]},
+                    "strength":{"enum":["NORMAL","STRONG"]},"volatility":{"enum":["NORMAL","HIGH","UNKNOWN"]},
+                    **dict.fromkeys("close adx14 return_volatility20_pct ema20 atr14 rsi14 macd_histogram return_pct relative_volume prior_high20 prior_low20".split(),CORRELATION)},
+                   "interval start end status")
+BTC_CONTEXT = record({"version":{"const":"btc-context-v1"},"scope":{"const":"DESCRIPTIVE_ONLY"},
+                      "venue":{"const":"kucoin"},"benchmark":{"const":"BTC-USDT"},"as_of":STAMP,
+                      "dependency":{"enum":["SELF","PAIRED_HOURLY"]},
+                      "regime":{"enum":"UNCERTAIN BULLISH BEARISH STRONG_BULLISH STRONG_BEARISH RANGE BULLISH_RECOVERY PULLBACK".split()},
+                      "frames":array(BTC_FRAME),"windows":array(BTC_WINDOW)})
 SAMPLE = record({
+    "btc_context": BTC_CONTEXT,
     "regime_windows": array(REGIME),
     "source_review": SOURCE_REVIEW,
     "analysis_id": ID, "recorded_at": TEXT, "asset": TEXT, "interval": TEXT,
