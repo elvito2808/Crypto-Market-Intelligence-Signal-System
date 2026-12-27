@@ -158,3 +158,24 @@ def test_device_corrupt_package(tmp_path):
     with pytest.raises(InvalidToken):
         device_keys.install(json.dumps(sealed).encode())
     assert not device_keys.installed().exists()
+
+
+@pytest.mark.parametrize('visible',[True,False])
+def test_final_readback_without_fetch(monkeypatch,visible):
+    monkeypatch.setattr(mh.selected,'REGISTRY',{'ADA':{}})
+    monkeypatch.setattr(mh,'sleep',lambda n:None)
+    monkeypatch.setattr(btc_context,'time',lambda:END)
+    calls=[]
+    reads=[]
+    history=mh.btc_risk.history
+    def delayed(symbol,now):
+        reads.append(symbol)
+        if len(reads)==1 or not visible:
+            return []
+        return history(symbol,now)
+    monkeypatch.setattr(mh.btc_risk,'history',delayed)
+    r=mh.refresh(True,opener=fake_api(calls),clock=lambda:END)
+    row=r['assets']['ADA']
+    assert reads==['ADA','ADA'] and calls==[1500,661] and r['requests']==2
+    assert row['initial_verified_bars']==0 and row['complete'] is visible
+    assert r['status']==('COMPLETE' if visible else 'PARTIAL')

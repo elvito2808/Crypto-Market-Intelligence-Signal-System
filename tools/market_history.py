@@ -10,6 +10,15 @@ from tools.m05_public import NoRedirect
 COUNT=2161
 
 
+def verify(symbol,row,cutoff,now):
+    try:
+        count=max((n for end,n,_ in btc_risk.history(symbol,now) if end==cutoff),default=0)
+    except incremental.ERRORS:
+        count=0
+        row['read_error']=True
+    row.update(verified_bars=count,complete=count==COUNT)
+
+
 def refresh(live=False, *, opener=None, clock=time):
     """Fixed common UTC cutoff. No retries or alternate exchanges."""
     started=clock()
@@ -38,12 +47,15 @@ def refresh(live=False, *, opener=None, clock=time):
                 halted=outcome
         else:
             meta=dict(status='NOT_REQUESTED' if not live else 'DEFERRED',reason=halted)
-        try:
-            count=max((n for end,n,_ in btc_risk.history(symbol,clock()) if end==cutoff),default=0)
-        except incremental.ERRORS:
-            count=0
-            meta['read_error']=True
-        output[symbol]=dict(meta,verified_bars=count,complete=count==COUNT)
+        output[symbol]=meta
+        verify(symbol,meta,cutoff,clock())
+    # A successful capture can become visible after the initial read.
+    # Recheck only those windows, once, without re-entering the transport.
+    for symbol,row in output.items():
+        if live and not row['complete'] and row.get('contiguous')==COUNT:
+            row['initial_verified_bars']=row['verified_bars']
+            row['initial_read_error']=row.pop('read_error',False)
+            verify(symbol,row,cutoff,clock())
     complete=sum(v['complete'] for v in output.values())
     return dict(venue='kucoin',interval='1h',end=utc(cutoff),requested=COUNT,
                 requests=requests,
