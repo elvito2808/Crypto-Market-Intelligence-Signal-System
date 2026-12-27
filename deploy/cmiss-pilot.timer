@@ -1,0 +1,11 @@
+[Unit]
+Description=CMISS hourly closed-candle pilot
+
+[Timer]
+OnCalendar=*-*-* *:03:00 UTC
+AccuracySec=5s
+Persistent=false
+Unit=cmiss-pilot.service
+
+[Install]
+WantedBy=timers.target

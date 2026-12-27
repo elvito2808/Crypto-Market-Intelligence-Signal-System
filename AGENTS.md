@@ -107,3 +107,6 @@ Read docs/btc-risk-validation-fa.md. Interpret btc_risk and screen btc_stress as
 
 ## OPS-01 through OPS-06
 Read docs/operations-fa.md for shared public candles, owner history, offline checkpoints and late review notes. For device setup follow docs/provider-keys.md. Only accept the owner's explicitly supplied public device request for pairing. Never solicit the private PEM. Keep all pairing files outside Git. DEVICE_READY confirms decryption only. An unavailable key must not stop public coverage. Never count late notes as prospective forecasts. Preserve the frozen start and original signal expiry. Record actual history coverage and blocked sources separately from synthetic tests.
+
+## VPS-01 through VPS-04
+For the owner's three-day server pilot and cmiss-vps-v1 Drive summaries read docs/vps-pilot-fa.md. Verify slot, freshness, gaps, production_authorized=false and per-sample deadlines. Never rank as a trade, replay missing live hours, or upload private journals. Scheduled host access remains unverified.

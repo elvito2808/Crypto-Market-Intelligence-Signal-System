@@ -1,0 +1,26 @@
+[Unit]
+Description=CMISS Spot research pilot
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/var/lib/cmiss/data/pilot/window.json
+
+[Service]
+Type=oneshot
+User=cmiss
+Group=cmiss
+WorkingDirectory=/opt/cmiss
+EnvironmentFile=/etc/cmiss-pilot.env
+Environment=HOME=/var/lib/cmiss CMISS_DATA_DIR=/var/lib/cmiss/data OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+ExecStart=/usr/bin/python3 -B -m tools.vps run
+TimeoutStartSec=28min
+Nice=10
+CPUQuota=65%
+MemoryHigh=300M
+MemoryMax=400M
+TasksMax=64
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/cmiss
