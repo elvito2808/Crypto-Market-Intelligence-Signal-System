@@ -1,5 +1,10 @@
 # HANDOFF — CMISS
 
+## V2-P01-04 — Owner chose B; correction committed, regression pending — 2026-12-30
+
+Agent 0 reviewed actual delivery acd97ae3ab82a88803f0b5257078a2606521ce2a, code f0d307a6ff986bb4655967f141ffd80d5f085ad2 and all 631 unique JSONL records: independent comparison of stored A/B and expected fields found zero mismatches; 134 parity-only. Codex reported 777 V1 passes +14 subtests, 45 optional skips, zero failures; not rerun by Agent 0. Found common cutoff contract divergence: A filtered at last complete higher-frame boundary; B filtered at decision cutoff. At 10:30 UTC a 1h row stamped 10:15 would be ignored by A and rejected by B. Owner chose B: fix before acceptance. A corrected at dbe53f195ff60bf101b89fb2c17dd942a11b359f, B at dccd4d5a836a3cbda7cd036b79cbdd5559b13cd4: reject integer off-grid timestamps at or before cutoff, ignore future integer timestamps, retain contiguous 600-window validation. Added 80 comparisons across three frames at 8b92862de474bd6e8417cbc4921cd82e45ae3f1b (expected total 711, not executed). No indicator or trading-rule change; previous evidence remains historical. P01 IN_PROGRESS, P02 GATED. Next run original and patched Python conformance offline, verify 711 records, original frozen hashes and V1 regression, then Agent 0 decision. No online market calls, production change, new cost or real orders; production_authorized=false.
+
+
 ## V2-P01-03 — IN_PROGRESS | 2026-12-30 UTC
 
 Codex Cloud · v2/development · base 2e2121b443d2add554a90058fa8a2da0c9aaf29d · fixture freeze eb74a68 · tested code f0d307a6ff986bb4655967f141ffd80d5f085ad2. [Evidence and commands](docs/v2/p01-evidence.md) · [full results](docs/v2/p01-results.jsonl). Separate agent contexts on the same model and filesystem. G01–27, R01–11 and E01–16 covered, 631 comparison records passed, 0 failures or skips after diagnostic alignment. V1 offline 777 passed plus 14 subtests, 45 optional skips, 0 failed. Both runners exit 0. No performance claim. Agent 0 to independently review this delivery and decide acceptance. P02 gated. production_authorized=false.
