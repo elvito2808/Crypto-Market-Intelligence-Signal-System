@@ -41,7 +41,16 @@ def _bands(window):
 
 def _frame(rows, step, t):
     latest = t // step * step
-    selected = [r for r in rows if r[0] <= t][-600:]
+    eligible = []
+    for r in rows:
+        stamp = r[0]
+        if type(stamp) is not int:
+            raise ValueError('invalid timestamp type')
+        if stamp <= t:
+            if stamp % step != 0:
+                raise ValueError('misaligned closed timestamp')
+            eligible.append(r)
+    selected = eligible[-600:]
     if len(selected) != 600:
         raise ValueError
     parsed = []
