@@ -187,7 +187,10 @@ def test_synchronized_bootstrap_holm_and_synthetic_gate():
     assert metrics.final_gate(vectors,{'S01':a},synthetic=True)['S01']['status']=='INCONCLUSIVE'
     a['trades']=[t|dict(entry_at=t['entry_at']+j*1800,exit_at=t['exit_at']+j*1800)
                  for t in trades for j in range(4)]
+    a.update(concentration=D('.40'), profit_factor=D('1.20'), max_drawdown=D('.15'))
     assert metrics.final_gate(vectors,{'S01':a},synthetic=True)['S01']['status']=='PASS'
+    a['concentration']=D('.400000000000000001')
+    assert metrics.final_gate(vectors,{'S01':a},synthetic=True)['S01']['status']=='FAIL'
 
 
 def test_synthetic_replay_outputs(tmp_path,monkeypatch):

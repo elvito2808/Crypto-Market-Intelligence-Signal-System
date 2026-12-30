@@ -191,11 +191,20 @@ def final_gate(vectors, stats, *, synthetic=False):
         symbols = len({t['symbol'] for t in trades})
         coverage = (distinct>=200 and days>=60 and symbols>=10 and len(values)//7>=10
                     and sum(len(b)>=3 for b in blocks.values())>=2)
+        def measure(key):
+            value = a[key]
+            if value is None:
+                return None
+            value = D(str(value))
+            return value if value.is_finite() else None
+        concentration, expectancy, pf, drawdown, stress = (
+            measure(k) for k in ('concentration','expectancy','profit_factor','max_drawdown','cost_15_mean'))
         passed = (coverage and not a['unresolved'] and not a['marks_missing']
-                  and a['concentration'] is not None and a['concentration']<=.4
-                  and a['expectancy'] is not None and a['expectancy']>0
-                  and a['profit_factor'] is not None and 1.2<=a['profit_factor']<float('inf')
-                  and a['max_drawdown']<=.15 and a['cost_15_mean']>0
+                  and concentration is not None and concentration<=D('.40')
+                  and expectancy is not None and expectancy>0
+                  and pf is not None and pf>=D('1.20')
+                  and drawdown is not None and drawdown<=D('.15')
+                  and stress is not None and stress>0
                   and adjusted[s]<=.05 and all(tests[n][s]['lower']>0 for n in tests)
                   and tests[7][s+'-simple']['observed']>0)
         result[s] = dict(status='INCONCLUSIVE' if not coverage else 'PASS' if passed else 'FAIL',
