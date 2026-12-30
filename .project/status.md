@@ -1,5 +1,9 @@
 # وضعیت پروژه CMISS
 
+## V2-P03-01 — IN_PROGRESS / design contract recorded — 2026-12-30 UTC
+
+P03-01 design started after P02 acceptance. Contract docs/v2/p03-engine-contract.md at ec669874c5feb7badcdd5d1f945ba78fc0e79d44; wraps frozen alpha with beta conformance check, 95 base-variant outcomes per explicit cutoff, immutable ledger/conflict handling, isolated source failures, overlap diagnostic only, point-in-time invariant. No strategy changes, no final holdout evaluation. Implementation and integrated guarded test suites pending: ChatGPT local workspace lacks full integrated checkout and pytest; use existing Codex environment for P03-02. P04 remains gated. production_authorized=false.
+
 ## V2-P02 — DONE / Agent 0 research-data acceptance — 2026-12-30 UTC
 
 Q-V2-004 resolved: owner-controlled private CMISS Drive archive retrieved, actual SHA-256 ff220f74984355489e20ee57f39be8fee21bd578f972bd8764864c1bf678a45e and manifest SHA-256 195667b1c80ac1bb7f68d18810440be262ab894ba9ed03198742be8139ac5a72 verified. Independent stdlib Decimal audit exit 0: exact 570 artifacts, all 437 raw pages, all 424080/212040/53010 canonical 30m/1h/4h and turnover values, 0 missing/rejected, 19 complete warmups, 17520 common usable slots; all 19 cutoff checks correct. Original history.verify exit 0 and byte-identical manifest regenerated. Agent 0 did not repeat prior Codex test suites (pytest unavailable); prior 14 P02, 726 P01, 777 V1 +14 subtests, 45 optional skips and zero failures retained as reported. Data is retrospective; historical release/latency, independent source authenticity, executable price and profitability not established. Enforce manifest coverage explicitly, not exit code alone. P02 accepted for offline research; P03 eligible, P04 gated. No market re-fetch or production change; production_authorized=false. Independent verifier at a67f04bfb3969156254b36b9bafabc876e6d88ba; evidence at dff5b6082ff398e464101eb7e198e9024c779613.
