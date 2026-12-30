@@ -1,5 +1,9 @@
 # HANDOFF — CMISS
 
+## V2-P00 — IN_PROGRESS | V2-P00-02 — 2026-12-30 UTC
+
+Codex Cloud · v2/development at 9ae7ee087d81c86541d9cbc6fc57b6bca78d2f1d · [Baseline and rollback](docs/v2/p00-baseline.md). Prior Git access blocker resolved in this session. Isolated python -m pytest -q passed 777 (+14 subtests) versus pilot 772. Each had 0 failed, 45 skipped, 0 excluded. Documentation only. Private reports verified 0/47. Agent 0 to independently review this commit and reconcile authorized private files and expected UTC range. VPS stop unverified. P01 gated. production_authorized=false.
+
 ## V2-P00 — IN_PROGRESS | P00-01 — 2026-12-30
 
 Agent 0: GitHub read/write permissions verified; main HEAD `4a43cc0849feccad298ccda38f138f08d1384c21`; independent branch `v2/development` created and HEAD read back at that SHA. AAF v0.2 pinned `04e86fcba71291d4d1d14edb77787f9f9b35404c`; current V2 plan and phase handoff reviewed. Pilot revision `4cf730409e21d29ee61e94f9fd698ab58633254b` is ancestor of baseline (7 commits ahead, 0 behind, 18 changed files per GitHub compare). Prior 47 reports/94 samples are historical evidence only; private file inventory/hash and actual stop on VPS not verified. No market API, VPS access, scheduled task change, order or new cost. Local git access failed with `Could not resolve host: github.com` (exit 128); no regression run in this session. Next P00-02: Codex offline checkout and baseline regressions, component inventory, rollback plan and private report manifest where accessible. P00 remains incomplete; P01 gated. Preserve main and all prior records. production_authorized=false.
