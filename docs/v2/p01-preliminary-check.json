@@ -1,0 +1,541 @@
+{
+  "date": "2026-12-30",
+  "scope": "Single-context indicator-level preliminary check; JavaScript scratch computation, not independent full implementations or raw OHLCV validation; no project language change",
+  "plan": "08f0dd016ceb4400a00c7d9ef28ade198e5cf868",
+  "encoding": "-1 insufficient, 0 no setup, array stop/target signal",
+  "passed": 31,
+  "total": 31,
+  "fixtures": [
+    {
+      "up": true,
+      "trend": true,
+      "c": 101,
+      "h": 100,
+      "prev": 99,
+      "hprev": 100,
+      "rv": 1.5,
+      "atr": 2
+    },
+    {
+      "up": true,
+      "trend": true,
+      "touch": true,
+      "above": true,
+      "c": 101,
+      "ema": 100,
+      "prev": 50,
+      "rsi": 51,
+      "low": 98,
+      "atr": 2
+    },
+    {
+      "c4": 105,
+      "ma4": 100,
+      "c1": 102,
+      "ma1": 100,
+      "prev": 10,
+      "rsi": 9,
+      "c": 100,
+      "ma5": 104,
+      "atr": 2
+    },
+    {
+      "down": false,
+      "c1": 101,
+      "ma1": 100,
+      "bwp": 0.02,
+      "p": 0.02,
+      "prev": 99,
+      "uprev": 100,
+      "c": 101,
+      "u": 100,
+      "bw": 0.03,
+      "atr": 2
+    },
+    {
+      "range": true,
+      "adx": 19,
+      "a": 98,
+      "b": 110,
+      "low": 97,
+      "c": 100,
+      "atr": 2
+    }
+  ],
+  "cases": [
+    {
+      "n": 1,
+      "overrides": {},
+      "expected": [
+        98,
+        107
+      ]
+    },
+    {
+      "n": 1,
+      "overrides": {
+        "c": 100
+      },
+      "expected": 0
+    },
+    {
+      "n": 1,
+      "overrides": {
+        "rv": 1.499
+      },
+      "expected": 0
+    },
+    {
+      "n": 1,
+      "overrides": {
+        "prev": 101
+      },
+      "expected": 0
+    },
+    {
+      "n": 1,
+      "overrides": {
+        "rv": null,
+        "up": false
+      },
+      "expected": -1
+    },
+    {
+      "n": 2,
+      "overrides": {},
+      "expected": [
+        97.5,
+        108
+      ]
+    },
+    {
+      "n": 2,
+      "overrides": {
+        "rsi": 50
+      },
+      "expected": 0
+    },
+    {
+      "n": 2,
+      "overrides": {
+        "prev": 50.01
+      },
+      "expected": 0
+    },
+    {
+      "n": 2,
+      "overrides": {
+        "touch": false
+      },
+      "expected": 0
+    },
+    {
+      "n": 2,
+      "overrides": {
+        "above": false
+      },
+      "expected": 0
+    },
+    {
+      "n": 3,
+      "overrides": {},
+      "expected": [
+        97,
+        104
+      ]
+    },
+    {
+      "n": 3,
+      "overrides": {
+        "rsi": 10
+      },
+      "expected": 0
+    },
+    {
+      "n": 3,
+      "overrides": {
+        "prev": 9
+      },
+      "expected": 0
+    },
+    {
+      "n": 3,
+      "overrides": {
+        "c4": 100
+      },
+      "expected": 0
+    },
+    {
+      "n": 3,
+      "overrides": {
+        "ma5": 100
+      },
+      "expected": 0
+    },
+    {
+      "n": 4,
+      "overrides": {},
+      "expected": [
+        98,
+        107
+      ]
+    },
+    {
+      "n": 4,
+      "overrides": {
+        "c": 100
+      },
+      "expected": 0
+    },
+    {
+      "n": 4,
+      "overrides": {
+        "bwp": 0.02001
+      },
+      "expected": 0
+    },
+    {
+      "n": 4,
+      "overrides": {
+        "bw": 0.02
+      },
+      "expected": 0
+    },
+    {
+      "n": 4,
+      "overrides": {
+        "down": true
+      },
+      "expected": 0
+    },
+    {
+      "n": 5,
+      "overrides": {},
+      "expected": [
+        96.5,
+        104
+      ]
+    },
+    {
+      "n": 5,
+      "overrides": {
+        "low": 98
+      },
+      "expected": 0
+    },
+    {
+      "n": 5,
+      "overrides": {
+        "c": 98
+      },
+      "expected": 0
+    },
+    {
+      "n": 5,
+      "overrides": {
+        "c": 104
+      },
+      "expected": 0
+    },
+    {
+      "n": 5,
+      "overrides": {
+        "adx": 20
+      },
+      "expected": 0
+    },
+    {
+      "n": 1,
+      "overrides": {
+        "atr": 0
+      },
+      "expected": -1
+    },
+    {
+      "n": 2,
+      "overrides": {
+        "atr": 0
+      },
+      "expected": -1
+    },
+    {
+      "n": 3,
+      "overrides": {
+        "atr": 0
+      },
+      "expected": -1
+    },
+    {
+      "n": 4,
+      "overrides": {
+        "atr": 0
+      },
+      "expected": -1
+    },
+    {
+      "n": 5,
+      "overrides": {
+        "atr": 0
+      },
+      "expected": -1
+    },
+    {
+      "n": 1,
+      "overrides": {
+        "atr": 100
+      },
+      "expected": 0
+    }
+  ],
+  "evaluator": "function evaluate(n,x){\nif(Object.values(x).some(v=>v===null||typeof v===\"number\"&&!Number.isFinite(v))||x.atr<=0)return -1;\nlet s,t;switch(n){\ncase 1:if(!(x.up&&x.trend&&x.c>x.h&&x.prev<=x.hprev&&x.rv>=1.5))return 0;s=x.c-1.5*x.atr;break;\ncase 2:if(!(x.up&&x.trend&&x.touch&&x.above&&x.c>x.ema&&x.prev<=50&&x.rsi>50))return 0;s=x.low-.25*x.atr;break;\ncase 3:if(!(x.c4>x.ma4&&x.c1>x.ma1&&x.prev>=10&&x.rsi<10&&x.c<x.ma5))return 0;s=x.c-1.5*x.atr;t=x.ma5;break;\ncase 4:if(!(!x.down&&x.c1>x.ma1&&x.bwp<=x.p&&x.prev<=x.uprev&&x.c>x.u&&x.bw>x.bwp))return 0;s=x.c-1.5*x.atr;break;\ncase 5:if(!(x.range&&x.adx<20&&x.low<x.a&&x.c>x.a&&x.c<(x.a+x.b)/2))return 0;s=x.low-.25*x.atr;t=(x.a+x.b)/2;break;\n}t=t??x.c+2*(x.c-s);return s>0&&s<x.c&&t>x.c?[s,t]:0}",
+  "results": [
+    {
+      "case": 1,
+      "method": "S01",
+      "expected": [
+        98,
+        107
+      ],
+      "actual": [
+        98,
+        107
+      ],
+      "pass": true
+    },
+    {
+      "case": 2,
+      "method": "S01",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 3,
+      "method": "S01",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 4,
+      "method": "S01",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 5,
+      "method": "S01",
+      "expected": -1,
+      "actual": -1,
+      "pass": true
+    },
+    {
+      "case": 6,
+      "method": "S02",
+      "expected": [
+        97.5,
+        108
+      ],
+      "actual": [
+        97.5,
+        108
+      ],
+      "pass": true
+    },
+    {
+      "case": 7,
+      "method": "S02",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 8,
+      "method": "S02",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 9,
+      "method": "S02",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 10,
+      "method": "S02",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 11,
+      "method": "S03",
+      "expected": [
+        97,
+        104
+      ],
+      "actual": [
+        97,
+        104
+      ],
+      "pass": true
+    },
+    {
+      "case": 12,
+      "method": "S03",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 13,
+      "method": "S03",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 14,
+      "method": "S03",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 15,
+      "method": "S03",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 16,
+      "method": "S04",
+      "expected": [
+        98,
+        107
+      ],
+      "actual": [
+        98,
+        107
+      ],
+      "pass": true
+    },
+    {
+      "case": 17,
+      "method": "S04",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 18,
+      "method": "S04",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 19,
+      "method": "S04",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 20,
+      "method": "S04",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 21,
+      "method": "S05",
+      "expected": [
+        96.5,
+        104
+      ],
+      "actual": [
+        96.5,
+        104
+      ],
+      "pass": true
+    },
+    {
+      "case": 22,
+      "method": "S05",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 23,
+      "method": "S05",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 24,
+      "method": "S05",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 25,
+      "method": "S05",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "case": 26,
+      "method": "S01",
+      "expected": -1,
+      "actual": -1,
+      "pass": true
+    },
+    {
+      "case": 27,
+      "method": "S02",
+      "expected": -1,
+      "actual": -1,
+      "pass": true
+    },
+    {
+      "case": 28,
+      "method": "S03",
+      "expected": -1,
+      "actual": -1,
+      "pass": true
+    },
+    {
+      "case": 29,
+      "method": "S04",
+      "expected": -1,
+      "actual": -1,
+      "pass": true
+    },
+    {
+      "case": 30,
+      "method": "S05",
+      "expected": -1,
+      "actual": -1,
+      "pass": true
+    },
+    {
+      "case": 31,
+      "method": "S01",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    }
+  ],
+  "production_authorized": false
+}
