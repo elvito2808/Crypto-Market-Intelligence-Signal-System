@@ -303,6 +303,40 @@ def coverage(cache):
                   [m.features(st,s,v) for m,st in zip(ENGINES,states)])
 
 
+
+def temporal_boundary():
+    """P01-04: independently specified cutoff boundary cases."""
+    for step in STEPS:
+        for name, offset, invalid in (
+            ('before', -1, True),
+            ('duplicate', 0, True),
+            ('future-off-grid', step+1, False),
+            ('future-aligned', step, False),
+            *([('between-boundaries', 1, True),
+               ('at-cutoff', T % step, True)] if T % step else []),
+        ):
+            frames = dict(cases())['S01']
+            end = T - T % step
+            baseline = [m.prepare(frames, T) for m in ENGINES]
+            rows = frames[step]
+            extra = [end+offset, '900', '901', '899', '900', '90']
+            if offset < 0:
+                rows.insert(len(rows)-1, extra)
+            else:
+                rows.append(extra)
+            states = [m.prepare(frames, T) for m in ENGINES]
+            for s in METHODS:
+                actual = [evaluate(m, st, s) for m, st in zip(ENGINES, states)]
+                expected = (dict(features=None, decision=oracle(s,'B',-1)) if invalid
+                            else evaluate(ENGINES[0], baseline[0], s))
+                check(f'P01-04-{step}-{name}-{s}', expected, actual)
+                if not invalid:
+                    for m, st, prior in zip(ENGINES, states, baseline):
+                        for frame in STEPS:
+                            match(f'P01-04-{step}-{name}-{s}-{m.__name__}-{frame}',
+                                  m.inspect(prior, frame), m.inspect(st, frame))
+
+
 def imports():
     import ast
     for m in ENGINES:
@@ -327,6 +361,7 @@ if __name__ == '__main__':
         cache = raw()
         execution(signals)
         coverage(cache)
+        temporal_boundary()
         imports()
     print(len(records),'checks',len(errors),'differences',file=sys.stderr)
     for error in errors[:20]:
