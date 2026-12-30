@@ -7,7 +7,7 @@ from decimal import Decimal as D
 T = int(datetime.fromisoformat('2026-01-01T10:30:00Z').timestamp())
 STEPS = (1800, 3600, 14400)
 METHODS = ('S01', 'S02', 'S03', 'S04', 'S05')
-SYMBOLS = 'BTC ETH SOL BNB XRP TRX LINK ADA DOGE LTC SUI HBAR UNI ICP ARB FIL VET SEI TIA'.split()
+SYMBOLS = 'BTC ETH SOL BNB ADA LINK XRP TRX DOGE LTC SUI HBAR UNI ICP ARB FIL VET SEI TIA'.split()
 
 
 def digest(data):
