@@ -1,5 +1,10 @@
 # HANDOFF — CMISS
 
+## V2-P00 — DONE | V2-P00-04 — 2026-12-30
+
+Agent 0 accepts P00 exit criteria on evidence recorded at e6f2a199af3f57e1bfd5f36ad108bbe159b85641. Q-V2-002 closed: owner explicitly confirms both bot and periodic timer on VPS stopped. Owner attestation, not independent host inspection; exact stop time unknown. Historical 25 unobserved slots remain unobserved, not attributed to failures or reconstructed. V1 main unchanged; private archive 47/47 reconciled; Codex regression 772/777 passed, 45 skipped each, no failures, not independently rerun. Rollback procedure not executed. No production authorization. P01 may begin as research only; no VPS access, live testing, activation or new cost. production_authorized=false.
+
+
 ## V2-P00-03 — Private archive reconciliation — 2026-12-30
 
 Agent 0 directly accessed owner-supplied private Drive folder, read 47/47 hourly JSON files (7,059,032 bytes), excluding three non-hourly files. All 47 parsed; unique filenames, SHA-256 digests and screen analysis IDs; 94 unique sample analysis IDs. Consecutive slots 2026-12-27T22:00Z through 2026-12-29T20:00Z inclusive, no internal gaps; filename epoch, slot_utc and screen.hour_end agree for every report. All schema cmiss-vps-v1 and reported commit 4cf730409e21d29ee61e94f9fd698ab58633254b; 44 COLLECTED, 3 PARTIAL (2026-12-28T04:00Z, 2026-12-29T05:00Z, 2026-12-29T07:00Z). All 47 reports and 94 samples production_authorized=false. Personal preliminary outcomes 65 WAIT, 29 INSUFFICIENT_DATA; scenario status 93 NO_SIGNAL and one RESEARCH_EXIT on Gate, not KuCoin. Original planned 72 slots: 25 later slots not present in this archive; not evidence of failure after stop. Private per-file manifest calculated outside Git; SHA-256 06ad2a4bad921a334cfef87bc16fc9071afe2dcfdeee7035c1ec0957b8fc5143. Original Drive files untouched; no raw data or private folder identifiers committed. Archive criterion for 47 historical files verified; original-byte hashes calculated on downloaded copies, not proof of authenticity at capture. Engineering evidence remains accepted as reported by Codex with 45 skips and no independent rerun. Actual VPS stop still unverified (Q-V2-002); keep P00 IN_PROGRESS pending final continuity/stop review; no P01 work, no activation or online market test. Next: owner confirms VPS stop, Agent 0 reviews final phase gate. production_authorized=false.
@@ -19,7 +24,7 @@ Codex Cloud · v2/development at 9ae7ee087d81c86541d9cbc6fc57b6bca78d2f1d · [Ba
 Agent 0: GitHub read/write permissions verified; main HEAD `4a43cc0849feccad298ccda38f138f08d1384c21`; independent branch `v2/development` created and HEAD read back at that SHA. AAF v0.2 pinned `04e86fcba71291d4d1d14edb77787f9f9b35404c`; current V2 plan and phase handoff reviewed. Pilot revision `4cf730409e21d29ee61e94f9fd698ab58633254b` is ancestor of baseline (7 commits ahead, 0 behind, 18 changed files per GitHub compare). Prior 47 reports/94 samples are historical evidence only; private file inventory/hash and actual stop on VPS not verified. No market API, VPS access, scheduled task change, order or new cost. Local git access failed with `Could not resolve host: github.com` (exit 128); no regression run in this session. Next P00-02: Codex offline checkout and baseline regressions, component inventory, rollback plan and private report manifest where accessible. P00 remains incomplete; P01 gated. Preserve main and all prior records. production_authorized=false.
 
 
-## CURRENT — CMISS-V2 | V2-P00 | IN_PROGRESS
+## تاریخی — CMISS-V2 | V2-P00 | شروع برنامه
 
 مالک برنامهٔ یکپارچهٔ بند ۱۶ را پذیرفت. [سند توسعه](docs/v2/README.md)، ۹ پروندهٔ تحویل و [دستور Agent 0](docs/v2/agent-0-fa.md) تهیه شدند. مبنای مستندسازی 54ca1db4b334da8f6e0c8a29f0c86deeb4200a3e است. هیچ فاز اجرایی تکمیل نشده است. در پروژهٔ جدید از [تحویل فاز صفر](docs/v2/handoffs/P00.md) شروع کنید. حفظ V1، ثبت سیگنال فنی مستقل و ارزیابی بعدی AI در سه سبد کاغذی هدف توسعه است.
 
