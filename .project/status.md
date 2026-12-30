@@ -1,5 +1,13 @@
 # وضعیت پروژه CMISS
 
+## V2-P04-01 — IN_PROGRESS / frozen replay plan — 2026-12-30 UTC
+
+P04-01 replay plan f0a1a94f6df09314a9a9f1d71a587489fe9cbbd2 (docs/v2/p04-replay-plan.md): 10512/3504/3504 chronological close slots and pre-boundary 25-slot embargoes frozen before outcome inspection. P04-02 implement and guarded synthetic tests then development/validation only, freeze selection and validation manifest for Agent 0; final holdout blocked until separate review. P05 gated. Owner requires minimum token use without lowering scope/quality: delta-only review/reporting, reuse accepted unchanged evidence, batch related work, avoid repeated logs/context. Existing Codex environment needed for integrated replay/tests. No new acquisition, cost, server, order or scheduler; production_authorized=false.
+
+## V2-P03 — DONE / Agent 0 engineering acceptance — 2026-12-30 UTC
+
+Agent 0 verified development HEAD 78c6bc9a515f39ef0190f88903254a2645373fb0, tested ede112e19ab96a45775799f74eef047c83d35854 and protected main 4a43cc0849feccad298ccda38f138f08d1384c21. Compare from ed86a5c: only ledger, ledger validation tests, evidence and continuity docs. Reviewed detached deepcopy snapshot and exact canonical byte check, no frozen rule change. Independently reran six focused unittest methods under existing P00 seccomp wrapper using GitHub-matching blobs; exit 0 including post-validation input mutation, noncanonical numeric readback and original semantic defects. Independent synthetic 95-key, isolated missing symbol, future invariance, beta IDs and repeat/conflict probes also passed; six corrupt first-write cases rejected. Codex at tested SHA: 29 P03 +27 subtests, 820 total +41 subtests, 45 optional skips, 0 failures, P01 726 byte-identical and both P02 audits passed. Integrated suites were not repeated by Agent 0 (previous local pytest unavailable; unchanged evidence reused). P03 engineering acceptance DONE; no actual historical scoring/profitability claim, no production authorization. P04 eligible.
+
 ## V2-P03-04 — IN_PROGRESS | 2026-12-30 UTC
 
 Codex Cloud · v2/development · reviewed ed86a5cc6faa80c38d91dc835d9af813f4788224 · tested ede112e19ab96a45775799f74eef047c83d35854. Added a detached validation snapshot and exact canonical readback after reproducing post-validation mutation. [Evidence and commands](../docs/v2/p03-04-evidence.md). 29 P03 passed +27 subtests, complete pytest 820 passed +41 subtests, 45 optional skips, zero failures. P01 726/726 byte-identical. Both P02 audits passed. CLI CREATED/UNCHANGED, expected conflict exit 2 with byte preservation. Agent 0 final review pending. P04 gated. production_authorized=false.
