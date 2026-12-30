@@ -1,5 +1,6 @@
 """Publish a complete cutoff batch using an exclusive same-directory link."""
 from collections import Counter
+from copy import deepcopy
 from datetime import datetime, timezone
 from decimal import Decimal
 import json
@@ -159,13 +160,14 @@ def content(records, cutoff):
 
 def read_existing(path, cutoff):
     try:
-        prior = json.loads(path.read_bytes())
+        raw = path.read_bytes()
+        prior = json.loads(raw)
         stored = content(prior['records'], cutoff)
         fingerprint = engine.sha(engine.serialize(stored))
         generated = datetime.fromisoformat(prior['generated_at'])
+        envelope = stored | {'fingerprint': fingerprint, 'generated_at': prior['generated_at']}
         if (generated.utcoffset() != timezone.utc.utcoffset(None)
-                or prior != stored | {'fingerprint': fingerprint,
-                                       'generated_at': prior['generated_at']}):
+                or raw != engine.serialize(envelope) + b'\n'):
             raise ValueError('EXISTING_BATCH_INTEGRITY')
         return prior
     except (OSError, ValueError, TypeError, KeyError, PublicationError) as exc:
@@ -185,6 +187,8 @@ def publish(root, cutoff, records, *, clock=lambda: datetime.now(timezone.utc)):
     root = Path(root).resolve()
     if root.is_relative_to(engine.ROOT) or engine.ROOT.is_relative_to(root):
         raise PublicationError('LEDGER_MUST_BE_OUTSIDE_REPO')
+    # Validate, hash and publish one snapshot even if callers later mutate their input.
+    records = deepcopy(records)
     batch = content(records, cutoff)
     fingerprint = engine.sha(engine.serialize(batch))
     path = root / f'{cutoff}-B.json'

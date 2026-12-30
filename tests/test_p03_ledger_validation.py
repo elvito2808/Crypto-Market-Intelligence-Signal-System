@@ -1,5 +1,7 @@
 """Regression probes for malformed first-write decisions (stdlib, offline)."""
 from copy import deepcopy
+from datetime import datetime, timezone
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -66,6 +68,31 @@ class LedgerValidationTests(unittest.TestCase):
                 rows = engine.evaluate(engine.Synthetic({'BTC': frames}), fixtures.T, 'a' * 40)
                 self.assertEqual(ledger.publish(root, fixtures.T, rows)['publication'], 'CREATED')
                 self.assertEqual(ledger.publish(root, fixtures.T, rows)['publication'], 'UNCHANGED')
+
+    def test_publication_uses_validated_snapshot(self):
+        rows = deepcopy(self.rows)
+
+        def clock():
+            rows[0]['signal']['entry'] = '-1'
+            return datetime(2026, 12, 30, tzinfo=timezone.utc)
+
+        with TemporaryDirectory() as root:
+            outcome = ledger.publish(root, fixtures.T, rows, clock=clock)
+            self.assertEqual(outcome['publication'], 'CREATED')
+            self.assertEqual(ledger.publish(root, fixtures.T, self.rows)['publication'], 'UNCHANGED')
+            self.assertEqual(ledger.read_existing(next(Path(root).glob('*.json')), fixtures.T)
+                             ['records'][0], self.rows[0])
+
+    def test_readback_rejects_noncanonical_numeric_types(self):
+        with TemporaryDirectory() as root:
+            ledger.publish(root, fixtures.T, self.rows)
+            path, = Path(root).glob('*.json')
+            stored = json.loads(path.read_bytes())
+            count = stored['summary']['expected_keys']
+            stored['summary']['expected_keys'] = float(count)
+            path.write_bytes(engine.serialize(stored) + b'\n')
+            with self.assertRaisesRegex(ledger.PublicationError, 'CORRUPT_EXISTING_BATCH'):
+                ledger.publish(root, fixtures.T, self.rows)
 
 
 if __name__ == '__main__':
