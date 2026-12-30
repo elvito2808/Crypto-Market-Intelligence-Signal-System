@@ -1,5 +1,9 @@
 # HANDOFF — CMISS
 
+## V2-P04-02 — IN_PROGRESS
+
+Development and Validation complete under guard at replay b305fa0e8075ff54b63fc52f9ff5b90f5df588c2. Tested final f4436b77e4fc4eb7fe1501188df1189f44b07196. 836 tests and 41 subtests passed, 45 optional skips, 726 P01 records byte-identical. All 15 variants had negative development net daily mean, so zero selected. Validation ran fixed comparators and recorded no development selection for all five families. [Evidence, results and hashes](docs/v2/p04-02-evidence.md). All 48 archive artifacts verified. Private export remains pending after auto-review rejected unverified Drive egress. Agent 0 review pending. Final Holdout and P05 gated. production_authorized=false.
+
 ## V2-P04-01 — IN_PROGRESS / frozen replay plan — 2026-12-30 UTC
 
 P04-01 replay plan f0a1a94f6df09314a9a9f1d71a587489fe9cbbd2 (docs/v2/p04-replay-plan.md): 10512/3504/3504 chronological close slots and pre-boundary 25-slot embargoes frozen before outcome inspection. P04-02 implement and guarded synthetic tests then development/validation only, freeze selection and validation manifest for Agent 0; final holdout blocked until separate review. P05 gated. Owner requires minimum token use without lowering scope/quality: delta-only review/reporting, reuse accepted unchanged evidence, batch related work, avoid repeated logs/context. Existing Codex environment needed for integrated replay/tests. No new acquisition, cost, server, order or scheduler; production_authorized=false.
