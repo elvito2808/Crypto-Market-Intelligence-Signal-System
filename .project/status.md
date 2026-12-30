@@ -1,6 +1,11 @@
 # وضعیت پروژه CMISS
 
-## CURRENT — CMISS-V2 | V2-P00 | PLANNED
+## V2-P00 — IN_PROGRESS | P00-01 — 2026-12-30
+
+Agent 0: GitHub read/write permissions verified; main HEAD `4a43cc0849feccad298ccda38f138f08d1384c21`; independent branch `v2/development` created and HEAD read back at that SHA. AAF v0.2 pinned `04e86fcba71291d4d1d14edb77787f9f9b35404c`; current V2 plan and phase handoff reviewed. Pilot revision `4cf730409e21d29ee61e94f9fd698ab58633254b` is ancestor of baseline (7 commits ahead, 0 behind, 18 changed files per GitHub compare). Prior 47 reports/94 samples are historical evidence only; private file inventory/hash and actual stop on VPS not verified. No market API, VPS access, scheduled task change, order or new cost. Local git access failed with `Could not resolve host: github.com` (exit 128); no regression run in this session. Next P00-02: Codex offline checkout and baseline regressions, component inventory, rollback plan and private report manifest where accessible. P00 remains incomplete; P01 gated. Preserve main and all prior records. production_authorized=false.
+
+
+## CURRENT — CMISS-V2 | V2-P00 | IN_PROGRESS
 
 مالک برنامهٔ یکپارچهٔ بند ۱۶ را پذیرفت. [سند توسعه](../docs/v2/README.md)، ۹ پروندهٔ تحویل و [دستور Agent 0](../docs/v2/agent-0-fa.md) تهیه شدند. مبنای مستندسازی 54ca1db4b334da8f6e0c8a29f0c86deeb4200a3e است. هیچ فاز اجرایی تکمیل نشده است. در پروژهٔ جدید از [تحویل فاز صفر](../docs/v2/handoffs/P00.md) شروع کنید. حفظ V1، ثبت سیگنال فنی مستقل و ارزیابی بعدی AI در سه سبد کاغذی هدف توسعه است.
 
