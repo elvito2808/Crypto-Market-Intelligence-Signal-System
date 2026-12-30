@@ -41,12 +41,14 @@ def _bands(window):
     return sd, u, d, (u - d) / m
 
 
-def _frame(rows, end, step):
+def _frame(rows, end, step, cutoff):
     closed = []
     for row in rows:
         if type(row[0]) is not int:
             raise ValueError
-        if row[0] <= end:
+        if row[0] <= cutoff:
+            if row[0] % step:
+                raise ValueError('misaligned closed timestamp')
             closed.append(row)
     if len(closed) < 600:
         raise ValueError
@@ -96,7 +98,7 @@ def prepare(frames, t):
         return None
     with localcontext(_CTX):
         try:
-            return {k: _frame(frames[k], t - t % k, k) for k in (1800, 3600, 14400)}
+            return {k: _frame(frames[k], t - t % k, k, t) for k in (1800, 3600, 14400)}
         except (ArithmeticError, LookupError, TypeError, ValueError):
             return None
 
