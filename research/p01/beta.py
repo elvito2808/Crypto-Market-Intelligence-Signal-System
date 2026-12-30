@@ -50,6 +50,10 @@ def _frame(rows, step, t):
             if stamp % step != 0:
                 raise ValueError('misaligned closed timestamp')
             eligible.append(r)
+    # Count the entire closed interval before truncating prehistory.
+    first = latest - 599 * step
+    if sum(r[0] >= first for r in eligible) != 600:
+        raise ValueError('incomplete or duplicated window')
     selected = eligible[-600:]
     if len(selected) != 600:
         raise ValueError

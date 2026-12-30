@@ -310,6 +310,7 @@ def temporal_boundary():
         for name, offset, invalid in (
             ('before', -1, True),
             ('duplicate', 0, True),
+            ('duplicate-oldest', -599 * step, True),
             ('future-off-grid', step+1, False),
             ('future-aligned', step, False),
             *([('between-boundaries', 1, True),
@@ -320,7 +321,9 @@ def temporal_boundary():
             baseline = [m.prepare(frames, T) for m in ENGINES]
             rows = frames[step]
             extra = [end+offset, '900', '901', '899', '900', '90']
-            if offset < 0:
+            if name == 'duplicate-oldest':
+                rows.insert(0, rows[0].copy())
+            elif offset < 0:
                 rows.insert(len(rows)-1, extra)
             else:
                 rows.append(extra)

@@ -50,6 +50,9 @@ def _frame(rows, end, step, cutoff):
             if row[0] % step:
                 raise ValueError('misaligned closed timestamp')
             closed.append(row)
+    # Slicing alone can hide a duplicate at the oldest required end.
+    if any(row[0] >= end - 599 * step for row in closed[:-600]):
+        raise ValueError('extra timestamp in required window')
     if len(closed) < 600:
         raise ValueError
     h, l, c, volume = [], [], [], []
